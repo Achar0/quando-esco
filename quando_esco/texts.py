@@ -91,6 +91,13 @@ def place_label(place):
     return f"{nice(place.name)} · {place.area}"[:60] if place.area else nice(place.name)[:60]
 
 
+def from_last(place, there, now):
+    name = esc(nice(place.name))
+    if there > now:
+        return f"Da {name}, contando che ci arrivi alle {clock(there)}."
+    return f"Da {name}, l'ultimo posto dove andavi. Se sei altrove, mandami la posizione 📎."
+
+
 def no_trip(a, b):
     return f"Non trovo mezzi da {esc(nice(a.name))} a {esc(nice(b.name))} a quell'ora."
 

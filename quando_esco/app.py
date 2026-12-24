@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
 from . import asking, texts
-from .live import add_delays, problem, rank
+from .live import add_delays, arrival, problem, rank
 from .model import Leg, Place, Trip, Unavailable
 from .routes import station_code
 
@@ -117,12 +117,14 @@ class App:
                 dest, question = self.place(ask, "dest", ask.dest, origin)
                 if question:
                     return question
-            origin = origin or self.start(dest)
+            there = None
+            if not origin:
+                origin, there = self.start(dest)
             if not origin:
                 return [(texts.NO_ORIGIN, [])]
             if distance(origin, dest) < 100:
                 return [(texts.SAME_PLACE, [])]
-            return self.search(ask, origin, dest)
+            return self.search(ask, origin, dest, there)
         except Unavailable as e:
             return [(texts.DOWN.format(texts.esc(str(e))), [])]
 
@@ -153,31 +155,34 @@ class App:
         return self.solve(ask, found[index] if role == "origin" else origin, found[index] if role == "dest" else None)
 
     def start(self, dest):
-        """Where a question without an origin starts from."""
+        """Where a question without an origin starts from, and when you get there if it's the last place you asked for."""
         if self.spot and self.now() < self.spot[1]:
-            return self.spot[0]
+            return self.spot[0], None
         if dest != self.home:
-            return self.home
+            return self.home, None
         stay = self.store.get("stay")
         if stay and self.now() - datetime.fromisoformat(stay["at"]) < STAY_LASTS:
-            return Place(**stay["place"])
-        return None
+            return Place(**stay["place"]), datetime.fromisoformat(stay["at"])
+        return None, None
 
     # ---------- from places to trips ----------
-    def search(self, ask, a, b):
+    def search(self, ask, a, b, there=None):
+        """there: when you get to `a`, if that's only where you said you were going."""
         now = self.now()
-        trips = self.trips(a, b, ask.when or now, ask.arrive and ask.when is not None)
-        title = ""
+        when, arrive = ask.when, ask.arrive and ask.when is not None
+        title = texts.from_last(a, there, now) if there else ""
+        if there and there > now and not when:
+            when = there         # you can't leave before you arrive
+        trips = self.trips(a, b, when or now, arrive)
         if not trips and ask.when and ask.arrive and ask.when > now:
             trips = self.trips(a, b, now, False)
             title = f"Per le {texts.clock(ask.when)} non ci arrivi: ecco il prima possibile."
         if not trips:
             return [(texts.no_trip(a, b), [])]
         if b != self.home:
-            until = max(ask.when or now, now)
-            self.store.set("stay", {"place": dataclasses.asdict(b), "at": until.isoformat()})
+            self.store.set("stay", {"place": dataclasses.asdict(b), "at": arrival(trips[0]).isoformat()})
         self.count += 1
-        self.question = Question(self.count, ask.dest, a, b, ask.when, ask.arrive, trips)
+        self.question = Question(self.count, ask.dest, a, b, when, arrive, trips)
         return [self.card(self.question, title)]
 
     def trips(self, a, b, when, arrive):

@@ -132,8 +132,17 @@ class AppTest(unittest.TestCase):
 
     def test_going_home_starts_where_you_went(self):
         self.assertIn("Da dove parti", self.say("torno a casa")[0][0])
-        self.say("Isola alle 20:40")
-        self.assertIn("Isola → Casa", self.say("torno a casa")[0][0])
+        self.say("Isola")                                          # there at 20:24
+        text = self.say("torno a casa")[0][0]
+        self.assertIn("Isola → Casa", text)
+        self.assertIn("contando che ci arrivi alle 20:24", text)
+        self.assertEqual(self.routes.asked[-1][3:], (at(20, 24), False))      # not before getting there
+        self.say("torno a casa alle 23:50")
+        self.assertEqual(self.routes.asked[-1][3:], (at(23, 50), True))
+        self.clock.t = at(21)
+        self.routes.trips = [usual_trip(21, 5)]
+        self.assertIn("l'ultimo posto dove andavi", self.say("torno a casa")[0][0])
+        self.assertEqual(self.routes.asked[-1][3:], (at(21), False))
         self.clock.t = at(12, day=25)
         self.assertIn("Da dove parti", self.say("torno a casa")[0][0])
 
