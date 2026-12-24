@@ -812,7 +812,11 @@ class App:
     def offer(self, a, b, when):
         """The watcher's alternative when a followed trip breaks. A new question, so its buttons work."""
         with self.lock:
-            good = [t for t in self.trips(a, b, self.now(), False) if not problem(t)]
+            try:
+                good = [t for t in self.trips(a, b, self.now(), False) if not problem(t)]
+            except Unavailable as e:
+                self.failed = Draft(Ask("", when, when is not None), self.now(), a, b)
+                return [Reply(self.say.down(e), [[(self.say.w.B_RETRY, "again:")]])]
             if when:
                 good = rank(good, when, True)
             if not good:

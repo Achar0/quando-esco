@@ -124,6 +124,63 @@ class FollowTest(Base):
         self.run_until(at(19, 52))
         self.assertIn("ritardo non ancora noto", self.said[0].text)
 
+    def refuse_for(self, minutes, only=lambda reply: True):
+        """Telegram can't be reached for a while."""
+        def say(reply):
+            if only(reply):
+                raise ConnectionError
+            self.said.append(reply)
+        self.watcher.say = say
+        self.run_until(self.clock.t + timedelta(minutes=minutes))
+        self.watcher.say = self.said.append
+
+    def test_a_cancelled_train_is_told_even_if_telegram_was_down(self):
+        self.trains.trains = {883: live(0), 885: live(0, number=885, planned=at(20, 23))}
+        self.follow()
+        self.run_until(at(19, 20))
+        self.trains.trains[883] = live(None, cancelled=True)
+        self.routes.trips = [usual_trip(20, 0), usual_trip(20, 10, 885)]
+        self.refuse_for(8)
+        self.assertEqual(self.said, [])
+        self.run_until(at(19, 45))
+        self.assertEqual(len(self.said), 2)
+        self.assertIn("cancellato", self.said[0].text)
+        self.assertIn("Ti propongo questo", self.said[1].text)
+
+    def test_a_delay_is_told_even_if_telegram_was_down(self):
+        self.trains.trains = {883: live(0)}
+        self.follow()
+        self.run_until(at(19, 20))
+        self.trains.trains = {883: live(9)}
+        self.refuse_for(8)
+        self.run_until(at(19, 45))
+        self.assertEqual(len(self.said), 1)
+        self.assertIn("+9 min", self.said[0].text)
+
+    def test_the_reminder_isnt_repeated_if_the_next_message_fails(self):
+        self.trains.trains = {883: live(0)}
+        self.follow()
+        self.run_until(at(19, 49))
+        self.trains.trains = {883: live(None, cancelled=True)}
+        self.watcher.checked = self.clock.t                      # it's found out together with the reminder
+        self.refuse_for(3, only=lambda reply: "Tra " not in reply.text)
+        self.run_until(at(19, 58))
+        self.assertEqual(sum("minuti esci" in r.text for r in self.said), 1)
+
+    def test_no_alternative_because_the_service_is_down(self):
+        """It says so, and one tap looks again."""
+        self.trains.trains = {883: live(0), 885: live(0, number=885, planned=at(20, 23))}
+        self.follow()
+        self.run_until(at(19, 20))
+        self.trains.trains[883] = live(None, cancelled=True)
+        self.routes.down = Unavailable("Transitous")
+        self.run_until(at(19, 30))
+        self.assertEqual(len(self.said), 2)
+        self.assertIn("Transitous", self.said[1].text)
+        self.routes.down, self.routes.trips = None, [usual_trip(20, 10, 885)]
+        [card] = self.app.tap(self.said[1].buttons[0][0][1])
+        self.assertIn("20:10", card.text)
+
     def test_basta_stops_everything(self):
         self.trains.trains = {883: live(30)}
         self.follow()
