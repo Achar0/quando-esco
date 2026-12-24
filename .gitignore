@@ -1,0 +1,8 @@
+# Personal: tokens, calendars, home stop, trip history
+.env
+*.ics
+data/
+private/
+
+.venv/
+__pycache__/
