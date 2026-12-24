@@ -1,40 +1,18 @@
-"""Everything the bot says, in Italian. Texts are HTML for Telegram: names from outside go through `esc`."""
+"""Puts trips, departures and delays into words, in the owner's language. The sentences are in lang/.
+
+Texts are HTML for Telegram: everything that comes from outside goes through `esc`."""
 import html
 import re
 from datetime import timedelta
 
+from .lang import LANGS
 from .live import arrival, problem
 
-DAYS = ("lun", "mar", "mer", "gio", "ven", "sab", "dom")
-ON_TIME = 2       # a delay up to this many minutes is called "in orario"
-SHORT = re.compile(r"\b([PCV])\.(Za|Zza|Le|So)\b")   # P.Za, V.Le, C.So: the second half stays small
-
-HELP = """<b>Dimmi dove vai e a che ora.</b> Per esempio:
-
-• <code>Navigli alle 20</code>
-• <code>da Duomo a Isola alle 21 e mezza</code>
-• <code>Bovisa domani alle 9</code>
-• <code>torno a casa</code>
-
-Se non sei a casa, mandami prima la tua posizione 📎.
-
-/partenze  i prossimi mezzi vicino a casa
-/ritardi  come vanno i tuoi treni
-/casa 5  minuti a piedi da casa alla fermata
-/basta  smetto di seguire un viaggio"""
-
-DOWN = "{} non risponde. Riprova tra qualche minuto."
-OLD = "Quei pulsanti sono di una risposta vecchia. Riscrivimi dove vuoi andare."
-NO_HOUR = "A che ora? Scrivila così: <code>Navigli alle 20:30</code>"
-NO_PLACE = "Dove vuoi andare? Per esempio: <code>Navigli alle 20</code>"
-NO_ORIGIN = "Da dove parti? Mandami la tua posizione 📎, oppure scrivi <code>da Navigli a casa</code>."
-SAME_PLACE = "Partenza e arrivo sono lo stesso posto."
-GOT_POSITION = "Posizione ricevuta: per mezz'ora parto da lì. Dove vuoi andare?"
-ONLY_PLACE = "Non trovo altri posti con questo nome. Prova ad aggiungere la via o il comune."
-NO_LAST = "Non trovo un ultimo mezzo per quella notte."
-STOPPED = "Va bene, non seguo più il viaggio."
-NOT_FOLLOWING = "Non sto seguendo nessun viaggio."
-NO_LIVE = "Metro, tram e bus: orario previsto, i ritardi non sono pubblici."
+HOME, HERE = "@home", "@here"      # names of places that every language says in its own way
+ON_TIME = 2                        # a delay up to this many minutes is called "on time"
+SOON = 100                         # minutes: closer than this it also says "in 25 min"
+ICONS = {"SUBWAY": "🚇", "TRAM": "🚋", "BUS": "🚌"}      # anything else is a train
+SHORT = re.compile(r"\b([PCV])\.(Za|Zza|Le|So)\b")      # P.Za, V.Le, C.So: the second half stays small
 
 
 def esc(text):
@@ -49,159 +27,197 @@ def nice(name):
     return SHORT.sub(lambda m: f"{m[1]}.{m[2].lower()}", name)
 
 
-def line(mode, name):
-    return {"SUBWAY": f"M{name}", "TRAM": f"Tram {name}", "BUS": f"Bus {name}"}.get(mode, name)
+def icon(mode):
+    return ICONS.get(mode, "🚆")
 
 
 def clock(t):
     return t.strftime("%H:%M")
 
 
-def day(t, now):
-    gap = (t.date() - now.date()).days
-    if t.hour < 4 and gap in (0, 1):      # 1 a.m. belongs to the evening before
-        return "stanotte"
-    if gap == 0:
-        return "stasera" if t.hour >= 18 else "oggi"
-    return "domani" if gap == 1 else f"{DAYS[t.weekday()]} {t.day}/{t.month}"
-
-
 def minutes(delta):
     return round(delta.total_seconds() / 60)
 
 
-def late(leg):
-    """What is known about this train right now."""
-    if leg.cancelled:
-        return "❌ <b>cancellato</b>"
-    if leg.delay is None:
-        return "ritardo non ancora noto"
-    return "in orario" if leg.delay <= ON_TIME else f"<b>+{leg.delay} min</b>"
+def mark(d):
+    """What is known about a departure. Nothing after the hour: nothing is known."""
+    if d.cancelled:
+        return " ❌"
+    if d.delay is None:
+        return ""
+    return f" (+{d.delay})" if d.delay > ON_TIME else " ✓"
 
 
-def not_found(word):
-    return f"Non trovo «{esc(word)}» in Lombardia. Prova con una fermata, una via o una zona."
+class Say:
+    def __init__(self, language):
+        self.w = LANGS[language]
 
+    # ---------- small pieces ----------
+    def name(self, name):
+        """A place for a message. For a button, where HTML doesn't count, see `label`."""
+        return esc(self.label(name))
 
-def which(word):
-    return f"Quale «{esc(word)}»? Me lo ricordo per la prossima volta."
+    def label(self, name):
+        return {HOME: self.w.AT_HOME, HERE: self.w.HERE}.get(name) or nice(name)
 
+    def place_label(self, place):
+        return (f"{self.label(place.name)} · {place.area}" if place.area else self.label(place.name))[:60]
 
-def place_label(place):
-    return f"{nice(place.name)} · {place.area}"[:60] if place.area else nice(place.name)[:60]
+    def line(self, mode, name):
+        return self.w.MODES.get(mode, "{line}").format(line=name) if name else self.w.TRAIN
 
+    def day(self, t, now):
+        """Nothing for today."""
+        gap = (t.date() - now.date()).days
+        if t.hour < 4 and gap == 1:      # 1 a.m. belongs to the evening before
+            return self.w.LATE_TONIGHT
+        if gap in (0, 1):
+            return (self.w.TODAY, self.w.TOMORROW)[gap]
+        return self.w.ON_DAY.format(weekday=self.w.DAYS[t.weekday()], date=f"{t.day}/{t.month}")
 
-def from_last(place, there, now):
-    name = esc(nice(place.name))
-    if there > now:
-        return f"Da {name}, contando che ci arrivi alle {clock(there)}."
-    return f"Da {name}, l'ultimo posto dove andavi. Se sei altrove, mandami la posizione 📎."
+    def late(self, leg):
+        """What is known about this train right now."""
+        if leg.cancelled:
+            return f"<b>{self.w.CANCELLED}</b>"
+        if leg.delay is None:
+            return self.w.UNKNOWN
+        return self.w.ON_TIME if leg.delay <= ON_TIME else f"<b>{self.w.LATE.format(n=leg.delay)}</b>"
 
+    def spread(self, low_high):
+        low, high = low_high
+        if high <= ON_TIME:
+            return self.w.ON_TIME
+        return self.w.LATE.format(n=high if low == high else f"{low}–{high}")
 
-def no_trip(a, b):
-    return f"Non trovo mezzi da {esc(nice(a.name))} a {esc(nice(b.name))} a quell'ora."
+    def down(self, service):
+        return self.w.DOWN.format(service=esc(str(service)))
 
+    def not_found(self, word):
+        return self.w.NOT_FOUND.format(word=esc(word))
 
-def trip(t, a, b, now, wanted=None, live=False, usual=None, title=""):
-    """wanted: the time to be there by. live: delays were asked for. usual: {train number: (low, high)}."""
-    out = [title] if title else []
-    soon = t.leave - now < timedelta(minutes=2)
-    there = arrival(t)
-    out.append(f"<b>{'Esci adesso' if soon else 'Esci alle ' + clock(t.leave)}</b> · arrivi alle {clock(there)}")
-    out.append(f"{esc(nice(a.name))} → {esc(nice(b.name))}, {day(t.leave, now)}")
-    out.append("")
-    for leg in t.rides:
-        out.append(f"<b>{esc(line(leg.mode, leg.line))}</b> {clock(leg.start)}  {esc(nice(leg.origin))} → {esc(nice(leg.dest))}")
-        if leg.train and (live or leg.cancelled):
-            out.append(f"      {late(leg)}")
-        if leg.train and usual and usual.get(leg.train):
-            out.append(f"      di solito {spread(usual[leg.train])}")
-    walk = sum((leg.end - leg.start for leg in t.legs if leg.mode == "WALK"), timedelta())
-    if minutes(walk):
-        out.append(f"A piedi: {minutes(walk)} min in tutto")
-    notes = []
-    if problem(t) == "missed":
-        notes.append("⚠️ Con questi ritardi il cambio è a rischio.")
-    if problem(t) == "cancelled":
-        notes.append("⚠️ Un treno di questo percorso è cancellato.")
-    if wanted and there > wanted:
-        notes.append(f"⚠️ Arrivi {minutes(there - wanted)} min dopo le {clock(wanted)}.")
-    if any(not leg.train for leg in t.rides):
-        notes.append(f"<i>{NO_LIVE}</i>")
-    return "\n".join(out + ([""] + notes if notes else []))
+    def which(self, word):
+        return self.w.WHICH.format(word=esc(word))
 
+    def no_trip(self, a, b):
+        return self.w.NO_TRIP.format(a=self.name(a.name), b=self.name(b.name))
 
-def spread(low_high):
-    low, high = low_high
-    if high <= ON_TIME:
-        return "in orario"
-    return f"+{high} min" if low == high else f"+{low}–{high} min"
+    def what_time(self, place, day, now):
+        return self.w.WHAT_TIME.format(place=self.name(place.name), day=self.day(day, now) if day else "")
 
+    def from_last(self, place, there, now):
+        text = self.w.FROM_LAST if there > now else self.w.FROM_THERE
+        return text.format(place=self.name(place.name), time=clock(there))
 
-def short_trip(number, t):
-    rides = " → ".join(line(leg.mode, leg.line) for leg in t.rides) or "a piedi"
-    mark = " ⚠️" if problem(t) else ""
-    return f"<b>{number}.</b> {clock(t.leave)} → {clock(arrival(t))}  {esc(rides)}{mark}"
+    # ---------- a trip ----------
+    def trip(self, t, a, b, now, wanted=None, live=False, usual=None, title="", followed=0, checked=None):
+        """wanted: the time to be there by. live: delays were asked for. usual: {train number: (low, high)}.
+        followed: minutes before leaving at which the owner gets a message. checked: when the delays were read again."""
+        w, there = self.w, arrival(t)
+        left = minutes(t.leave - now)
+        head = w.LEAVE_NOW if left < 2 else w.LEAVE.format(day=self.day(t.leave, now), time=clock(t.leave))
+        out = [title, ""] if title else []
+        out.append(f"<b>{head}</b>" + (f" ({w.IN_MINUTES.format(n=left)})" if 2 <= left < SOON else ""))
+        out.append(w.ARRIVE.format(time=clock(there)))
+        out.append("")
+        about = [f"{self.name(a.name)} → {self.name(b.name)}", w.LONG.format(n=minutes(there - t.leave))]
+        if t.rides:
+            changes = len(t.rides) - 1
+            about.append(w.CHANGES[min(changes, 2)].format(n=changes))
+        out += [f"<i>{' · '.join(about)}</i>", ""]
+        out += self.legs(t, live, usual or {})
+        notes = []
+        if problem(t):
+            notes.append(w.MISSED if problem(t) == "missed" else w.TRAIN_CANCELLED)
+        if wanted and there > wanted:
+            notes.append(w.LATE_THERE.format(n=minutes(there - wanted), time=clock(wanted)))
+        if followed:
+            notes.append(self.following(t, now, followed))
+        small = [w.TIMETABLE] if any(not leg.train for leg in t.rides) else []
+        if checked and live and any(leg.train for leg in t.rides):
+            small.append(w.CHECKED.format(time=clock(checked)))
+        if small:
+            notes.append(f"<i>{' '.join(small)}</i>")
+        return "\n".join(out + ([""] + notes if notes else []))
 
+    def legs(self, t, live, usual):
+        """Like a timetable: line and direction, then where you get on and off."""
+        w, out, walk = self.w, [], timedelta()
+        for leg in t.legs:
+            if leg.mode == "WALK":       # two in a row are one walk
+                walk += leg.end - leg.start
+                continue
+            out += self.walk(walk)
+            walk = timedelta()
+            facts = [f"<b>{esc(self.line(leg.mode, leg.line))}</b>"]
+            if leg.headsign:
+                facts[0] += " " + w.TOWARDS.format(place=esc(nice(leg.headsign)))
+            if leg.train and (live or leg.cancelled):
+                facts.append(self.late(leg))
+            if leg.train and usual.get(leg.train):
+                facts.append(w.USUAL.format(delay=self.spread(usual[leg.train])))
+            out.append(f"{icon(leg.mode)} {' · '.join(facts)}")
+            out.append(f"      {clock(leg.start)}  {esc(nice(leg.origin))}")
+            out.append(f"      {clock(leg.end)}  {esc(nice(leg.dest))}")
+        return out + self.walk(walk)
 
-def others(trips):
-    return "Altri percorsi:\n\n" + "\n".join(short_trip(i, t) for i, t in enumerate(trips, 1))
+    def walk(self, time):
+        return [f"🚶 {self.w.WALK.format(n=minutes(time))}"] if minutes(time) else []
 
+    def following(self, t, now, ahead):
+        at = t.leave - timedelta(minutes=ahead)
+        first = self.w.WILL_WRITE.format(time=clock(at), n=ahead) if at > now else self.w.WILL_WATCH
+        return first + (self.w.AND_TRAINS if any(leg.train for leg in t.rides) else self.w.NO_TRAINS)
 
-def following(t, now):
-    remind = t.leave - now > timedelta(minutes=10)
-    has_train = any(leg.train for leg in t.rides)
-    first = f"Ti scrivo alle {clock(t.leave - timedelta(minutes=10))}, 10 minuti prima di uscire." if remind else "Buon viaggio!"
-    then = ("Tengo d'occhio i treni: ti avviso se il ritardo cambia, se un treno è cancellato o se salta un cambio." if has_train
-            else "Qui ci sono solo metro, tram o bus: non posso vedere i ritardi.")
-    return f"{first}\n{then}"
+    def short_trip(self, t):
+        """For a button: no HTML."""
+        rides = " → ".join(self.line(leg.mode, leg.line) for leg in t.rides) or self.w.ONLY_WALK
+        return f"{clock(t.leave)} → {clock(arrival(t))} · {rides}" + (" ⚠️" if problem(t) else "")
 
+    def others(self, a, b):
+        return self.w.OTHERS.format(a=self.name(a.name), b=self.name(b.name))
 
-def departures(groups, now, partial):
-    """groups: [(line, headsign, [Departure])]. partial: train delays couldn't be read."""
-    if not groups:
-        return "Nessuna partenza nelle prossime ore."
-    out = [f"<b>Vicino a casa</b>, dalle {clock(now)}", ""]
-    for name, headsign, items in groups:
-        times = ", ".join(clock(d.when) + (" ❌" if d.cancelled else f" (+{d.delay})" if d.delay and d.delay > ON_TIME else "")
-                          for d in items)
-        out.append(f"<b>{esc(name)}</b> {esc(nice(headsign))}: {times}")
-    out += ["", "<i>I ritardi dei treni ora non si leggono.</i>" if partial else f"<i>{NO_LIVE}</i>"]
-    return "\n".join(out)
+    # ---------- a followed trip ----------
+    def reminder(self, t, now):
+        """The whole way again: at that moment the first answer is far up in the chat."""
+        head = self.w.REMINDER.format(n=max(minutes(t.leave - now), 1), time=clock(t.leave))
+        return "\n".join([head, self.w.NEW_ARRIVAL.format(time=clock(arrival(t))), ""] + self.legs(t, True, {}))
 
+    def change(self, t, changed):
+        out = [self.w.TRAIN_OF.format(line=f"<b>{esc(self.line(leg.mode, leg.line))}</b>", time=clock(leg.start), late=self.late(leg))
+               for leg in changed]
+        if problem(t) == "missed":
+            out.append(self.w.LOST_CHANGE)
+        elif problem(t) != "cancelled":
+            out.append(self.w.NEW_ARRIVAL.format(time=clock(arrival(t))))
+        return "\n".join(out)
 
-def delays(rows, days):
-    if not rows:
-        return "Ho appena iniziato a segnare i ritardi. Riprova tra qualche giorno."
-    out = [f"<b>I tuoi treni</b>, ultimi {days} giorni", ""]
-    for name, dest, seen, behind, cancelled in rows:
-        text = f"<b>{esc(name) or 'Treno'}</b> {esc(nice(dest))}: {round(100 * behind / seen)}% con almeno 5 min di ritardo"
-        out.append(text + (f", {cancelled} cancellati" if cancelled > 1 else ", 1 cancellato" if cancelled else "") + f" (su {seen})")
-    return "\n".join(out)
+    # ---------- lists ----------
+    def departures(self, place, groups, now, partial):
+        """groups: [(mode, line, headsign, [Departure])]. partial: some train delays couldn't be read."""
+        w = self.w
+        if not groups:
+            return w.NO_DEPARTURES
+        title = {HOME: w.NEAR_HOME, HERE: w.NEAR_YOU}.get(place.name, w.NEAR)
+        out = [title.format(place=self.name(place.name), time=clock(now)), ""]
+        for mode, name, headsign, items in groups:
+            times = [clock(d.when) + mark(d) for d in items]
+            out.append(f"{icon(mode)} <b>{esc(self.line(mode, name))}</b> {esc(nice(headsign))}")
+            out.append(f"      <b>{times[0]}</b>" + "".join(f" · {t}" for t in times[1:]))
+        small = [w.TIMETABLE] if any(mode in ICONS for mode, *_ in groups) else []
+        if any(d.train for *_, items in groups for d in items):
+            small.append(w.NO_DELAYS_NOW if partial else w.MARKS)
+        return "\n".join(out + (["", f"<i>{' '.join(small)}</i>"] if small else []))
 
-
-def walk_set(n):
-    return f"Ok: da casa alla fermata {n} min a piedi. Li conto quando ti dico a che ora uscire."
-
-
-def walk_ask(n):
-    return f"Ora conto {n} min a piedi da casa alla fermata. Per cambiarli: <code>/casa 5</code>"
-
-
-def reminder(t):
-    left = f"<b>Tra 10 minuti esci</b> (alle {clock(t.leave)})."
-    trains = [f"{esc(leg.line)} delle {clock(leg.start)}: {late(leg)}" for leg in t.rides if leg.train]
-    return "\n".join([left] + trains)
-
-
-def change(t, changed):
-    out = [f"{esc(leg.line)} delle {clock(leg.start)}: {late(leg)}." for leg in changed]
-    if problem(t) == "missed":
-        out.append("⚠️ Perdi il cambio.")
-    elif problem(t) != "cancelled":
-        out.append(f"Arrivi alle {clock(arrival(t))}.")
-    return "\n".join(out)
-
-
-def instead(found):
-    return "Ti propongo questo:" if found else "Non trovo un'alternativa: scrivimi dove sei e dove vai."
+    def delays(self, rows, days):
+        w = self.w
+        if not rows:
+            return w.NO_HISTORY
+        out = [w.DELAYS.format(days=days)]
+        for name, dest, seen, behind, cancelled in rows:
+            percent = round(100 * behind / seen)
+            light = "🟢" if percent < 15 else "🟡" if percent < 35 else "🔴"
+            text = w.DELAYS_ROW.format(percent=percent, seen=seen)
+            if cancelled:
+                text += " · " + w.DELAYS_CANCELLED[cancelled > 1].format(n=cancelled)
+            out += ["", f"{light} <b>{esc(name) or w.TRAIN}</b> {esc(nice(dest))}", f"      {text}"]
+        return "\n".join(out)

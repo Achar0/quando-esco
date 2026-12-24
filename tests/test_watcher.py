@@ -23,7 +23,7 @@ class Base(unittest.TestCase):
         self.routes.trips = [usual_trip(20, 0)]
         self.app = App(self.store, self.routes, self.trains, HOME, 250, ["S01066"], self.clock)
         self.said, self.log = [], []
-        self.watcher = Watcher(self.store, self.routes, self.trains, self.app, lambda text, rows: self.said.append((text, rows)),
+        self.watcher = Watcher(self.store, self.routes, self.trains, self.app, self.said.append,
                                self.clock, lambda *a: self.log.append(" ".join(map(str, a))))
 
     def run_until(self, end, step=1):
@@ -32,8 +32,9 @@ class Base(unittest.TestCase):
             self.watcher.tick()
 
     def follow(self):
-        number = self.app.text("Isola alle 20:40")[0][1][0][0][1].split(":")[1]
-        self.app.tap(f"follow:{number}")
+        data = self.app.text("Isola alle 20:40")[0].buttons[0][0][1]
+        self.assertTrue(data.startswith("follow:"))
+        self.app.tap(data)
 
 
 class FollowTest(Base):
@@ -42,8 +43,8 @@ class FollowTest(Base):
         self.follow()
         self.run_until(at(21, 30))
         self.assertEqual(len(self.said), 1)
-        self.assertIn("Tra 10 minuti esci", self.said[0][0])
-        self.assertIn("in orario", self.said[0][0])
+        self.assertIn("Tra 10 minuti esci", self.said[0].text)
+        self.assertIn("in orario", self.said[0].text)
         self.assertIsNone(self.store.get("follow"))          # over
 
     def test_small_changes_stay_quiet_and_big_ones_do_not(self):
@@ -56,8 +57,8 @@ class FollowTest(Base):
         self.trains.trains = {883: live(6)}
         self.run_until(at(19, 40))
         self.assertEqual(len(self.said), 1)
-        self.assertIn("+6 min", self.said[0][0])
-        self.assertIn("Arrivi alle 20:30", self.said[0][0])
+        self.assertIn("+6 min", self.said[0].text)
+        self.assertIn("Arrivi alle <b>20:30</b>", self.said[0].text)
 
     def test_slow_drift_is_told_when_it_adds_up(self):
         self.follow()
@@ -74,11 +75,11 @@ class FollowTest(Base):
         self.routes.trips = [usual_trip(20, 0), usual_trip(20, 10, 885)]
         self.run_until(at(19, 45))
         self.assertEqual(len(self.said), 2)
-        self.assertIn("cancellato", self.said[0][0])
-        self.assertIn("Ti propongo questo", self.said[1][0])
-        self.assertIn("20:10", self.said[1][0])
-        label, data = self.said[1][1][0][0]
-        self.assertEqual(label, "Avvisami")
+        self.assertIn("cancellato", self.said[0].text)
+        self.assertIn("Ti propongo questo", self.said[1].text)
+        self.assertIn("20:10", self.said[1].text)
+        label, data = self.said[1].buttons[0][0]
+        self.assertEqual(label, "🔔 Avvisami")
         self.app.tap(data)                                   # the alternative can be followed
         self.assertIn("885", str(self.store.get("follow")["told"]))
 
@@ -91,6 +92,24 @@ class FollowTest(Base):
         plan = [a for a in self.routes.asked if a[0] == "plan"][-1]
         self.assertEqual(plan[1], "Milano Cadorna")
 
+    def test_every_message_can_be_silenced_on_the_spot(self):
+        self.trains.trains = {883: live(0)}
+        self.follow()
+        self.run_until(at(19, 52))
+        self.assertIn("M1", self.said[0].text)                 # the way is repeated: the answer is far up by now
+        [reply] = self.app.tap(self.said[0].buttons[0][0][1])
+        self.assertEqual((reply.edit, reply.text, list(reply.buttons)), (True, "", []))
+        self.assertIsNone(self.store.get("follow"))
+
+    def test_the_reminder_comes_when_the_owner_wants_it_and_in_their_language(self):
+        self.store.set("remind", 30)
+        self.store.set("lang", "en")
+        self.follow()
+        self.run_until(at(19, 29))
+        self.assertEqual(self.said, [])
+        self.run_until(at(19, 31))
+        self.assertIn("Leave in 30 minutes", self.said[0].text)
+
     def test_only_metro_gets_the_reminder_and_no_requests(self):
         self.routes.trips = [Trip((metro(at(20, 0), at(20, 10)),))]
         self.trains.train = lambda *a: self.fail("no train to ask about")
@@ -102,7 +121,7 @@ class FollowTest(Base):
         self.trains.trains = {883: Unavailable("ViaggiaTreno")}
         self.follow()
         self.run_until(at(19, 52))
-        self.assertIn("ritardo non ancora noto", self.said[0][0])
+        self.assertIn("ritardo non ancora noto", self.said[0].text)
 
     def test_basta_stops_everything(self):
         self.trains.trains = {883: live(30)}

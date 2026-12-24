@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 from quando_esco.model import Leg, Place, Trip
 
 ROME = ZoneInfo("Europe/Rome")
-HOME = Place("Casa", 45.4642, 9.19, "", "it-Lombardia-ATM_DUOMO M1")
+HOME = Place("@home", 45.4642, 9.19, "", "it-Lombardia-ATM_DUOMO M1")
 ISOLA = Place("ISOLA", 45.4876, 9.1913, "Milano", "it-Lombardia-ATM_ISOLA")
 BOVISA = Place("Bovisa", 45.5027, 9.1593, "Milano")
 CADORNA = "it-Lombardia-Trenord_S01066"
@@ -69,9 +69,9 @@ class FakeRoutes:
         self.asked.append(("last", a.name, b.name, now))
         return self.last_trip
 
-    def departures(self, stop_id, radius, count):
+    def departures(self, stop_id, radius, count, near=None):
         self._check()
-        self.asked.append(("departures", stop_id))
+        self.asked.append(("departures", stop_id or near))
         return list(self.soon)
 
 

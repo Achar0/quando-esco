@@ -182,11 +182,10 @@ class Routes:
             return None
         return max(after_now, key=lambda t: t.leave)
 
-    def departures(self, stop_id: str, radius: int, count: int) -> list[Departure]:
-        data = self._call(
-            "/v5/stoptimes",
-            {"stopId": stop_id, "n": count, "radius": radius},
-        )
+    def departures(self, stop_id: str, radius: int, count: int, near: tuple[float, float] | None = None) -> list[Departure]:
+        """Around a stop, or around a point when there is no stop."""
+        where = {"stopId": stop_id} if stop_id else {"center": f"{near[0]},{near[1]}"}
+        data = self._call("/v5/stoptimes", where | {"n": count, "radius": radius})
         deps: list[Departure] = []
         seen: set[str] = set()
         for item in data.get("stopTimes") or []:

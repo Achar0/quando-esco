@@ -1,22 +1,20 @@
 """What happens without being asked, once a minute: saving train delays and watching the followed trip."""
 from datetime import datetime, timedelta
 
-from . import texts
 from .app import pack, unpack
 from .live import add_delays, arrival, problem
-from .model import Place, Unavailable
+from .model import Place, Reply, Unavailable
 from .routes import TRENORD
 
 RECORD_EVERY = timedelta(minutes=5)
 CHECK_EVERY = timedelta(minutes=3)
 CHECK_FROM = timedelta(minutes=45)     # before leaving
-REMIND = timedelta(minutes=10)         # before leaving
 WORTH = 3                              # minutes a delay has to move to be worth a message
 NEVER_LEFT = timedelta(minutes=20)     # after this a train nobody has seen may be cancelled
 
 
 class Watcher:
-    """say(text, buttons): sends a message to the owner."""
+    """say(reply): sends a message to the owner."""
 
     def __init__(self, store, routes, trains, app, say, now, log=print):
         self.store, self.routes, self.trains, self.app = store, routes, trains, app
@@ -80,7 +78,7 @@ class Watcher:
         now, t = self.now(), unpack(f["trip"])
         if now > arrival(t) + timedelta(minutes=30):
             return self.save(f, None)
-        remind = not f["reminded"] and now >= t.leave - REMIND
+        remind = not f["reminded"] and now >= t.leave - timedelta(minutes=self.app.remind)
         due = not self.checked or now - self.checked >= CHECK_EVERY
         watching = any(leg.train for leg in t.rides) and now >= t.leave - CHECK_FROM
         if watching and (due or remind):
@@ -89,7 +87,7 @@ class Watcher:
         if remind:
             f["reminded"] = True
             if now <= t.leave:
-                self.say(texts.reminder(t), [])
+                self.say(Reply(self.app.say.reminder(t, now), self.stop()))
                 f["told"] = self.known(t, f["told"])
                 self.changed(f, t, [], now)
                 return
@@ -124,11 +122,11 @@ class Watcher:
         f["told"] = self.known(t, f["told"])
         if not self.save(f, f):
             return        # stopped or replaced while the trains were being read
-        self.say(texts.change(t, news or [leg for leg in t.rides if leg.train]), [])
+        self.say(Reply(self.app.say.change(t, news or [leg for leg in t.rides if leg.train]), self.stop()))
         if broke:
             when = f["when"] and self.when(f)
-            for text, buttons in self.app.offer(self.where(f, t, now), Place(**f["b"]), when):
-                self.say(text, buttons)
+            for reply in self.app.offer(self.where(f, t, now), Place(**f["b"]), when):
+                self.say(reply)
 
     def save(self, old, new):
         """Only if the followed trip is still the same one: /basta or a new trip may have come meanwhile."""
@@ -138,6 +136,10 @@ class Watcher:
                 return False
             self.store.set("follow", new)
             return True
+
+    def stop(self):
+        """Under everything written without being asked: one tap and it's quiet."""
+        return [[(self.app.say.w.B_STOP, "stop:0")]]
 
     @staticmethod
     def when(f):

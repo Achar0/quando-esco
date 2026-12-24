@@ -11,6 +11,8 @@ import time
 import urllib.error
 import urllib.request
 
+from .model import Reply
+
 API = "https://api.telegram.org"
 HOLD_S = 50            # how long Telegram keeps a question open when there is nothing new
 LINK_S = 15 * 60
@@ -22,11 +24,12 @@ class Refused(Exception):
 
 
 class Problem(Exception):
-    """Telegram can't be reached or didn't like the request. `wait`: seconds it asked us to leave it alone."""
+    """Telegram can't be reached or didn't like the request. `wait`: seconds it asked us to leave it alone.
+    `same`: a message was changed into what it already was, which is no problem at all."""
 
-    def __init__(self, what, wait=0, temporary=True):
+    def __init__(self, what, wait=0, temporary=True, same=False):
         super().__init__(what)
-        self.wait, self.temporary = wait, temporary
+        self.wait, self.temporary, self.same = wait, temporary, same
 
 
 def call(token, method, params=None, timeout=15):
@@ -37,28 +40,30 @@ def call(token, method, params=None, timeout=15):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())["result"]
     except urllib.error.HTTPError as e:
-        code, wait = e.code, _retry_after(e)
+        code, (wait, same) = e.code, _details(e)
         e.close()
     except (OSError, ValueError, KeyError, http.client.HTTPException) as e:
         raise Problem(type(e).__name__) from None
     if code in (401, 404):
         raise Refused()
-    raise Problem(f"Telegram answered {code}", wait, temporary=code == 429 or code >= 500)
+    raise Problem(f"Telegram answered {code}", wait, temporary=code == 429 or code >= 500, same=same)
 
 
-def _retry_after(e):
+def _details(e):
+    """(seconds to wait, "it's the same message"). The explanation itself isn't kept: it could quote private words."""
     try:
-        return int(json.loads(e.read())["parameters"]["retry_after"])
-    except (OSError, ValueError, KeyError, TypeError):
-        return 0
+        body = json.loads(e.read())
+        return int(body.get("parameters", {}).get("retry_after", 0)), "message is not modified" in body.get("description", "")
+    except (OSError, ValueError, AttributeError, TypeError):
+        return 0, False
 
 
 class Chat:
-    """app: has text(str), position(lat, lon) and tap(str), each returning a list of (text, buttons).
-    buttons: rows of (label, data). commands: [(name, description)] for Telegram's menu."""
+    """app: has text(str), position(lat, lon), tap(str) and greet(), each returning a list of Reply; and, in the owner's
+    language, menu() and hint() for the fixed buttons, commands() for Telegram's menu and sorry() for when something breaks."""
 
-    def __init__(self, token, store, app, commands, call=call, log=print, now=time.time, sleep=time.sleep):
-        self.token, self.store, self.app, self.commands = token, store, app, commands
+    def __init__(self, token, store, app, call=call, log=print, now=time.time, sleep=time.sleep):
+        self.token, self.store, self.app = token, store, app
         self._call, self.log, self.now, self.sleep = call, log, now, sleep
         self.offset = 0
         self.code, self.until = "", 0
@@ -80,8 +85,7 @@ class Chat:
         self.code = ""
         self.store.set("chat", chat)
         self.log("paired")
-        menu = [{"command": c, "description": d} for c, d in self.commands]
-        self._send("setMyCommands", {"commands": menu, "scope": {"type": "chat", "chat_id": chat}})   # strangers see none
+        self.store.set("greeted", True)
         self.answer(self.app.text("/start"))
 
     # ---------- the worker ----------
@@ -91,6 +95,9 @@ class Chat:
             try:
                 if not self.owner and self.now() > self.until:
                     self.log("Open this link within 15 minutes to connect your chat:", self.new_link())
+                if self.owner and not self.store.get("greeted"):
+                    self.answer(self.app.greet())
+                    self.store.set("greeted", True)
                 self.poll()
                 wait = 0
                 continue
@@ -126,8 +133,10 @@ class Chat:
         if chat["id"] != self.owner:
             return   # not the owner: not even an error
         if query:
-            self._send("answerCallbackQuery", {"callback_query_id": query["id"]})   # stops the button's spinner
-            return self.answer(self._ask(self.app.tap, query.get("data") or ""))
+            replies = self._ask(self.app.tap, query.get("data") or "")
+            toast = next((r.toast for r in replies if r.toast), "")
+            self._send("answerCallbackQuery", {"callback_query_id": query["id"], "text": toast[:200]}, tries=1)   # stops the spinner
+            return self.answer(replies, message.get("message_id"))
         spot = message.get("location")
         if spot:
             return self.answer(self._ask(self.app.position, spot["latitude"], spot["longitude"]))
@@ -139,18 +148,42 @@ class Chat:
             return fn(*args)
         except Exception as e:  # noqa: BLE001 - a bug must not leave the owner without an answer
             self.log("answer failed:", type(e).__name__, "in", _where(e))
-            return [("Qualcosa è andato storto. Riprova tra un minuto.", [])]
+            return [Reply(self.app.sorry())]
 
     # ---------- sending ----------
-    def answer(self, replies):
-        for text, buttons in replies:
-            self.say(text, buttons)
+    def answer(self, replies, tapped=None):
+        """tapped: the message whose button was pressed. Replies with `edit` change it."""
+        for r in replies:
+            if r.edit and tapped:
+                self.change(r, tapped)
+            elif r.text:
+                self.say(r)
 
-    def say(self, text, buttons=()):
-        keyboard = [[{"text": label, "callback_data": data} for label, data in row] for row in buttons]
-        return self._send("sendMessage", {"chat_id": self.owner, "text": text[:TEXT_LIMIT], "parse_mode": "HTML",
-                                          "link_preview_options": {"is_disabled": True},
-                                          "reply_markup": {"inline_keyboard": keyboard}})
+    def say(self, r):
+        body = {"chat_id": self.owner, "text": r.text[:TEXT_LIMIT], "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}}
+        if r.menu:
+            body["reply_markup"] = self.fixed_buttons()
+            self.show_commands()
+        elif r.buttons:
+            body["reply_markup"] = keyboard(r.buttons)
+        return self._send("sendMessage", body)
+
+    def change(self, r, message):
+        body = {"chat_id": self.owner, "message_id": message, "reply_markup": keyboard(r.buttons)}
+        if not r.text:
+            return self._send("editMessageReplyMarkup", body)
+        body |= {"text": r.text[:TEXT_LIMIT], "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}}
+        return self._send("editMessageText", body) or self.say(r)      # the message was deleted: write it again
+
+    def fixed_buttons(self):
+        """The ones under the text field. One of them sends the position with a single tap."""
+        rows = [[{"text": label, "request_location": True} if where else {"text": label} for label, where in row]
+                for row in self.app.menu()]
+        return {"keyboard": rows, "resize_keyboard": True, "is_persistent": True, "input_field_placeholder": self.app.hint()[:64]}
+
+    def show_commands(self):
+        menu = [{"command": c, "description": d} for c, d in self.app.commands()]
+        self._send("setMyCommands", {"commands": menu, "scope": {"type": "chat", "chat_id": self.owner}})   # strangers see none
 
     def _send(self, method, body, tries=4):
         """Tries again when the network is gone for a moment. True if Telegram took it."""
@@ -159,14 +192,20 @@ class Chat:
                 self._call(self.token, method, body)
                 return True
             except Problem as e:
+                if e.same:
+                    return True
                 if not e.temporary:
                     self.log("telegram:", method, e)
                     return False
                 if not left:
-                    if method != "sendMessage":   # a missing spinner isn't worth losing the answer
+                    if method not in ("sendMessage", "editMessageText"):   # a missing spinner isn't worth losing the answer
                         return False
                     raise
                 self.sleep(min(max(e.wait, 5), 60))
+
+
+def keyboard(rows):
+    return {"inline_keyboard": [[{"text": label, "callback_data": data} for label, data in row] for row in rows]}
 
 
 def _where(e):

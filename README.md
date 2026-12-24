@@ -1,6 +1,6 @@
 # quando-esco
 
-*Quando esco?* ("When do I leave?") is a Telegram bot for getting around Milan by train, metro, tram and bus. It tells you when to leave the house, and writes again if your train gets delayed.
+*Quando esco?* ("When do I leave?") is a Telegram bot for getting around Milan by train, metro, tram and bus. It tells you when to leave the house, and writes again if your train gets delayed. It speaks **Italian and English**.
 
 > **Status:** going out works (trip questions, departures near home, following a trip, saving delays). Lessons from an `.ics` file come next. The details are in the [design](docs/2026-12-24-design.md).
 
@@ -22,13 +22,33 @@ If something changes in the morning, you get a second message:
 
 You write where and when, in plain words:
 
-> **Tu:** Navigli alle 20
+> **You:** Navigli alle 20
 >
-> **Bot:** Esci alle **19:24**, arrivi alle 19:55.
-> M3 → M2, scendi a Porta Genova.
-> `Altri percorsi` `Avvisami se cambia` `Ultimo mezzo per tornare`
+> **Bot:** **Esci alle 19:24** (tra 40 min)
+> Arrivi alle **19:55**
+>
+> *Casa → Navigli · 31 min · 1 cambio*
+>
+> 🚶 4 min a piedi
+> 🚇 **M3** verso Comasina
+> 19:28 Porta Romana → 19:33 Duomo
+> …
+>
+> `🔔 Avvisami` `🔀 Altri percorsi` `🌙 Ultimo per tornare` `⋯ Altro`
 
-You can also send your position, to start from where you are instead of from home.
+After that, a few words are enough. It remembers what you were talking about:
+
+| You write | It understands |
+|---|---|
+| `alle 22`, or just `22` | The same trip, at another hour |
+| `da Cadorna` | The same trip, from there |
+| `e domani?` | The same trip, tomorrow |
+| `Isola domani` | The place and the day. It asks the hour, with buttons |
+| `torno a casa` | From the last place you went to |
+| `partenze Cadorna` | What leaves from there now |
+| `uni alle 9` | A place you saved with a name of your own |
+
+You can also send your position with one tap, to start from where you are instead of from home.
 
 ### Over time
 
@@ -56,12 +76,22 @@ You need Docker and a bot from [@BotFather](https://t.me/BotFather).
 2. `mkdir data && docker compose up -d --build`
 3. `docker compose logs` shows a link that works once, for 15 minutes. Open it: from then on the bot answers only you.
 
-| Command | What it does |
-|---|---|
-| `/partenze` | Next departures near home |
-| `/ritardi` | How the trains at your station did in the last 30 days |
-| `/casa 5` | Minutes on foot from your door to the stop |
-| `/basta` | Stop following a trip |
+The bot first asks which language you prefer. From then on its answers, buttons and commands are in that language, but it understands the others too: `Navigli at 8pm` works with a bot that speaks Italian, and so does `/departures`.
+
+| Italiano | English | What it does |
+|---|---|---|
+| `/partenze` | `/departures` | Next departures near you, or near home |
+| `/posti` | `/places` | The places you saved |
+| `/viaggio` | `/trip` | The trip it's following |
+| `/ritardi` | `/delays` | How the trains at your station did in the last 30 days |
+| `/impostazioni` | `/settings` | Language, minutes on foot to the stop, when to be reminded |
+| `/aiuto` | `/help` | What you can ask |
+
+### Add a language
+
+1. Copy [`quando_esco/lang/en.py`](quando_esco/lang/en.py), translate it and add it to [`lang/__init__.py`](quando_esco/lang/__init__.py).
+2. Copy the English grammar in [`quando_esco/grammar.py`](quando_esco/grammar.py) and change its words: hours, days, "from … to …".
+3. Run the tests. They fail if a sentence is missing, if a command clashes with another language, or if one of your own examples isn't understood.
 
 Tests: `uv run python -m unittest discover -s tests -t .`
 
@@ -74,6 +104,7 @@ Tests: `uv run python -m unittest discover -s tests -t .`
 ## Read more
 
 - [Design](docs/2026-12-24-design.md): how it works, the choices made and what is still open
+- [Design of the conversation](docs/2026-12-24-design-chat.md): how it talks, and the languages
 - [Plan for going out](docs/2026-12-24-plan-going-out.md): how the first part was built
 - [Similar projects](docs/similar-projects.md): what already exists and what to learn from it
 
