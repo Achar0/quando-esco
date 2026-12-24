@@ -131,7 +131,7 @@ The bot first asks which language you prefer. From then on its answers, buttons 
 2. Copy the English grammar in [`quando_esco/grammar.py`](quando_esco/grammar.py) and change its words: hours, days, "from … to …".
 3. Run the tests. They fail if a sentence is missing, if a command clashes with another language, or if one of your own examples isn't understood.
 
-Tests: `uv run python -m unittest discover -s tests -t .`. They include damaged answers from the services, random taps on any button, and the two nights when the clocks change.
+Tests: `uv run python -m unittest discover -s tests -t .`. They include damaged answers from the services, random taps on any button, and the two nights when the clocks change. GitHub runs them on every change.
 
 ## Privacy
 

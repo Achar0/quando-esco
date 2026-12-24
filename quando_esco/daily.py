@@ -24,7 +24,7 @@ class Daily:
 
     def __init__(self, app, say, now):
         self.app, self.store, self.lessons, self.say, self.now = app, app.store, app.lessons, say, now
-        self.tried = ("", None, 0)       # (what, when, how many times)
+        self.tried = {}                  # {what: (when, how many times)}
 
     def tick(self):
         self.forget_old()
@@ -44,10 +44,12 @@ class Daily:
 
     def may(self, what):
         """No more than one try every few minutes: each one asks something to a service run by volunteers."""
-        now, (last, at, times) = self.now(), self.tried
-        if last == what and now - at < AGAIN:
+        now = self.now()
+        self.tried = {k: v for k, v in self.tried.items() if now - v[0] < timedelta(days=1)}
+        at, times = self.tried.get(what, (None, 0))
+        if at and now - at < AGAIN:
             return False
-        self.tried = (what, now, times + 1 if last == what else 1)
+        self.tried[what] = (now, times + 1)
         return True
 
     # ---------- the evening before ----------
@@ -63,10 +65,11 @@ class Daily:
         if days > 1 or here.time() < EVENING or self.lessons.quiet(day):
             return
         key = self.lessons.key(day)
-        if self.store.get("evening") == key or not self.may(f"evening {key}"):
+        what = f"evening {key}"
+        if self.store.get("evening") == key or not self.may(what):
             return
         p = self.lessons.plan(day)
-        if p.why == "down" and self.tried[2] < TRIES:
+        if p.why == "down" and self.tried[what][1] < TRIES:
             return
         self.say(self.lessons.day_card(p))
         self.store.set("evening", key)
@@ -102,27 +105,30 @@ class Daily:
             self.go_back(day, key, last)
 
     def leave(self, day, plan, lesson):
-        """An hour before: looks again, tells if the time to leave has moved, and follows the trip."""
+        """An hour before: looks again, follows the trip, tells if the time to leave has moved.
+
+        Nothing is "done" before the one message that matters is safe: Telegram may be out of reach right now."""
         now, before = self.now(), unpack(plan["go"])
-        if now < before.leave - CHECK:
+        if now < before.leave - CHECK or not self.may(f"leave {plan['key']}"):
             return
         p = self.lessons.plan(day, back=False)
         t = p.go or before                     # a service is down: the one of the evening before is still good
-        self.store.set("plan", plan | {"done": True})
+        done = plan | {"done": True}
         if t.leave < now - timedelta(minutes=1):
-            return
+            return self.store.set("plan", done)
         say, w = self.app.say, self.app.say.w
         title = f"🎓 {say.lesson_row(lesson)}"
-        home, there = p.home, p.first
         moved = plan["told"] and abs(t.leave - before.leave) >= WORTH
+        busy = self.busy()                     # the owner is following another trip: only a message, now
+        if not busy:                           # first, because from here on the reminder comes by itself
+            self.app.follow(t, p.home, p.first, lesson.start, False, {}, title=title, lesson=plan["key"])
+            self.store.set("plan", done)
         if moved:
             self.say(Reply("\n".join([title, "", w.LEAVE_MOVED.format(new=clock(t.leave), old=clock(before.leave)), say.way(t),
                                       w.NEW_ARRIVAL.format(time=clock(arrival(t)))])))
-        if self.busy():                        # the owner is following another trip: only the reminder, now
-            if not moved:
-                self.say(Reply(f"{title}\n\n{say.go(t)}"))
-            return
-        self.app.follow(t, home, there, lesson.start, False, {}, title=title, lesson=plan["key"])
+        elif busy:
+            self.say(Reply(f"{title}\n\n{say.go(t)}"))
+        self.store.set("plan", done)
 
     def go_back(self, day, key, last):
         """Only trains have live delays: for the others there would be nothing to tell."""

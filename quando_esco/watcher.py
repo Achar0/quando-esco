@@ -96,6 +96,7 @@ class Watcher:
             if now <= t.leave:
                 self.say(Reply(self.titled(f, self.app.say.reminder(t, now)), self.stop()))
                 f["told"] = self.known(t, f["told"])
+                self.save(f, f)            # said: if the next message fails, this one isn't repeated
                 self.changed(f, t, [], now)
                 return
         self.changed(f, t, [leg for leg in t.rides if self.news(leg, f["told"], now)], now)
@@ -120,27 +121,29 @@ class Watcher:
         return out
 
     def changed(self, f, t, news, now):
-        f["trip"] = pack(t)
-        trouble, before = problem(t), f["problem"]
-        f["problem"] = trouble
-        broke = trouble and trouble != before and not (trouble == "doubt" and f.get("doubted"))
+        """Says what is new, and only then saves that it was said: if Telegram is out of reach, the next check tries again."""
+        trouble = problem(t)
+        broke = trouble and trouble != f["problem"] and not (trouble == "doubt" and f.get("doubted"))
+        if news or broke:
+            if not self.current(f):
+                return        # stopped or replaced while the delays were being read
+            self.say(Reply(self.titled(f, self.app.say.change(t, news or [leg for leg in t.rides if known(leg)])), self.stop()))
+            f["told"] = self.known(t, f["told"])
+        f["trip"], f["problem"] = pack(t), trouble
         f["doubted"] = f.get("doubted") or trouble == "doubt"      # sources that keep changing their mind: said once
-        if not news and not broke:
-            return self.save(f, f)
-        f["told"] = self.known(t, f["told"])
-        if not self.save(f, f):
-            return        # stopped or replaced while the delays were being read
-        self.say(Reply(self.titled(f, self.app.say.change(t, news or [leg for leg in t.rides if known(leg)])), self.stop()))
-        if broke and trouble != "doubt":
+        if self.save(f, f) and broke and trouble != "doubt":
             when = f["when"] and self.when(f)
             for reply in self.app.offer(self.where(f, t, now), Place(**f["b"]), when):
                 self.say(reply)
 
+    def current(self, f):
+        """Is it still the followed trip? /basta or a new trip may have come meanwhile."""
+        now = self.store.get("follow")
+        return bool(now) and key(now) == key(f)
+
     def save(self, old, new):
-        """Only if the followed trip is still the same one: /basta or a new trip may have come meanwhile."""
         with self.app.lock:
-            current = self.store.get("follow")
-            if not current or key(current) != key(old):
+            if not self.current(old):
                 return False
             self.store.set("follow", new)
             return True

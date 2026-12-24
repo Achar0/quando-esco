@@ -126,6 +126,15 @@ class EveningTest(DailyBase):
         self.assertLessEqual(len(self.asked), 8)
 
 
+    def test_an_evening_lesson_while_the_service_is_down(self):
+        """Two things to look for at the same time: each one waits its own ten minutes."""
+        self.store.save_lessons("file", [lesson(day=27, hour=22), lesson()])
+        self.routes.down = Unavailable("Transitous")
+        self.run_until(at(21, 40, 27))
+        self.assertLessEqual(len(self.asked), 10 + 4)            # in 100 minutes: today every ten, tomorrow four times
+        self.assertEqual(sum("Domani" in t for t in self.texts()), 1, self.texts())
+
+
 class MorningTest(DailyBase):
     def evening(self):
         self.run_until(at(21, 0, 27), 5)
@@ -217,6 +226,35 @@ class MorningTest(DailyBase):
         self.assertEqual(len(self.said), 1)                      # said at once, because there won't be a reminder
         self.assertIn("Esci alle 10:30", self.said[0].text)
         self.assertEqual(self.store.get("follow")["b"]["name"], "Bovisa")
+
+    def telegram_is_down(self, start, end):
+        """From one minute to the other nothing can be sent."""
+        def refuse(reply):
+            raise ConnectionError
+        self.run_until(start)
+        self.watcher.say = self.watcher.daily.say = refuse
+        self.run_until(end)
+        self.watcher.say = self.watcher.daily.say = self.said.append
+
+    def test_telegram_is_down_when_the_time_to_leave_moves(self):
+        """The reminder comes all the same, with the new time."""
+        self.evening()
+        self.go = usual_trip(10, 22)
+        self.telegram_is_down(at(9, 29, 28), at(9, 33, 28))
+        self.run_until(at(10, 13, 28))
+        self.assertEqual(len(self.said), 1, self.texts())
+        self.assertIn("Tra 10 minuti esci</b>, alle 10:22", self.said[0].text)
+
+    def test_telegram_is_down_while_another_trip_is_followed(self):
+        """There won't be a reminder: this message is the only one, so it's tried again."""
+        self.evening()
+        self.clock.t = at(9, 0, 28)
+        self.app.follow(shifted(usual_trip(11, 30), timedelta(days=4)), HOME, BOVISA, None, False, {})
+        self.telegram_is_down(at(9, 29, 28), at(9, 45, 28))
+        self.run_until(at(10, 5, 28))
+        self.assertEqual(len(self.said), 1, self.texts())
+        self.assertIn("Esci alle 10:30", self.said[0].text)
+        self.assertLessEqual(len(self.asked), 4)                 # and the timetable isn't asked every minute
 
     def test_an_exam_tomorrow(self):
         self.store.save_lessons("file", [])
