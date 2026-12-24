@@ -2,11 +2,11 @@
 
 *Quando esco?* ("When do I leave?") is a Telegram bot for getting around Milan by train, metro, tram and bus. It tells you when to leave the house, and writes again if your train gets delayed.
 
-> **Status: design only.** There is no code yet. This page explains the idea; the details are in the [design](docs/2026-12-24-design.md).
+> **Status:** going out works (trip questions, departures near home, following a trip, saving delays). Lessons from an `.ics` file come next. The details are in the [design](docs/2026-12-24-design.md).
 
 ## What it does
 
-### Before a lesson
+### Before a lesson *(coming next)*
 
 You send the bot your timetable once, as an `.ics` file. It works out each day's trips and writes to you on its own.
 
@@ -48,6 +48,23 @@ All sources are free and need no account. Tried on 24 December 2026:
 | Matching the two | Train number | Works: both use the same number |
 | Live metro, tram and bus | No official open data found | **Timetable only**, and the bot says so |
 
+## Run it
+
+You need Docker and a bot from [@BotFather](https://t.me/BotFather).
+
+1. Copy `.env.example` to `.env` and fill it in.
+2. `mkdir data && docker compose up -d --build`
+3. `docker compose logs` shows a link that works once, for 15 minutes. Open it: from then on the bot answers only you.
+
+| Command | What it does |
+|---|---|
+| `/partenze` | Next departures near home |
+| `/ritardi` | How the trains at your station did in the last 30 days |
+| `/casa 5` | Minutes on foot from your door to the stop |
+| `/basta` | Stop following a trip |
+
+Tests: `uv run python -m unittest discover -s tests -t .`
+
 ## Privacy
 
 - It runs on your own server and answers only your chat.
@@ -57,6 +74,7 @@ All sources are free and need no account. Tried on 24 December 2026:
 ## Read more
 
 - [Design](docs/2026-12-24-design.md): how it works, the choices made and what is still open
+- [Plan for going out](docs/2026-12-24-plan-going-out.md): how the first part was built
 - [Similar projects](docs/similar-projects.md): what already exists and what to learn from it
 
 ## Licence

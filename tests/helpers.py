@@ -1,0 +1,94 @@
+"""Fake services and trips built by hand, shared by the app and watcher tests."""
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from quando_esco.model import Leg, Place, Trip
+
+ROME = ZoneInfo("Europe/Rome")
+HOME = Place("Casa", 45.4642, 9.19, "", "it-Lombardia-ATM_DUOMO M1")
+ISOLA = Place("ISOLA", 45.4876, 9.1913, "Milano", "it-Lombardia-ATM_ISOLA")
+BOVISA = Place("Bovisa", 45.5027, 9.1593, "Milano")
+CADORNA = "it-Lombardia-Trenord_S01066"
+
+
+def at(hour, minute=0, day=24):
+    return datetime(2026, 12, day, hour, minute, tzinfo=ROME)
+
+
+def walk(start, end, a="x", b="y"):
+    return Leg("WALK", "", start, end, a, b)
+
+
+def metro(start, end, line="1", a="DUOMO M1", b="CADORNA FN M1"):
+    return Leg("SUBWAY", line, start, end, a, b, at=(45.4642, 9.19))
+
+
+def train(start, end, number=883, line="S3", delay=None, cancelled=False):
+    return Leg("SUBURBAN", line, start, end, "Milano Cadorna", "Milano Bovisa Politecnico", origin_id=CADORNA,
+               dest_id="it-Lombardia-Trenord_S01642", train=number, delay=delay, cancelled=cancelled, at=(45.468, 9.175))
+
+
+def usual_trip(hour=20, minute=0, number=883):
+    """Leave, 5 min metro, 6 min to change, 7 min train, 4 min walk."""
+    t = at(hour, minute)
+    m = lambda n: t + timedelta(minutes=n)
+    return Trip((walk(t, m(2)), metro(m(2), m(7)), walk(m(7), m(9)), train(m(13), m(20), number), walk(m(20), m(24))))
+
+
+class Clock:
+    def __init__(self, t):
+        self.t = t
+
+    def __call__(self):
+        return self.t
+
+
+class FakeRoutes:
+    def __init__(self):
+        self.trips, self.places, self.clear, self.asked, self.last_trip, self.soon, self.down = [], {}, True, [], None, [], None
+
+    def _check(self):
+        if self.down:
+            raise self.down
+
+    def find(self, text):
+        self._check()
+        self.asked.append(("find", text))
+        return self.places.get(text.lower(), [])
+
+    def is_clear(self, text, places):
+        return self.clear
+
+    def plan(self, a, b, when, arrive, rail_only=False):
+        self._check()
+        self.asked.append(("plan", a.name, b.name, when, arrive))
+        return list(self.trips)
+
+    def last(self, a, b, now):
+        self._check()
+        self.asked.append(("last", a.name, b.name, now))
+        return self.last_trip
+
+    def departures(self, stop_id, radius, count):
+        self._check()
+        self.asked.append(("departures", stop_id))
+        return list(self.soon)
+
+
+class FakeTrains:
+    """delays: {number: Train or an exception}. boards: {station: [Board] or an exception}."""
+
+    def __init__(self):
+        self.trains, self.boards = {}, {}
+
+    def train(self, number, station, planned):
+        return _give(self.trains.get(number))
+
+    def board(self, station):
+        return _give(self.boards.get(station, []))
+
+
+def _give(value):
+    if isinstance(value, Exception):
+        raise value
+    return value

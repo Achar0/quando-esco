@@ -1,0 +1,156 @@
+import os
+import tempfile
+import unittest
+from datetime import timedelta
+
+from quando_esco.app import App
+from quando_esco.model import Departure, Trip, Unavailable
+from quando_esco.store import Store
+from quando_esco.trains import Board, Train
+from quando_esco.watcher import Watcher
+from tests.helpers import CADORNA, HOME, ISOLA, Clock, FakeRoutes, FakeTrains, at, metro, usual_trip
+from tests.test_app import live
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.store = Store(os.path.join(folder.name, "x.db"))
+        self.addCleanup(self.store.close)
+        self.routes, self.trains, self.clock = FakeRoutes(), FakeTrains(), Clock(at(18, 0))
+        self.routes.places = {"isola": [ISOLA]}
+        self.routes.trips = [usual_trip(20, 0)]
+        self.app = App(self.store, self.routes, self.trains, HOME, 250, ["S01066"], self.clock)
+        self.said, self.log = [], []
+        self.watcher = Watcher(self.store, self.routes, self.trains, self.app, lambda text, rows: self.said.append((text, rows)),
+                               self.clock, lambda *a: self.log.append(" ".join(map(str, a))))
+
+    def run_until(self, end, step=1):
+        while self.clock.t < end:
+            self.clock.t += timedelta(minutes=step)
+            self.watcher.tick()
+
+    def follow(self):
+        number = self.app.text("Isola alle 20:40")[0][1][0][0][1].split(":")[1]
+        self.app.tap(f"follow:{number}")
+
+
+class FollowTest(Base):
+    def test_a_quiet_trip_gets_one_reminder(self):
+        self.trains.trains = {883: live(0)}
+        self.follow()
+        self.run_until(at(21, 30))
+        self.assertEqual(len(self.said), 1)
+        self.assertIn("Tra 10 minuti esci", self.said[0][0])
+        self.assertIn("in orario", self.said[0][0])
+        self.assertIsNone(self.store.get("follow"))          # over
+
+    def test_small_changes_stay_quiet_and_big_ones_do_not(self):
+        self.trains.trains = {883: live(0)}
+        self.follow()
+        self.run_until(at(19, 20))
+        self.trains.trains = {883: live(2)}
+        self.run_until(at(19, 30))
+        self.assertEqual(self.said, [])
+        self.trains.trains = {883: live(6)}
+        self.run_until(at(19, 40))
+        self.assertEqual(len(self.said), 1)
+        self.assertIn("+6 min", self.said[0][0])
+        self.assertIn("Arrivi alle 20:30", self.said[0][0])
+
+    def test_slow_drift_is_told_when_it_adds_up(self):
+        self.follow()
+        for minute, delay in ((20, 1), (30, 2), (40, 3)):
+            self.trains.trains = {883: live(delay)}
+            self.run_until(at(19, minute))
+        self.assertEqual(len(self.said), 1)
+
+    def test_a_cancelled_train_is_told_once_with_an_alternative(self):
+        self.trains.trains = {883: live(0), 885: live(0, number=885, planned=at(20, 23))}
+        self.follow()
+        self.run_until(at(19, 20))
+        self.trains.trains[883] = live(None, cancelled=True)
+        self.routes.trips = [usual_trip(20, 0), usual_trip(20, 10, 885)]
+        self.run_until(at(19, 45))
+        self.assertEqual(len(self.said), 2)
+        self.assertIn("cancellato", self.said[0][0])
+        self.assertIn("Ti propongo questo", self.said[1][0])
+        self.assertIn("20:10", self.said[1][0])
+        label, data = self.said[1][1][0][0]
+        self.assertEqual(label, "Avvisami")
+        self.app.tap(data)                                   # the alternative can be followed
+        self.assertIn("885", str(self.store.get("follow")["told"]))
+
+    def test_after_leaving_the_alternative_starts_from_the_next_stop(self):
+        self.trains.trains = {883: live(0)}
+        self.follow()
+        self.run_until(at(20, 5))
+        self.trains.trains = {883: live(None, cancelled=True)}
+        self.run_until(at(20, 9))
+        plan = [a for a in self.routes.asked if a[0] == "plan"][-1]
+        self.assertEqual(plan[1], "Milano Cadorna")
+
+    def test_only_metro_gets_the_reminder_and_no_requests(self):
+        self.routes.trips = [Trip((metro(at(20, 0), at(20, 10)),))]
+        self.trains.train = lambda *a: self.fail("no train to ask about")
+        self.follow()
+        self.run_until(at(20, 45))
+        self.assertEqual(len(self.said), 1)
+
+    def test_delays_that_cannot_be_read_are_not_on_time(self):
+        self.trains.trains = {883: Unavailable("ViaggiaTreno")}
+        self.follow()
+        self.run_until(at(19, 52))
+        self.assertIn("ritardo non ancora noto", self.said[0][0])
+
+    def test_basta_stops_everything(self):
+        self.trains.trains = {883: live(30)}
+        self.follow()
+        self.app.text("/basta")
+        self.run_until(at(20, 10))
+        self.assertEqual(self.said, [])
+
+
+class RecordTest(Base):
+    def setUp(self):
+        super().setUp()
+        self.routes.soon = [Departure("S3", "SUBURBAN", "Saronno", at(18, 30), CADORNA, 883)]
+
+    def rows(self):
+        return self.store.summary("S01066", at(0).date())
+
+    def test_the_last_delay_is_kept_with_the_line_name(self):
+        for delay in (None, 2, 8):
+            self.trains.boards = {"S01066": [Board(883, "SARONNO", at(18, 30), delay, delay is not None)]}
+            self.run_until(self.clock.t + timedelta(minutes=6))
+        self.assertEqual(self.rows(), [("S3", "SARONNO", 1, 1, 0)])
+        self.assertEqual(self.routes.asked, [("departures", CADORNA)])      # once a day, at the station itself
+
+    def test_a_train_nobody_saw_is_checked_once(self):
+        asked = []
+        self.trains.boards = {"S01066": [Board(883, "SARONNO", at(18, 0), None, False)]}
+        self.trains.train = lambda *a: asked.append(a) or Train(883, None, True, {}, None)
+        self.run_until(at(18, 50))
+        self.assertEqual(len(asked), 1)
+        self.assertEqual(self.rows(), [("S3", "SARONNO", 1, 0, 1)])
+
+    def test_quiet_at_night_and_every_five_minutes(self):
+        calls = []
+        self.trains.board = lambda s: calls.append(self.clock.t) or []
+        self.clock.t = at(1, 0, 25)
+        self.run_until(at(5, 0, 25))
+        self.assertTrue(all(not (at(1, 30, 25) <= c < at(4, 30, 25)) for c in calls))
+        self.assertTrue(all(b - a >= timedelta(minutes=5) for a, b in zip(calls, calls[1:])))
+        self.assertGreater(len(calls), 8)
+
+    def test_a_service_down_stops_nothing(self):
+        self.trains.boards = {"S01066": Unavailable("ViaggiaTreno")}
+        self.follow()
+        self.run_until(at(19, 52))
+        self.assertEqual(len(self.said), 1)
+        self.assertIn("record: ViaggiaTreno doesn't answer", self.log)
+
+
+if __name__ == "__main__":
+    unittest.main()

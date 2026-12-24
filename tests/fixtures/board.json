@@ -1,0 +1,38 @@
+[
+ {
+  "numeroTreno": 9649,
+  "compNumeroTreno": " FR 9649",
+  "categoria": "",
+  "codOrigine": "S00219",
+  "destinazione": "ROMA TERMINI",
+  "dataPartenzaTreno": 1798066800000,
+  "orarioPartenza": 1798132020000,
+  "compOrarioPartenza": "18:07",
+  "ritardo": 11,
+  "nonPartito": false,
+  "circolante": true,
+  "provvedimento": 0,
+  "tipoTreno": null,
+  "inStazione": true,
+  "binarioEffettivoPartenzaDescrizione": "19 AV",
+  "binarioProgrammatoPartenzaDescrizione": "19 AV"
+ },
+ {
+  "numeroTreno": 9325,
+  "compNumeroTreno": " FR 9325",
+  "categoria": "",
+  "codOrigine": "S00219",
+  "destinazione": "NAPOLI CENTRALE",
+  "dataPartenzaTreno": 1798066800000,
+  "orarioPartenza": 1798132320000,
+  "compOrarioPartenza": "18:12",
+  "ritardo": 12,
+  "nonPartito": false,
+  "circolante": true,
+  "provvedimento": 0,
+  "tipoTreno": null,
+  "inStazione": true,
+  "binarioEffettivoPartenzaDescrizione": "18 AV",
+  "binarioProgrammatoPartenzaDescrizione": "18 AV"
+ }
+]

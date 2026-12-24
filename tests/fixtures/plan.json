@@ -1,0 +1,402 @@
+{
+ "itineraries": [
+  {
+   "duration": 1200,
+   "startTime": "2026-12-24T19:23:00Z",
+   "endTime": "2026-12-24T19:43:00Z",
+   "transfers": 1,
+   "legs": [
+    {
+     "mode": "WALK",
+     "startTime": "2026-12-24T19:23:00Z",
+     "endTime": "2026-12-24T19:25:00Z",
+     "scheduledStartTime": "2026-12-24T19:23:00Z",
+     "scheduledEndTime": "2026-12-24T19:25:00Z",
+     "duration": 120,
+     "realTime": false,
+     "from": {
+      "name": "START",
+      "lat": 45.4642,
+      "lon": 9.19,
+      "departure": "2026-12-24T19:23:00Z",
+      "scheduledDeparture": "2026-12-24T19:23:00Z"
+     },
+     "to": {
+      "name": "DUOMO M1",
+      "stopId": "it-Lombardia-ATM_DUOMO M1",
+      "lat": 45.464622,
+      "lon": 9.189596000000002,
+      "arrival": "2026-12-24T19:25:00Z",
+      "scheduledArrival": "2026-12-24T19:25:00Z"
+     }
+    },
+    {
+     "mode": "SUBWAY",
+     "startTime": "2026-12-24T19:25:00Z",
+     "endTime": "2026-12-24T19:29:00Z",
+     "scheduledStartTime": "2026-12-24T19:25:00Z",
+     "scheduledEndTime": "2026-12-24T19:29:00Z",
+     "duration": 240,
+     "realTime": false,
+     "headsign": "rho fieramilano",
+     "agencyName": "ATM",
+     "routeShortName": "1",
+     "tripShortName": "",
+     "tripId": "20261224_20:05_it-Lombardia-ATM_SESTO 1 MAGGIO FS___RHO FIERAMILANO_s_20260912_232",
+     "cancelled": false,
+     "from": {
+      "name": "DUOMO M1",
+      "stopId": "it-Lombardia-ATM_DUOMO M1",
+      "lat": 45.464622,
+      "lon": 9.189596000000002,
+      "departure": "2026-12-24T19:25:00Z",
+      "scheduledDeparture": "2026-12-24T19:25:00Z",
+      "cancelled": false
+     },
+     "to": {
+      "name": "CADORNA FN M1",
+      "stopId": "it-Lombardia-ATM_CADORNA FN M1",
+      "lat": 45.468197,
+      "lon": 9.176426000000001,
+      "arrival": "2026-12-24T19:29:00Z",
+      "scheduledArrival": "2026-12-24T19:29:00Z",
+      "cancelled": false
+     }
+    },
+    {
+     "mode": "WALK",
+     "startTime": "2026-12-24T19:29:00Z",
+     "endTime": "2026-12-24T19:31:00Z",
+     "scheduledStartTime": "2026-12-24T19:29:00Z",
+     "scheduledEndTime": "2026-12-24T19:31:00Z",
+     "duration": 120,
+     "realTime": false,
+     "from": {
+      "name": "CADORNA FN M1",
+      "stopId": "it-Lombardia-ATM_CADORNA FN M1",
+      "lat": 45.468197,
+      "lon": 9.176426000000001,
+      "departure": "2026-12-24T19:29:00Z",
+      "arrival": "2026-12-24T19:29:00Z",
+      "scheduledDeparture": "2026-12-24T19:29:00Z",
+      "scheduledArrival": "2026-12-24T19:29:00Z",
+      "cancelled": false
+     },
+     "to": {
+      "name": "Milano Cadorna",
+      "stopId": "it-Lombardia-Trenord_S01066",
+      "lat": 45.468360000000004,
+      "lon": 9.175596000000002,
+      "arrival": "2026-12-24T19:31:00Z",
+      "scheduledArrival": "2026-12-24T19:31:00Z"
+     }
+    },
+    {
+     "mode": "REGIONAL_RAIL",
+     "startTime": "2026-12-24T19:32:00Z",
+     "endTime": "2026-12-24T19:39:00Z",
+     "scheduledStartTime": "2026-12-24T19:32:00Z",
+     "scheduledEndTime": "2026-12-24T19:39:00Z",
+     "duration": 420,
+     "realTime": false,
+     "headsign": "Saronno",
+     "agencyName": "Trenord",
+     "routeShortName": "S3",
+     "tripShortName": "S3 - 883",
+     "tripId": "20261224_20:32_it-Lombardia-Trenord_1900883-2026-12-13-2027-12-11",
+     "cancelled": false,
+     "from": {
+      "name": "Milano Cadorna",
+      "stopId": "it-Lombardia-Trenord_S01066",
+      "lat": 45.468360000000004,
+      "lon": 9.175596000000002,
+      "departure": "2026-12-24T19:32:00Z",
+      "scheduledDeparture": "2026-12-24T19:32:00Z",
+      "cancelled": false
+     },
+     "to": {
+      "name": "Milano Bovisa Politecnico",
+      "stopId": "it-Lombardia-Trenord_S01642",
+      "lat": 45.502567,
+      "lon": 9.159253,
+      "arrival": "2026-12-24T19:39:00Z",
+      "scheduledArrival": "2026-12-24T19:39:00Z",
+      "cancelled": false
+     }
+    },
+    {
+     "mode": "WALK",
+     "startTime": "2026-12-24T19:39:00Z",
+     "endTime": "2026-12-24T19:43:00Z",
+     "scheduledStartTime": "2026-12-24T19:39:00Z",
+     "scheduledEndTime": "2026-12-24T19:43:00Z",
+     "duration": 240,
+     "realTime": false,
+     "from": {
+      "name": "Milano Bovisa Politecnico",
+      "stopId": "it-Lombardia-Trenord_S01642",
+      "lat": 45.502567,
+      "lon": 9.159253,
+      "departure": "2026-12-24T19:39:00Z",
+      "arrival": "2026-12-24T19:39:00Z",
+      "scheduledDeparture": "2026-12-24T19:39:00Z",
+      "scheduledArrival": "2026-12-24T19:39:00Z",
+      "cancelled": false
+     },
+     "to": {
+      "name": "END",
+      "lat": 45.5027,
+      "lon": 9.1593,
+      "arrival": "2026-12-24T19:43:00Z",
+      "scheduledArrival": "2026-12-24T19:43:00Z"
+     }
+    }
+   ]
+  },
+  {
+   "duration": 1080,
+   "startTime": "2026-12-24T19:31:00Z",
+   "endTime": "2026-12-24T19:49:00Z",
+   "transfers": 1,
+   "legs": [
+    {
+     "mode": "WALK",
+     "startTime": "2026-12-24T19:31:00Z",
+     "endTime": "2026-12-24T19:33:00Z",
+     "scheduledStartTime": "2026-12-24T19:31:00Z",
+     "scheduledEndTime": "2026-12-24T19:33:00Z",
+     "duration": 120,
+     "realTime": false,
+     "from": {
+      "name": "START",
+      "lat": 45.4642,
+      "lon": 9.19,
+      "departure": "2026-12-24T19:31:00Z",
+      "scheduledDeparture": "2026-12-24T19:31:00Z"
+     },
+     "to": {
+      "name": "DUOMO M1",
+      "stopId": "it-Lombardia-ATM_DUOMO M1",
+      "lat": 45.464622,
+      "lon": 9.189596000000002,
+      "arrival": "2026-12-24T19:33:00Z",
+      "scheduledArrival": "2026-12-24T19:33:00Z"
+     }
+    },
+    {
+     "mode": "SUBWAY",
+     "startTime": "2026-12-24T19:33:00Z",
+     "endTime": "2026-12-24T19:37:00Z",
+     "scheduledStartTime": "2026-12-24T19:33:00Z",
+     "scheduledEndTime": "2026-12-24T19:37:00Z",
+     "duration": 240,
+     "realTime": false,
+     "headsign": "rho fieramilano",
+     "agencyName": "ATM",
+     "routeShortName": "1",
+     "tripShortName": "",
+     "tripId": "20261224_20:13_it-Lombardia-ATM_SESTO 1 MAGGIO FS___RHO FIERAMILANO_s_20260912_234",
+     "cancelled": false,
+     "from": {
+      "name": "DUOMO M1",
+      "stopId": "it-Lombardia-ATM_DUOMO M1",
+      "lat": 45.464622,
+      "lon": 9.189596000000002,
+      "departure": "2026-12-24T19:33:00Z",
+      "scheduledDeparture": "2026-12-24T19:33:00Z",
+      "cancelled": false
+     },
+     "to": {
+      "name": "CADORNA FN M1",
+      "stopId": "it-Lombardia-ATM_CADORNA FN M1",
+      "lat": 45.468197,
+      "lon": 9.176426000000001,
+      "arrival": "2026-12-24T19:37:00Z",
+      "scheduledArrival": "2026-12-24T19:37:00Z",
+      "cancelled": false
+     }
+    },
+    {
+     "mode": "WALK",
+     "startTime": "2026-12-24T19:37:00Z",
+     "endTime": "2026-12-24T19:39:00Z",
+     "scheduledStartTime": "2026-12-24T19:37:00Z",
+     "scheduledEndTime": "2026-12-24T19:39:00Z",
+     "duration": 120,
+     "realTime": false,
+     "from": {
+      "name": "CADORNA FN M1",
+      "stopId": "it-Lombardia-ATM_CADORNA FN M1",
+      "lat": 45.468197,
+      "lon": 9.176426000000001,
+      "departure": "2026-12-24T19:37:00Z",
+      "arrival": "2026-12-24T19:37:00Z",
+      "scheduledDeparture": "2026-12-24T19:37:00Z",
+      "scheduledArrival": "2026-12-24T19:37:00Z",
+      "cancelled": false
+     },
+     "to": {
+      "name": "Milano Cadorna",
+      "stopId": "it-Lombardia-Trenord_S01066",
+      "lat": 45.468360000000004,
+      "lon": 9.175596000000002,
+      "arrival": "2026-12-24T19:39:00Z",
+      "scheduledArrival": "2026-12-24T19:39:00Z"
+     }
+    },
+    {
+     "mode": "REGIONAL_RAIL",
+     "startTime": "2026-12-24T19:39:00Z",
+     "endTime": "2026-12-24T19:45:00Z",
+     "scheduledStartTime": "2026-12-24T19:39:00Z",
+     "scheduledEndTime": "2026-12-24T19:45:00Z",
+     "duration": 360,
+     "realTime": false,
+     "headsign": "Laveno Mombello Lago",
+     "agencyName": "Trenord",
+     "routeShortName": "R22",
+     "tripShortName": "R22 - 83",
+     "tripId": "20261224_20:39_it-Lombardia-Trenord_1900083-2026-12-13-2027-12-11",
+     "cancelled": false,
+     "from": {
+      "name": "Milano Cadorna",
+      "stopId": "it-Lombardia-Trenord_S01066",
+      "lat": 45.468360000000004,
+      "lon": 9.175596000000002,
+      "departure": "2026-12-24T19:39:00Z",
+      "scheduledDeparture": "2026-12-24T19:39:00Z",
+      "cancelled": false
+     },
+     "to": {
+      "name": "Milano Bovisa Politecnico",
+      "stopId": "it-Lombardia-Trenord_S01642",
+      "lat": 45.502567,
+      "lon": 9.159253,
+      "arrival": "2026-12-24T19:45:00Z",
+      "scheduledArrival": "2026-12-24T19:45:00Z",
+      "cancelled": false
+     }
+    },
+    {
+     "mode": "WALK",
+     "startTime": "2026-12-24T19:45:00Z",
+     "endTime": "2026-12-24T19:49:00Z",
+     "scheduledStartTime": "2026-12-24T19:45:00Z",
+     "scheduledEndTime": "2026-12-24T19:49:00Z",
+     "duration": 240,
+     "realTime": false,
+     "from": {
+      "name": "Milano Bovisa Politecnico",
+      "stopId": "it-Lombardia-Trenord_S01642",
+      "lat": 45.502567,
+      "lon": 9.159253,
+      "departure": "2026-12-24T19:45:00Z",
+      "arrival": "2026-12-24T19:45:00Z",
+      "scheduledDeparture": "2026-12-24T19:45:00Z",
+      "scheduledArrival": "2026-12-24T19:45:00Z",
+      "cancelled": false
+     },
+     "to": {
+      "name": "END",
+      "lat": 45.5027,
+      "lon": 9.1593,
+      "arrival": "2026-12-24T19:49:00Z",
+      "scheduledArrival": "2026-12-24T19:49:00Z"
+     }
+    }
+   ]
+  },
+  {
+   "duration": 2760,
+   "startTime": "2026-12-24T19:07:00Z",
+   "endTime": "2026-12-24T19:53:00Z",
+   "transfers": 0,
+   "legs": [
+    {
+     "mode": "WALK",
+     "startTime": "2026-12-24T19:07:00Z",
+     "endTime": "2026-12-24T19:11:00Z",
+     "scheduledStartTime": "2026-12-24T19:07:00Z",
+     "scheduledEndTime": "2026-12-24T19:11:00Z",
+     "duration": 240,
+     "realTime": false,
+     "from": {
+      "name": "START",
+      "lat": 45.4642,
+      "lon": 9.19,
+      "departure": "2026-12-24T19:07:00Z",
+      "scheduledDeparture": "2026-12-24T19:07:00Z"
+     },
+     "to": {
+      "name": "duomo m1 m3",
+      "stopId": "it-Lombardia-ATM_11504",
+      "lat": 45.463474,
+      "lon": 9.187999,
+      "arrival": "2026-12-24T19:11:00Z",
+      "scheduledArrival": "2026-12-24T19:11:00Z"
+     }
+    },
+    {
+     "mode": "TRAM",
+     "startTime": "2026-12-24T19:11:00Z",
+     "endTime": "2026-12-24T19:42:00Z",
+     "scheduledStartTime": "2026-12-24T19:11:00Z",
+     "scheduledEndTime": "2026-12-24T19:42:00Z",
+     "duration": 1860,
+     "realTime": false,
+     "headsign": "bausan",
+     "agencyName": "ATM",
+     "routeShortName": "2",
+     "tripShortName": "",
+     "tripId": "20261224_19:45_it-Lombardia-ATM_20261130_INV SAB BASE CANT UMBTESTIMP_sa_i_2_4653_74911941",
+     "cancelled": false,
+     "from": {
+      "name": "duomo m1 m3",
+      "stopId": "it-Lombardia-ATM_11504",
+      "lat": 45.463474,
+      "lon": 9.187999,
+      "departure": "2026-12-24T19:11:00Z",
+      "scheduledDeparture": "2026-12-24T19:11:00Z",
+      "cancelled": false
+     },
+     "to": {
+      "name": "bausan",
+      "stopId": "it-Lombardia-ATM_12978",
+      "lat": 45.502396000000005,
+      "lon": 9.164972999999998,
+      "arrival": "2026-12-24T19:42:00Z",
+      "scheduledArrival": "2026-12-24T19:42:00Z",
+      "cancelled": false
+     }
+    },
+    {
+     "mode": "WALK",
+     "startTime": "2026-12-24T19:42:00Z",
+     "endTime": "2026-12-24T19:53:00Z",
+     "scheduledStartTime": "2026-12-24T19:42:00Z",
+     "scheduledEndTime": "2026-12-24T19:53:00Z",
+     "duration": 660,
+     "realTime": false,
+     "from": {
+      "name": "bausan",
+      "stopId": "it-Lombardia-ATM_12978",
+      "lat": 45.502396000000005,
+      "lon": 9.164972999999998,
+      "departure": "2026-12-24T19:42:00Z",
+      "arrival": "2026-12-24T19:42:00Z",
+      "scheduledDeparture": "2026-12-24T19:42:00Z",
+      "scheduledArrival": "2026-12-24T19:42:00Z",
+      "cancelled": false
+     },
+     "to": {
+      "name": "END",
+      "lat": 45.5027,
+      "lon": 9.1593,
+      "arrival": "2026-12-24T19:53:00Z",
+      "scheduledArrival": "2026-12-24T19:53:00Z"
+     }
+    }
+   ]
+  }
+ ]
+}

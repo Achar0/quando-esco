@@ -1,0 +1,15 @@
+services:
+  quando-esco:
+    build: .
+    container_name: quando-esco
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data
+    # It only connects out, to Telegram and the two transport services: no ports
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    logging:
+      options: { max-size: "1m", max-file: "3" }

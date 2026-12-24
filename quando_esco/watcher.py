@@ -1,0 +1,157 @@
+"""What happens without being asked, once a minute: saving train delays and watching the followed trip."""
+from datetime import datetime, timedelta
+
+from . import texts
+from .app import pack, unpack
+from .live import add_delays, arrival, problem
+from .model import Place, Unavailable
+from .routes import TRENORD
+
+RECORD_EVERY = timedelta(minutes=5)
+CHECK_EVERY = timedelta(minutes=3)
+CHECK_FROM = timedelta(minutes=45)     # before leaving
+REMIND = timedelta(minutes=10)         # before leaving
+WORTH = 3                              # minutes a delay has to move to be worth a message
+NEVER_LEFT = timedelta(minutes=20)     # after this a train nobody has seen may be cancelled
+
+
+class Watcher:
+    """say(text, buttons): sends a message to the owner."""
+
+    def __init__(self, store, routes, trains, app, say, now, log=print):
+        self.store, self.routes, self.trains, self.app = store, routes, trains, app
+        self.say, self.now, self.log = say, now, log
+        self.recorded = self.checked = None
+        self.lines, self.lines_day = {}, None     # train number: "S9". The station board only says "REG"
+        self.looked = set()                       # (day, number) already checked for a cancellation
+
+    def tick(self):
+        for job in (self.record, self.follow):
+            try:
+                job()
+            except Unavailable as e:
+                self.log(f"{job.__name__}: {e} doesn't answer")
+            except Exception as e:  # noqa: BLE001 - one bad minute must not stop the next one
+                self.log(f"{job.__name__} failed:", type(e).__name__, e)
+
+    # ---------- delays of every train at the home station ----------
+    def record(self):
+        now = self.now()
+        if 90 <= now.hour * 60 + now.minute < 270:      # 01:30-04:30: no trains
+            return
+        if self.recorded and now - self.recorded < RECORD_EVERY:
+            return
+        self.recorded = now
+        for station in self.app.stations:
+            for b in self.trains.board(station):
+                line = self.line_of(b.number, now)
+                self.store.save_run(b.planned.date(), b.number, station, line, b.line_dest, b.planned, b.delay)
+                if b.delay is None and now - b.planned > NEVER_LEFT:
+                    self.look(b, station, line)
+
+    def look(self, b, station, line):
+        key = (b.planned.date(), b.number)
+        if key in self.looked:
+            return
+        self.looked = {k for k in self.looked if k[0] >= key[0] - timedelta(days=1)} | {key}
+        train = self.trains.train(b.number, station, b.planned)
+        stop = train and train.stops.get(station)
+        if train and (train.cancelled or stop and stop.cancelled):
+            self.store.save_run(b.planned.date(), b.number, station, line, b.line_dest, b.planned, None, True)
+
+    def line_of(self, number, now):
+        """The day's timetable is read once: it knows which number is an S9."""
+        if self.lines_day != now.date():
+            self.lines_day = now.date()      # set first: if it fails, the next try is tomorrow
+            try:
+                for station in self.app.stations:
+                    found = self.routes.departures(TRENORD + station, 0, 400)      # more than a day
+                    self.lines |= {d.train: d.line for d in found if d.train}
+            except Unavailable as e:
+                self.log(f"line names: {e} doesn't answer")
+        return self.lines.get(number, "")        # unknown: a known name isn't erased
+
+    # ---------- the followed trip ----------
+    def follow(self):
+        f = self.store.get("follow")
+        if not f:
+            self.checked = None
+            return
+        now, t = self.now(), unpack(f["trip"])
+        if now > arrival(t) + timedelta(minutes=30):
+            return self.save(f, None)
+        remind = not f["reminded"] and now >= t.leave - REMIND
+        due = not self.checked or now - self.checked >= CHECK_EVERY
+        watching = any(leg.train for leg in t.rides) and now >= t.leave - CHECK_FROM
+        if watching and (due or remind):
+            self.checked = now
+            t = add_delays(t, self.trains)
+        if remind:
+            f["reminded"] = True
+            if now <= t.leave:
+                self.say(texts.reminder(t), [])
+                f["told"] = self.known(t, f["told"])
+                self.changed(f, t, [], now)
+                return
+        self.changed(f, t, [leg for leg in t.rides if self.news(leg, f["told"], now)], now)
+
+    def news(self, leg, told, now):
+        """Is this worth a message? A train that has already been left behind isn't."""
+        if not leg.train or now > leg.end + timedelta(minutes=max(leg.delay or 0, 0)):
+            return False
+        before = told.get(str(leg.train))
+        if leg.cancelled:
+            return before != "cancelled"
+        if leg.delay is None or before == "cancelled":
+            return False
+        return abs(max(leg.delay, 0) - max(before or 0, 0)) >= WORTH
+
+    def known(self, t, told):
+        """What the owner has been told: an unknown delay doesn't erase the last known one."""
+        out = dict(told)
+        for leg in t.rides:
+            if leg.train and (leg.cancelled or leg.delay is not None):
+                out[str(leg.train)] = "cancelled" if leg.cancelled else leg.delay
+        return out
+
+    def changed(self, f, t, news, now):
+        f["trip"] = pack(t)
+        trouble, before = problem(t), f["problem"]
+        f["problem"] = trouble
+        broke = trouble and trouble != before
+        if not news and not broke:
+            return self.save(f, f)
+        f["told"] = self.known(t, f["told"])
+        if not self.save(f, f):
+            return        # stopped or replaced while the trains were being read
+        self.say(texts.change(t, news or [leg for leg in t.rides if leg.train]), [])
+        if broke:
+            when = f["when"] and self.when(f)
+            for text, buttons in self.app.offer(self.where(f, t, now), Place(**f["b"]), when):
+                self.say(text, buttons)
+
+    def save(self, old, new):
+        """Only if the followed trip is still the same one: /basta or a new trip may have come meanwhile."""
+        with self.app.lock:
+            current = self.store.get("follow")
+            if not current or key(current) != key(old):
+                return False
+            self.store.set("follow", new)
+            return True
+
+    @staticmethod
+    def when(f):
+        return datetime.fromisoformat(f["when"])
+
+    @staticmethod
+    def where(f, t, now):
+        """Where an alternative starts: the first place if you haven't left, otherwise the next stop on the way."""
+        if now > t.leave:
+            for leg in t.rides:
+                if leg.at and leg.start + timedelta(minutes=max(leg.delay or 0, 0)) >= now:
+                    return Place(leg.origin, *leg.at)
+        return Place(**f["a"])
+
+
+def key(f):
+    return [(leg["line"], leg["start"]) for leg in f["trip"]]

@@ -1,0 +1,269 @@
+{
+ "stopTimes": [
+  {
+   "mode": "BUS",
+   "realTime": false,
+   "headsign": "cairoli m1",
+   "agencyName": "ATM",
+   "routeShortName": "50",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "cadorna m1 m2",
+    "stopId": "it-Lombardia-ATM_11273",
+    "departure": "2026-12-24T17:31:00Z",
+    "scheduledDeparture": "2026-12-24T17:31:00Z",
+    "arrival": "2026-12-24T17:31:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "BUS",
+   "realTime": false,
+   "headsign": "policlinico m4 - cadorna m1 m2",
+   "agencyName": "ATM",
+   "routeShortName": "96",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "cadorna m1 m2",
+    "stopId": "it-Lombardia-ATM_11273",
+    "departure": "2026-12-24T17:31:00Z",
+    "scheduledDeparture": "2026-12-24T17:31:00Z",
+    "arrival": "2026-12-24T17:31:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "BUS",
+   "realTime": false,
+   "headsign": "sforza - policlinico m4",
+   "agencyName": "ATM",
+   "routeShortName": "97",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "l.go d'ancona",
+    "stopId": "it-Lombardia-ATM_18827",
+    "departure": "2026-12-24T17:31:00Z",
+    "scheduledDeparture": "2026-12-24T17:31:00Z",
+    "arrival": "2026-12-24T17:31:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "TRAM",
+   "realTime": false,
+   "headsign": "p.za castelli",
+   "agencyName": "ATM",
+   "routeShortName": "19",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "via monti p.za virgilio",
+    "stopId": "it-Lombardia-ATM_11266",
+    "departure": "2026-12-24T17:31:00Z",
+    "scheduledDeparture": "2026-12-24T17:31:00Z",
+    "arrival": "2026-12-24T17:31:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "BUS",
+   "realTime": false,
+   "headsign": "policlinico m4 - cadorna m1 m2",
+   "agencyName": "ATM",
+   "routeShortName": "96",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "cadorna m1 m2",
+    "stopId": "it-Lombardia-ATM_11277",
+    "departure": "2026-12-24T17:32:00Z",
+    "scheduledDeparture": "2026-12-24T17:32:00Z",
+    "arrival": "2026-12-24T17:32:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "SUBWAY",
+   "realTime": false,
+   "headsign": "sesto 1 maggio fs",
+   "agencyName": "ATM",
+   "routeShortName": "1",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "CADORNA FN M1",
+    "stopId": "it-Lombardia-ATM_CADORNA FN M1",
+    "departure": "2026-12-24T17:32:00Z",
+    "scheduledDeparture": "2026-12-24T17:32:00Z",
+    "arrival": "2026-12-24T17:32:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "SUBWAY",
+   "realTime": false,
+   "headsign": "gessate",
+   "agencyName": "ATM",
+   "routeShortName": "2",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "CADORNA FN M2",
+    "stopId": "it-Lombardia-ATM_CADORNA FN M2",
+    "departure": "2026-12-24T17:32:00Z",
+    "scheduledDeparture": "2026-12-24T17:32:00Z",
+    "arrival": "2026-12-24T17:32:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "TRAM",
+   "realTime": false,
+   "headsign": "p.za castelli",
+   "agencyName": "ATM",
+   "routeShortName": "19",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "p.za virgilio",
+    "stopId": "it-Lombardia-ATM_11264",
+    "departure": "2026-12-24T17:32:00Z",
+    "scheduledDeparture": "2026-12-24T17:32:00Z",
+    "arrival": "2026-12-24T17:32:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "REGIONAL_RAIL",
+   "realTime": false,
+   "headsign": "Saronno",
+   "agencyName": "Trenord",
+   "routeShortName": "S3",
+   "tripShortName": "S3 - 871",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "Milano Cadorna",
+    "stopId": "it-Lombardia-Trenord_S01066",
+    "departure": "2026-12-24T17:32:00Z",
+    "scheduledDeparture": "2026-12-24T17:32:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "SUBWAY",
+   "realTime": false,
+   "headsign": "bisceglie",
+   "agencyName": "ATM",
+   "routeShortName": "1",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "CADORNA FN M1",
+    "stopId": "it-Lombardia-ATM_CADORNA FN M1",
+    "departure": "2026-12-24T17:33:00Z",
+    "scheduledDeparture": "2026-12-24T17:33:00Z",
+    "arrival": "2026-12-24T17:33:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "SUBWAY",
+   "realTime": false,
+   "headsign": "abbiategrasso",
+   "agencyName": "ATM",
+   "routeShortName": "2",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "CADORNA FN M2",
+    "stopId": "it-Lombardia-ATM_CADORNA FN M2",
+    "departure": "2026-12-24T17:34:00Z",
+    "scheduledDeparture": "2026-12-24T17:34:00Z",
+    "arrival": "2026-12-24T17:34:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "TRAM",
+   "realTime": false,
+   "headsign": "greco rovereto",
+   "agencyName": "ATM",
+   "routeShortName": "1",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "p.za virgilio",
+    "stopId": "it-Lombardia-ATM_11263",
+    "departure": "2026-12-24T17:35:00Z",
+    "scheduledDeparture": "2026-12-24T17:35:00Z",
+    "arrival": "2026-12-24T17:35:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "TRAM",
+   "realTime": false,
+   "headsign": "stazione lambrate m2",
+   "agencyName": "ATM",
+   "routeShortName": "19",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "p.za virgilio",
+    "stopId": "it-Lombardia-ATM_11263",
+    "departure": "2026-12-24T17:35:00Z",
+    "scheduledDeparture": "2026-12-24T17:35:00Z",
+    "arrival": "2026-12-24T17:35:00Z",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "SUBWAY",
+   "realTime": false,
+   "headsign": "rho fieramilano",
+   "agencyName": "ATM",
+   "routeShortName": "1",
+   "tripShortName": "",
+   "cancelled": false,
+   "pickupDropoffType": "NORMAL",
+   "tripCancelled": false,
+   "place": {
+    "name": "CADORNA FN M1",
+    "stopId": "it-Lombardia-ATM_CADORNA FN M1",
+    "departure": "2026-12-24T17:36:00Z",
+    "scheduledDeparture": "2026-12-24T17:36:00Z",
+    "arrival": "2026-12-24T17:36:00Z",
+    "cancelled": false
+   }
+  }
+ ]
+}
