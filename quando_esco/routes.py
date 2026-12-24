@@ -76,7 +76,7 @@ def _valid_tz(tz: str) -> bool:
     try:
         ZoneInfo(tz)
         return True
-    except (ZoneInfoNotFoundError, ValueError, KeyError, IsADirectoryError):
+    except (ZoneInfoNotFoundError, ValueError, KeyError, OSError):      # OSError: a name too long, or a folder
         return False
 
 

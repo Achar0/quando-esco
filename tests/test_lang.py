@@ -39,7 +39,7 @@ class LanguagesTest(unittest.TestCase):
         for code, w in LANGS.items():
             self.assertEqual(set(parts(w)), set(model), code)
             for name, value in parts(w).items():
-                if name in ("HELLO", "THANKS"):
+                if name in ("HELLO", "THANKS", "EXAM_WORDS"):
                     continue
                 with self.subTest(language=code, sentence=name):
                     self.assertIs(type(value), type(model[name]))
@@ -70,7 +70,7 @@ class LanguagesTest(unittest.TestCase):
     def test_the_examples_really_work(self):
         """The ones shown to the owner, in <code>."""
         for code, w in LANGS.items():
-            for text in re.findall(r"<code>(.+?)</code>", w.HELP + w.NO_PLACES + w.WHAT_TIME + w.BAD_TIME) + [w.HINT]:
+            for text in re.findall(r"<code>(.+?)</code>", w.HELP + w.NO_PLACES + w.WHAT_TIME + w.BAD_TIME + w.BAD_DAY + w.EXAM_WHEN + w.EXAM_HOUR) + [w.HINT]:
                 with self.subTest(language=code, text=text):
                     ask = read(text, at(18), code)
                     self.assertTrue(ask.when or ask.origin)

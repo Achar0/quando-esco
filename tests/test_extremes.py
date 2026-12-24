@@ -13,10 +13,11 @@ from pathlib import Path
 from unittest import mock
 
 from quando_esco.__main__ import now
+from quando_esco.agenda import NotACalendar, building
 from quando_esco.app import App, pack, unpack
 from quando_esco.hellobus import HelloBus
 from quando_esco.live import arrival, problem
-from quando_esco.model import City, Departure, Leg, Place, Reading, Trip, Unavailable, believable, local
+from quando_esco.model import City, Departure, Leg, Lesson, Place, Reading, Trip, Unavailable, believable, local
 from quando_esco.routes import Routes
 from quando_esco.store import Store
 from quando_esco.telegram import TEXT_LIMIT
@@ -151,6 +152,29 @@ class CalendarTest(Base):
     def test_no_way_at_night(self):
         self.routes.trips = []
         self.assertIn("Non trovo mezzi", self.ask("Isola alle 4 di notte").text)
+
+
+class WrongDayTest(Base):
+    """When a timetable ends, the service offers the last trip it knows: even three days before."""
+
+    def setUp(self):
+        super().setUp()
+        self.routes.every_day = False
+
+    def test_a_trip_of_another_day_is_not_an_answer(self):
+        reply = self.ask("Isola giovedì alle 9")
+        self.assertIn("Non trovo mezzi", reply.text)
+        self.assertIn("non essere ancora usciti", reply.text)
+        self.assertNotIn("20:00", reply.text)
+        self.assertNotIn("non ci arrivi", reply.text)
+
+    def test_neither_is_the_one_of_the_evening_before(self):
+        reply = self.ask("Isola domani alle 9")
+        self.assertIn("Non trovo mezzi", reply.text)
+        self.assertNotIn("usciti", reply.text)      # tomorrow's timetable is out: at that hour there's simply nothing
+
+    def test_a_bit_too_early_is_still_good(self):
+        self.assertIn("Esci alle 20:10", self.ask("Isola alle 23").text)
 
 
 class DelayTest(Base):
@@ -326,13 +350,27 @@ class SpoiledAnswersTest(unittest.TestCase):
                         lambda *a: self.assertNotIn("failed", " ".join(map(str, a)))).tick()
 
 
+def made_up(dice, now):
+    """Lessons that start in the next two days, in known and unknown places. Sometimes there are none, or it isn't a calendar."""
+    if dice.random() < 0.1:
+        raise NotACalendar
+    found = []
+    for _ in range(dice.choice((0, 1, 5, 30))):
+        start = (now + timedelta(minutes=dice.randrange(-60, 3000))).replace(second=0)
+        room = dice.choice(("", "3.1.4", "21.S.2", "LAB", "<b>&"))
+        found.append(Lesson(dice.choice(("Analisi", "Fisica <1>", "", "x" * 80)), start, start + timedelta(minutes=dice.choice((20, 120, 300))),
+                            room, building(room) or dice.choice(("Via Roma 5, Milano", "Isola"))))
+    return sorted(found, key=lambda x: x.start)
+
+
 class MonkeyTest(unittest.TestCase):
     """Any message, any button, new or old, in any order, with the services going up and down and the bot restarting."""
 
     SAID = ("Isola", "Isola alle 20:40", "Bovisa domani alle 9", "casa", "da Isola a Bovisa", "alle 21", "domani", "21", "da Bovisa", "partenze",
             "partenze Isola", "partenze casa", "/citta", "/citta Firenze", "/citta Hong Kong", "Hong Kong", "Firenze", "Paris", "/casa", "/casa 7", "/posti",
             "/viaggio", "/ritardi", "/impostazioni", "/aiuto", "/start", "/basta", "/lingua", "uni", "uni alle 9", "ciao", "grazie", "Atlantide",
-            "🏠 Casa", "🚉 Partenze", "⭐ Posti", "asdf qwer", "alle 25", "tra 10 minuti", "stasera", "cambia città", "🤷", "Via Roma 5")
+            "🏠 Casa", "🚉 Partenze", "⭐ Posti", "/domani", "/oggi", "/settimana", "/lezioni", "/pausa", "/pausa 27/12", "esame", "esame di Fisica",
+            "esame domani 9:00 Bovisa", "esame oggi alle 22 aula 3.1.4", "exam 14 January at 9 Isola", "14 gennaio", "il 31 alle 9", "asdf qwer", "alle 25", "tra 10 minuti", "stasera", "cambia città", "🤷", "Via Roma 5")
 
     def test_nothing_breaks(self):
         for seed in range(6):
@@ -366,7 +404,10 @@ class MonkeyTest(unittest.TestCase):
                                                live(None, True, planned=soon + timedelta(minutes=13))))}
             trains.boards = {"S01066": dice.choice(([], [Board(883, "SARONNO", soon, 4, True)], Unavailable("ViaggiaTreno")))}
             act = dice.random()
-            if act < 0.4:
+            app.lessons.read = lambda data, now, tz: made_up(dice, clock.t)
+            if act < 0.05:
+                replies = app.file(dice.choice((b"x", b"x", b"PK", None)))
+            elif act < 0.4:
                 replies = app.text(dice.choice(self.SAID))
             elif act < 0.9:
                 replies = app.tap(dice.choice(seen[-12:] if dice.random() < 0.7 else seen))

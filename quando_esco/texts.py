@@ -5,6 +5,7 @@ import html
 import re
 from datetime import timedelta
 
+from .asking import BadDay
 from .lang import LANGS
 from .live import arrival, problem
 
@@ -12,6 +13,8 @@ HOME, HERE = "@home", "@here"      # names of places that every language says in
 ON_TIME = 2                        # a delay up to this many minutes is called "on time"
 SOON = 100                         # minutes: closer than this it also says "in 25 min", and longer trips are in hours
 ROAD = ("TRAM", "BUS", "COACH")
+WALKED_A_MINUTE = 75 / 1.3         # metres in a straight line: streets are about a third longer
+FAR = 30                           # minutes: longer than this, between two lessons nobody walks
 ICONS = {"SUBWAY": "🚇", "TRAM": "🚋", "BUS": "🚌", "COACH": "🚌", "FERRY": "⛴️", "FUNICULAR": "🚞", "AERIAL_LIFT": "🚡",
          "AIRPLANE": "✈️"}         # anything else is a train
 ROME_METRO = re.compile(r"ME([ABC]1?)")                 # what Rome calls MEB1 is line B1
@@ -138,14 +141,18 @@ class Say:
     def down(self, service):
         return self.w.DOWN.format(service=esc(str(service)))
 
+    def bad_time(self, error):
+        return self.w.BAD_DAY if isinstance(error, BadDay) else self.w.BAD_TIME
+
     def not_found(self, word, city):
         return self.w.NOT_FOUND.format(word=esc(word[:80]), city=esc(city.name))
 
     def which(self, word):
         return self.w.WHICH.format(word=esc(word[:80]))
 
-    def no_trip(self, a, b):
-        return self.w.NO_TRIP.format(a=self.name(a.name), b=self.name(b.name))
+    def no_trip(self, a, b, when=None, now=None):
+        text = self.w.NO_TRIP.format(a=self.name(a.name), b=self.name(b.name))
+        return f"{text} {self.w.NOT_OUT_YET}" if when and when - now > timedelta(days=2) else text
 
     def what_time(self, place, day, now):
         return self.w.WHAT_TIME.format(place=self.name(place.name), day=self.day(day, now) if day else "")
@@ -253,6 +260,62 @@ class Say:
             out.append(self.w.LOST_CHANGE)
         elif problem(t) != "cancelled":
             out.append(self.w.NEW_ARRIVAL.format(time=clock(arrival(t))))
+        return "\n".join(out)
+
+    # ---------- lessons and exams ----------
+    def date(self, day, now=None):
+        """"mar 13/10", and "Domani, mar 13/10" when it's near."""
+        text = f"{self.w.DAYS[day.weekday()]} {day.day}/{day.month}"
+        near = {0: self.w.THIS_DAY, 1: self.w.NEXT_DAY}.get((day - now.date()).days) if now else None
+        return f"{near.capitalize()}, {text}" if near else text
+
+    def room(self, lesson):
+        """The place for an exam written by hand, the address of a lesson without a room."""
+        return esc(lesson.room or lesson.spot.split(",")[0][:40])
+
+    def lesson(self, x):
+        return f"<b>{esc(x.title)}</b>, {self.date(x.start.date())} {clock(x.start)} · {self.room(x)}"
+
+    def lesson_row(self, x):
+        end = f"–{clock(x.end)}" if x.end > x.start else ""
+        return f"<b>{clock(x.start)}</b>{end}  {esc(x.title)} · {self.room(x)}"
+
+    def count(self, words, n):
+        return words[n != 1].format(n=n)
+
+    def way(self, t):
+        """A trip on one line."""
+        return " → ".join(f"{icon(leg.mode)} {esc(self.line(leg.mode, leg.line))} {clock(leg.start)}{mark(leg)}" for leg in t.rides) or f"🚶 {self.w.ONLY_WALK}"
+
+    def go(self, t):
+        return f"{self.w.DAY_GO.format(leave=clock(t.leave), there=clock(arrival(t)))}\n{self.way(t)}"
+
+    def day_plan(self, p, now, remind):
+        """p: a Day of lessons.py. remind: 0 if nothing will be written that day."""
+        w = self.w
+        out = [w.DAY.format(day=self.date(p.date, now)), "", *(self.lesson_row(x) for x in p.lessons)]
+        for before, after, metres in p.moves:
+            hours = {"end": clock(before.end), "start": clock(after.start)}
+            walk, gap = round(metres / WALKED_A_MINUTE), max(minutes(after.start - before.end), 0)
+            if walk > FAR:
+                out.append(w.CHANGE_AREA.format(km=round(metres / 1000), **hours))
+            elif not gap:
+                out.append(w.CHANGE_NOW.format(n=walk, start=hours["start"]))
+            elif walk > gap:
+                out.append(w.CHANGE_BUILDING.format(n=walk, gap=gap, **hours))
+        out.append("")
+        if p.guess:
+            out.append(w.DAY_GUESS.format(spot=esc(p.guess), other=esc(p.instead)))
+        if p.go:
+            out.append(self.go(p.go))
+            if arrival(p.go) > p.lessons[0].start:
+                out.append(w.DAY_LATE.format(n=minutes(arrival(p.go) - p.lessons[0].start)))
+        if p.why:
+            out.append({"spot": w.DAY_NO_SPOT.format(spot=esc(p.lost)), "home": w.DAY_NO_HOME, "down": w.DAY_DOWN, "trip": w.DAY_NO_TRIP}[p.why])
+        if p.back:
+            out += [""] * bool(p.go) + [w.DAY_BACK.format(leave=clock(p.back.leave), there=clock(arrival(p.back))), self.way(p.back)]
+        if p.go and remind:
+            out += ["", f"<i>{w.DAY_REMIND.format(n=remind)}</i>"]
         return "\n".join(out)
 
     # ---------- lists ----------

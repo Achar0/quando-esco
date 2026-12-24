@@ -1,7 +1,8 @@
-"""What happens without being asked, once a minute: saving train delays and watching the followed trip."""
+"""What happens without being asked, once a minute: saving train delays, the lessons and the followed trip."""
 from datetime import datetime, timedelta
 
 from .app import pack, ride, unpack
+from .daily import Daily
 from .live import arrival, problem
 from .model import Place, Reply, Unavailable
 from .routes import TRENORD
@@ -20,18 +21,23 @@ class Watcher:
     def __init__(self, store, routes, trains, app, say, now, log=print):
         self.store, self.routes, self.trains, self.app = store, routes, trains, app
         self.say, self.now, self.log = say, now, log
+        self.daily = Daily(app, say, now)
         self.recorded = self.checked = None
         self.lines, self.lines_day = {}, None     # train number: "S9". The station board only says "REG"
         self.looked = set()                       # (day, number) already checked for a cancellation
 
     def tick(self):
-        for job in (self.record, self.follow):
+        for job in (self.record, self.days, self.follow):
             try:
                 job()
             except Unavailable as e:
                 self.log(f"{job.__name__}: {e} doesn't answer")
             except Exception as e:  # noqa: BLE001 - one bad minute must not stop the next one
                 self.log(f"{job.__name__} failed:", type(e).__name__, e)
+
+    def days(self):
+        """Lessons and exams. Before `follow`, which writes the reminder of the trip chosen here."""
+        self.daily.tick()
 
     # ---------- delays of every train at the home station ----------
     def record(self):
@@ -88,7 +94,7 @@ class Watcher:
         if remind:
             f["reminded"] = True
             if now <= t.leave:
-                self.say(Reply(self.app.say.reminder(t, now), self.stop()))
+                self.say(Reply(self.titled(f, self.app.say.reminder(t, now)), self.stop()))
                 f["told"] = self.known(t, f["told"])
                 self.changed(f, t, [], now)
                 return
@@ -124,7 +130,7 @@ class Watcher:
         f["told"] = self.known(t, f["told"])
         if not self.save(f, f):
             return        # stopped or replaced while the delays were being read
-        self.say(Reply(self.app.say.change(t, news or [leg for leg in t.rides if known(leg)]), self.stop()))
+        self.say(Reply(self.titled(f, self.app.say.change(t, news or [leg for leg in t.rides if known(leg)])), self.stop()))
         if broke and trouble != "doubt":
             when = f["when"] and self.when(f)
             for reply in self.app.offer(self.where(f, t, now), Place(**f["b"]), when):
@@ -138,6 +144,11 @@ class Watcher:
                 return False
             self.store.set("follow", new)
             return True
+
+    @staticmethod
+    def titled(f, text):
+        """Which lesson it's about, when it isn't a trip the owner asked for."""
+        return f"{f['title']}\n\n{text}" if f.get("title") else text
 
     def stop(self):
         """Under everything written without being asked: one tap and it's quiet."""

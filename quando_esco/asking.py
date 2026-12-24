@@ -8,9 +8,14 @@ HOME = "@home"
 
 _BARE_COLON_RE = re.compile(r"\b(?P<hour>\d{1,2}):(?P<minute>\d{2})\b")
 _WHOLE_TIME_RE = re.compile(r"^(?P<hour>\d{1,2})(?:[:.,](?P<minute>\d{2}))?$")
+# Names with a date inside: streets, squares and the end of the M1, "Sesto 1° Maggio"
+_STREET_BEFORE_RE = re.compile(
+    r"\b(?:via|viale|v\.?le|piazza|p\.?za|piazzale|p\.?le|largo|corso|c\.?so|ponte|strada|vicolo|parco|lungo\w*|sesto)\s+$", re.I
+)
 _PUNCT = " ?!.,;:"
 LONGEST_WAIT = 7 * 24 * 60      # minutes: "in 99999999 minutes" isn't a trip
 NIGHT_ENDS = 4      # said in the evening, an hour up to this one is after midnight
+MAX_AHEAD_DAYS = 400
 
 
 @dataclass(frozen=True)
@@ -27,6 +32,10 @@ class BadTime(Exception):
     """Raised when the text contains an impossible clock time."""
 
 
+class BadDay(BadTime):
+    """Raised when the text contains an impossible or out-of-range calendar date."""
+
+
 def _norm(text: str) -> str:
     return " ".join(text.lower().split())
 
@@ -40,6 +49,78 @@ def _parse_number(raw: str, words: dict[str, int]) -> int:
     if key in words:
         return words[key]
     return int(key)
+
+
+def _resolve_date(day_num: int, month_num: int | None, year_num: int | None, today: date, raw: str) -> date:
+    if year_num is not None:
+        if month_num is None:
+            raise BadDay(raw)
+        try:
+            target = date(year_num, month_num, day_num)
+        except ValueError as exc:
+            raise BadDay(raw) from exc
+        if target < today or (target - today).days > MAX_AHEAD_DAYS:
+            raise BadDay(raw)
+        return target
+
+    if month_num is not None:
+        if not (1 <= month_num <= 12) or not (1 <= day_num <= 31):
+            raise BadDay(raw)
+        if month_num == 2 and day_num == 29:
+            for year in (today.year, today.year + 1):
+                try:
+                    target = date(year, 2, 29)
+                except ValueError:
+                    continue
+                if target >= today and (target - today).days <= MAX_AHEAD_DAYS:
+                    return target
+            raise BadDay(raw)
+        try:
+            target = date(today.year, month_num, day_num)
+        except ValueError as exc:
+            raise BadDay(raw) from exc
+        if target < today:
+            target = date(today.year + 1, month_num, day_num)
+        if (target - today).days > MAX_AHEAD_DAYS:
+            raise BadDay(raw)
+        return target
+
+    if not (1 <= day_num <= 31):
+        raise BadDay(raw)
+    y, m = today.year, today.month
+    for offset in range(13):
+        cy = y + (m - 1 + offset) // 12
+        cm = (m - 1 + offset) % 12 + 1
+        try:
+            target = date(cy, cm, day_num)
+        except ValueError:
+            continue
+        if target >= today:
+            return target
+    raise BadDay(raw)
+
+
+def _parse_date(match: re.Match[str], grammar: Grammar, today: date) -> date:
+    gd = match.groupdict()
+    if gd.get("sday") is not None:
+        day_num = int(gd["sday"])
+        month_num: int | None = int(gd["smonth"])
+        year_num: int | None = int(gd["syear"]) if gd.get("syear") else None
+    elif gd.get("day") is not None:
+        raw_day = gd["day"].lower()
+        day_num = 1 if raw_day == "primo" else int(raw_day)
+        month_num = grammar.months[gd["month"].lower()]
+        year_num = int(gd["year"]) if gd.get("year") else None
+    elif gd.get("day2") is not None:
+        day_num = int(gd["day2"])
+        month_num = grammar.months[gd["month2"].lower()]
+        year_num = int(gd["year2"]) if gd.get("year2") else None
+    else:
+        raw_day = gd["oday"].lower()
+        day_num = 1 if raw_day == "primo" else int(raw_day)
+        month_num = None
+        year_num = None
+    return _resolve_date(day_num, month_num, year_num, today, match.group())
 
 
 def _wall_time(target_date: date, hour: int, minute: int, offset_minutes: int, tz) -> datetime:
@@ -169,12 +250,22 @@ def parse(
         arrive = False
         s = _strip_match(s, m)
 
-    # 3. Day and part-of-day expressions.
+    # 3. Calendar dates, day and part-of-day expressions.
     said_day: date | None = None
     weekday: int | None = None
     said_part = ""
 
-    if m := grammar.day.search(s):
+    for m in grammar.date.finditer(s):
+        # Street and square names like "via 25 Aprile" or "via 4 Novembre 12" are places, not dates.
+        if _STREET_BEFORE_RE.search(s[: m.start()]):
+            continue
+        said_day = _parse_date(m, grammar, now.date())
+        if raw_part := m.group("part"):
+            said_part = grammar.parts[_norm(raw_part)]
+        s = _strip_match(s, m)
+        break
+
+    if said_day is None and (m := grammar.day.search(s)):
         if raw_day := m.group("day"):
             key = _norm(raw_day)
             said_day = now.date() + timedelta(days=grammar.day_offsets[key])

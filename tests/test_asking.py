@@ -3,7 +3,8 @@ from datetime import date, datetime
 from time import perf_counter
 from zoneinfo import ZoneInfo
 
-from quando_esco.asking import HOME, Ask, BadTime, parse, read
+from tests.helpers import at
+from quando_esco.asking import HOME, Ask, BadDay, BadTime, parse, read
 from quando_esco.grammar import GRAMMARS
 
 ROME = ZoneInfo("Europe/Rome")
@@ -233,6 +234,85 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(parse("Isola domani alle 9", before, GRAMMARS["it"]).when, datetime(2027, 3, 28, 9, 0, tzinfo=ROME))
         self.assertEqual(parse("Isola tra 9 ore", before, GRAMMARS["it"]).when.timestamp(), before.timestamp() + 9 * 3600)
 
+    def test_italian_dates(self):
+        jan14 = date(2027, 1, 14)
+        mar1 = date(2027, 3, 1)
+        mar8 = date(2027, 3, 8)
+        cases = [
+            ("14 gennaio", Ask("", day=jan14)),
+            ("il 14 gennaio", Ask("", day=jan14)),
+            ("14 gen", Ask("", day=jan14)),
+            ("1° marzo", Ask("", day=mar1)),
+            ("il primo marzo", Ask("", day=mar1)),
+            ("l'8 marzo", Ask("", day=mar8)),
+            ("14 gennaio 2027", Ask("", day=jan14)),
+            ("14/1", Ask("", day=jan14)),
+            ("14/01/2027", Ask("", day=jan14)),
+            ("giovedì 14 gennaio", Ask("", day=jan14)),
+            ("il 27", Ask("", day=date(2026, 12, 27))),
+            ("il 3", Ask("", day=date(2027, 1, 3))),
+            ("24 dicembre", Ask("", day=TODAY)),
+            ("Bovisa il 14 gennaio alle 9", Ask("Bovisa", datetime(2027, 1, 14, 9, 0, tzinfo=ROME), True, day=jan14)),
+            ("14 gennaio 9:00 Bovisa", Ask("Bovisa", datetime(2027, 1, 14, 9, 0, tzinfo=ROME), True, day=jan14)),
+            ("Isola 14/1", Ask("Isola", day=jan14)),
+            ("14 gennaio sera alle 8", Ask("", datetime(2027, 1, 14, 20, 0, tzinfo=ROME), day=jan14, part="pm")),
+            ("Bovisa 28 marzo alle 9", Ask("Bovisa", datetime(2027, 3, 28, 9, 0, tzinfo=ROME), day=date(2027, 3, 28))),
+        ]
+        self.table("it", cases)
+
+    def test_english_dates(self):
+        jan14 = date(2027, 1, 14)
+        cases = [
+            ("14 January", Ask("", day=jan14)),
+            ("January 14", Ask("", day=jan14)),
+            ("14th of January", Ask("", day=jan14)),
+            ("Jan 14th", Ask("", day=jan14)),
+            ("on the 14th", Ask("", day=jan14)),
+            ("14/1", Ask("", day=jan14)),
+            ("January 14, 2027", Ask("", day=jan14)),
+            ("Thursday 14 January", Ask("", day=jan14)),
+            ("Thursday, January 14", Ask("", day=jan14)),
+            ("on the 27th", Ask("", day=date(2026, 12, 27))),
+            ("on the 3rd", Ask("", day=date(2027, 1, 3))),
+            ("Bovisa on 14 January at 9", Ask("Bovisa", datetime(2027, 1, 14, 9, 0, tzinfo=ROME), day=jan14)),
+            ("14 January evening at 8", Ask("", datetime(2027, 1, 14, 20, 0, tzinfo=ROME), day=jan14, part="pm")),
+            ("Isola 14/1", Ask("Isola", day=jan14)),
+            # "may" as a verb must not be treated as the month May
+            ("may go to Bovisa at 9", Ask("may go to Bovisa", dt(24, 21))),
+        ]
+        self.table("en", cases)
+
+    def test_streets_and_times_are_not_dates(self):
+        cases = [
+            ("via 25 Aprile alle 9", Ask("via 25 Aprile", dt(24, 21))),
+            ("piazza 25 aprile", Ask("piazza 25 aprile")),
+            ("piazzale 25 aprile", Ask("piazzale 25 aprile")),
+            ("viale 25 aprile", Ask("viale 25 aprile")),
+            ("largo 25 aprile", Ask("largo 25 aprile")),
+            ("corso 25 aprile", Ask("corso 25 aprile")),
+            ("ponte 25 aprile", Ask("ponte 25 aprile")),
+            ("via 4 Novembre 12", Ask("via 4 Novembre 12")),
+            ("via 25 Aprile il 14 gennaio alle 9", Ask("via 25 Aprile", datetime(2027, 1, 14, 9, 0, tzinfo=ROME), day=date(2027, 1, 14))),
+            ("14.30", Ask("", dt(25, 14, 30))),
+            ("9:30", Ask("", dt(24, 21, 30))),
+        ]
+        self.table("it", cases)
+
+    def test_bad_dates_and_leap_day(self):
+        self.assertTrue(issubclass(BadDay, BadTime))
+        for language, texts in {
+            "it": ("31/2", "45/1", "14 gennaio 2026", "14 gennaio 2029", "29 febbraio"),
+            "en": ("31/2", "45/1", "January 14, 2026", "January 14, 2029", "February 29"),
+        }.items():
+            for text in texts:
+                with self.subTest(language=language, text=text), self.assertRaises(BadDay):
+                    parse(text, NOW, GRAMMARS[language])
+
+        # 29 February without a year resolves when the next leap day is within 400 days.
+        in_2027 = datetime(2027, 2, 1, 10, 0, tzinfo=ROME)
+        self.assertEqual(parse("29 febbraio", in_2027, GRAMMARS["it"]).day, date(2028, 2, 29))
+        self.assertEqual(parse("February 29", in_2027, GRAMMARS["en"]).day, date(2028, 2, 29))
+
 
 class ReadTest(unittest.TestCase):
     """The chosen language first; another one when it explains more of the sentence."""
@@ -271,6 +351,14 @@ class ReadTest(unittest.TestCase):
                 except BadTime:
                     pass
             self.assertLess(perf_counter() - start, 0.5, text[:12])
+
+
+class NamesWithADateTest(unittest.TestCase):
+    def test_a_place_is_not_a_date(self):
+        for place in ("Sesto 1° Maggio", "Sesto 1º Maggio", "Sesto primo maggio", "P.za 25 Aprile", "V.le 24 Maggio", "Lungotevere 8 Settembre"):
+            with self.subTest(place=place):
+                ask = read(f"{place} alle 20", at(18), "it")
+                self.assertEqual((ask.dest, ask.day, ask.when), (place, None, at(20)))
 
 
 if __name__ == "__main__":

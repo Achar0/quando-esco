@@ -30,7 +30,7 @@ def _resolve_tz(tz: str | tzinfo) -> tzinfo:
         return ROME
     try:
         return ZoneInfo(tz)
-    except (ZoneInfoNotFoundError, ValueError, KeyError, IsADirectoryError):
+    except (ZoneInfoNotFoundError, ValueError, KeyError, OSError):      # OSError: a name too long, or a folder
         return ROME
 
 
@@ -128,6 +128,16 @@ class Departure:
     low: int | None = None
     maybe_cancelled: bool = False
     track: str = ""
+
+
+@dataclass(frozen=True)
+class Lesson:
+    """A lesson or an exam. The hours are the ones of the place where it is."""
+    title: str
+    start: datetime
+    end: datetime
+    room: str = ""      # "3.1.4", as it was written. Empty: the calendar only gives a place
+    spot: str = ""      # what the bot has to find on the map: the building "3", or an address
 
 
 @dataclass(frozen=True)

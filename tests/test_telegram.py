@@ -29,6 +29,10 @@ class FakeApp:
         self.got.append((lat, lon))
         return [Reply("ok")]
 
+    def file(self, data):
+        self.got.append(("file", data))
+        return [Reply("calendar")]
+
     def tap(self, data):
         self.got.append(("tap", data))
         return {"edit": [Reply("new", [[("Due", "b:2")]], edit=True, toast="Fatto")], "quiet": [Reply(edit=True, toast="Zitto")],
@@ -59,22 +63,29 @@ def message(text="", sender=7, chat=None, kind="private", **more):
     return {"update_id": 1, "message": {"chat": {"id": chat or sender, "type": kind}, "from": {"id": sender}, "text": text, **more}}
 
 
-class ChatTest(unittest.TestCase):
+class ChatBase(unittest.TestCase):
     def setUp(self):
         self.sent, self.log, self.time, self.fail = [], [], 1000.0, []
         self.store, self.app = FakeStore(), FakeApp()
         self.chat = Chat(TOKEN, self.store, self.app, call=self.call,
-                         log=lambda *a: self.log.append(" ".join(map(str, a))), now=lambda: self.time, sleep=lambda s: None)
+                         log=lambda *a: self.log.append(" ".join(map(str, a))), now=lambda: self.time, sleep=lambda s: None, fetch=self.fetch)
+        self.fetched = []
 
     def call(self, token, method, params=None, timeout=15):
         if self.fail:
             raise self.fail.pop(0)
         self.sent.append((method, params))
-        return {"username": "prova_bot"} if method == "getMe" else True
+        return {"username": "prova_bot"} if method == "getMe" else {"file_path": "documents/file_1.ics"} if method == "getFile" else True
+
+    def fetch(self, token, path):
+        self.fetched.append(path)
+        return b"BEGIN:VCALENDAR"
 
     def texts(self):
         return [p["text"] for m, p in self.sent if m == "sendMessage"]
 
+
+class ChatTest(ChatBase):
     def test_only_the_link_pairs_and_only_once(self):
         link = self.chat.new_link()
         code = link.split("start=")[1]
@@ -209,3 +220,36 @@ class CallTest(unittest.TestCase):
             telegram.call(TOKEN, "editMessageText")
         self.assertTrue(got.exception.same)
         self.assertNotIn("private", str(got.exception))
+
+
+class FileTest(ChatBase):
+    def send(self, sender=7, **document):
+        self.store["chat"] = 7
+        self.chat.handle(message(sender=sender, document={"file_id": "F", **document}))
+
+    def test_a_file_reaches_the_app(self):
+        self.send(file_size=300_000, file_name="x.ics")
+        self.assertEqual(self.fetched, ["documents/file_1.ics"])
+        self.assertEqual(self.app.got, [("file", b"BEGIN:VCALENDAR")])
+        self.assertEqual(self.texts(), ["calendar"])
+
+    def test_a_big_one_isnt_downloaded(self):
+        self.send(file_size=telegram.FILE_LIMIT + 1)
+        self.assertEqual((self.fetched, self.app.got), ([], [("file", None)]))
+
+    def test_strangers_cant_send_files(self):
+        self.send(sender=8)
+        self.assertEqual((self.fetched, self.app.got, self.sent), ([], [], []))
+
+    def test_the_token_never_gets_out(self):
+        for error in (OSError(TOKEN), urllib.error.HTTPError(f"https://x/{TOKEN}", 404, TOKEN, {}, io.BytesIO())):
+            with mock.patch("urllib.request.urlopen", side_effect=error), self.assertRaises(Problem) as caught:
+                telegram.fetch(TOKEN, "a.ics")
+            self.assertNotIn("SECRET", str(caught.exception))
+            self.assertIsNone(caught.exception.__cause__)
+
+    def test_a_size_that_lies(self):
+        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(b"x" * 11)):
+            self.assertIsNone(telegram.fetch(TOKEN, "a.ics", limit=10))
+        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(b"x" * 10)):
+            self.assertEqual(len(telegram.fetch(TOKEN, "a.ics", limit=10)), 10)

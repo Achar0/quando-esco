@@ -6,13 +6,16 @@ DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 COMMANDS = {
     "departures": ("departures", "What leaves near here"),
     "places": ("places", "Your saved places"),
+    "tomorrow": ("tomorrow", "Tomorrow's lessons, and when you leave"),
+    "week": ("week", "Lessons and exams of the next days"),
+    "lessons": ("lessons", "Calendar, exams, buildings, pause"),
     "trip": ("trip", "The trip I'm following"),
     "delays": ("delays", "How your trains are doing"),
     "city": ("city", "Change city"),
     "settings": ("settings", "City, home, language, reminders"),
     "help": ("help", "What you can ask me"),
 }
-SHORTCUTS = {"home": "home", "stop": "stop", "language": "language"}      # they work, but aren't in the menu
+SHORTCUTS = {"home": "home", "stop": "stop", "language": "language", "today": "today", "pause": "pause"}      # they work, but aren't in the menu
 CHANGE_CITY = ("change city", "another city", "switch city")
 HELLO = ("hi", "hello", "hey", "good morning", "good afternoon", "good evening")
 THANKS = ("thanks", "thank you", "thanks a lot", "ok thanks", "perfect", "great", "cool", "ok")
@@ -53,6 +56,27 @@ B_GO_TO_CITY = "🏙 Switch to {city}"
 B_STAY_HERE = "Stay with {city}"
 B_WALK = "🚶 Walking time"
 B_REMIND = "⏰ Reminder"
+B_GO = "🚶 Way there"
+B_BACK_HOME = "🏠 Way back"
+B_NOT_GOING = "🚫 I'm not going"
+B_GOING = "↩️ I'm going"
+B_TAKE = "✅ Follow these"
+B_ALL = "Show the other {n}"
+B_WEEK = "📅 Next days"
+B_SPOTS = "📍 Buildings"
+B_TELL_SPOT = "📍 I'll tell you where"
+B_SEARCH_SPOT = "🔎 Search this address"
+B_LIKE_SPOT = "Same as {spot}"
+B_SKIP = "Skip"
+B_EARLY = "⏱ Be early"
+B_PAUSE = "⏸ Pause"
+B_RESUME = "▶️ Resume"
+B_FORGET_LESSONS = "🗑 Forget the calendar"
+B_FORGET_EXAM = "🗑 Remove an exam"
+B_REALLY = "Yes, forget it"
+B_DROP = "🗑 Remove"
+B_WEEKS = ("1 week", "2 weeks")
+B_UNTIL_I_SAY = "Until I say so"
 
 # ---------- hello ----------
 ASK_LANGUAGE = "Which language do you prefer?"
@@ -65,6 +89,8 @@ HELP = """<b>Tell me where you're going and when.</b>
 After that a few words are enough: <code>at 10</code> plans the same trip for another time, <code>from Cadorna</code> starts it from there.
 
 With <b>🔔 Remind me</b> I write to you before you leave, and if your train gets delayed.
+
+<b>Lessons and exams:</b> send me your calendar (an <b>.ics</b> file), or write <code>exam 14 January 9:00 Bovisa</code>. The evening before I'll tell you when to leave.
 
 I search near your city: change it with /city.
 
@@ -82,12 +108,14 @@ WHERE_TO_AT = "{time}, got it. Where do you want to go?"
 WHERE_FROM = "Where are you leaving from? Write it, or tap <b>📍 Leave from here</b>."
 WHAT_TIME = "<b>{place}</b>{day}: what time do you want to be there?\nTap an hour or write it, for example <code>20:30</code>"
 BAD_TIME = "That time doesn't exist. Write it like this: <code>20:30</code>"
+BAD_DAY = "That day doesn't exist, or it's too far away. Write it like this: <code>14 January at 9</code>"
 PAST = "That time has already passed."
 SAME_PLACE = "You'd be leaving from the place you're going to."
 NOT_FOUND = "I can't find “{word}” near {city}. Try a stop, a street or a neighbourhood.\nAre you somewhere else? /city"
 WHICH = "Which “{word}”? I'll remember it for next time."
 ONLY_PLACE = "I can't find other places with this name. Try adding the street or the town."
 NO_TRIP = "I can't find a way from {a} to {b} at that time."
+NOT_OUT_YET = "For days far ahead the timetable may not be out yet: try again later."
 NO_LAST = "I can't find a last ride for that night."
 GOT_POSITION = "📍 Got it: for half an hour I'll start from there. Where do you want to go?"
 
@@ -205,3 +233,73 @@ ASK_WALK = "How many minutes does it take you to walk from home to the stop? I c
 ASK_REMIND = "How many minutes before you leave should I write to you?"
 WALK_SET = "Done: I count {n} min on foot from home to the stop."
 DONE = "Done"
+
+# ---------- lessons and exams: the calendar ----------
+FILE_TOO_BIG = "This file is too big to be a calendar: I stop at 5 MB."
+FILE_ZIP = "This is a .zip archive: open it and send me the <b>.ics</b> file inside."
+FILE_BAD = "I can't read this. I need a calendar in the <b>.ics</b> format: it's usually under “Export”."
+FILE_EMPTY = "I read it, but from today on there are no lessons with a room or a place.\nYou can write me an exam: <code>exam 14 January 9:00 Bovisa</code>"
+FILE_FOUND = "📅 <b>Which ones do I follow?</b>\nTap to add or remove, then confirm. I only save the ones with ✅."
+FILE_TAKEN = "✅ I'm following {courses}: {lessons}, from {first} to {last}."
+FILE_NOTHING = "All right, I'm not following anything."
+COURSES = ("1 course", "{n} courses")
+LESSONS = ("1 lesson", "{n} lessons")
+CHANGED = "<b>What changes from before:</b>"
+AND_MORE = "… and {n} more"
+NOTHING_CHANGED = "Everything is the same as before."
+READY = "Done. At {time} the evening before I'll send you the plan: when to leave, how to go, and how to get back."
+
+# ---------- lessons and exams: where they are ----------
+WHERE_IS = "📍 Where is {spot}?\n<i>{lesson}</i>\n\nWrite the street or the nearest stop, or send me that point with 📎 → Location. I only ask once."
+SPOT_SET = "✅ <b>{spot}</b>: {place}."
+SPOT_SKIPPED = "All right. You can tell me later from /lessons."
+SPOTS = "📍 <b>Buildings</b>\nTap the one you want to change."
+NO_SPOTS = "I have no buildings to put on the map yet."
+ROOM = "room {room}"
+BUILDING = "building <b>{spot}</b>"
+
+# ---------- lessons and exams: a day ----------
+DAY = "🎓 <b>{day}</b>"
+NO_LESSONS = "No lessons {day}."
+THIS_DAY = "today"
+NEXT_DAY = "tomorrow"
+NEXT_LESSON = "The next one: {lesson}"
+NOTHING_AHEAD = "I have no lessons or exams ahead. Send me an <b>.ics</b> file, or write <code>exam 14 January 9:00 Bovisa</code>."
+CHANGE_BUILDING = "⚠️ Between {end} and {start} you change building: {n} min on foot, and you have {gap}."
+CHANGE_NOW = "⚠️ At {start} you change building with no break: it's about {n} min on foot."
+CHANGE_AREA = "⚠️ Between {end} and {start} you change area: it's about {km} km."
+DAY_GO = "<b>Leave at {leave}</b>, you get there at {there}"
+DAY_BACK = "<b>To get back</b> leave at {leave}, home at {there}"
+DAY_LATE = "⚠️ There's nothing earlier: you get there {n} min after the start."
+DAY_NO_SPOT = "I don't know where <b>{spot}</b> is: tell me, and I'll tell you when to leave."
+DAY_GUESS = "I don't know where <b>{spot}</b> is: I'm counting on getting near <b>{other}</b>."
+DAY_NO_HOME = "I don't know where you start from: tell me where home is, and I'll tell you when to leave."
+DAY_NO_TRIP = "⚠️ I can't find a way for that time: the timetable may not be out yet. Check somewhere else too."
+DAY_DOWN = "⚠️ I can't read the timetables right now. Try again with /tomorrow."
+DAY_REMIND = "🔔 I'll write to you {n} min before you leave."
+DAY_OFF = "🚫 {day}: all right, I won't write to you."
+DAY_ON = "All right, I'll write to you."
+WEEK = "📅 <b>The next days</b>"
+BACK_HOME = "Way back"
+LEAVE_MOVED = "🔄 <b>Change of plan: leave at {new}</b>, not at {old}."
+
+# ---------- lessons and exams: by hand, and the settings ----------
+EXAM_WORDS = ("exam", "midterm")
+EXAM = "Exam"
+EXAM_WHEN = "🎓 When is it? For example <code>14 January at 9</code>"
+EXAM_WHERE = "🎓 Where is it? Write a street, a stop or an area."
+EXAM_HOUR = "🎓 {day}: what time is it? Write it, for example <code>9:00</code>"
+EXAM_SAVED = "🎓 Noted: {lesson}"
+EXAM_PLAN = "The evening before I'll tell you when to leave."
+EXAM_DROPPED = "Removed: {lesson}"
+CARD = "🎓 <b>Lessons and exams</b>"
+CARD_LESSONS = "From the calendar: {courses}, {lessons} until {last}"
+CARD_EXAMS = "Exams:"
+CARD_RULES = "The plan comes at {time} the evening before. I count on being there {early} min before the start."
+CARD_LOST = "⚠️ I don't know where these are: {spots}"
+PAUSED = "⏸ Paused until {day}: I won't write to you about lessons and exams."
+PAUSED_LONG = "⏸ Paused: I won't write to you about lessons and exams until you tap Resume."
+RESUMED = "▶️ I'll write to you again."
+ASK_PAUSE = "For how long should I be quiet? You can also write <code>/pause 7 January</code>."
+ASK_EARLY = "How many minutes before the start do you want to be there?"
+FORGET_LESSONS = "Do I forget all the lessons of the calendar? Exams written by hand stay."

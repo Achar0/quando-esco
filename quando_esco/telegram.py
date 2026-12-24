@@ -9,6 +9,7 @@ import json
 import secrets
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from .model import Reply
@@ -18,6 +19,7 @@ API = "https://api.telegram.org"
 HOLD_S = 50            # how long Telegram keeps a question open when there is nothing new
 LINK_S = 15 * 60
 TEXT_LIMIT = 4000      # Telegram refuses more than 4096 characters
+FILE_LIMIT = 5_000_000 # bytes: a calendar of many years is a tenth of this
 
 
 class Refused(Exception):
@@ -50,6 +52,19 @@ def call(token, method, params=None, timeout=15):
     raise Problem(f"Telegram answered {code}", wait, temporary=code == 429 or code >= 500, same=same)
 
 
+def fetch(token, path, limit=FILE_LIMIT, timeout=30):
+    """A file sent by the owner, None if it's too big. Here too the address holds the token."""
+    try:
+        with urllib.request.urlopen(f"{API}/file/bot{token}/{urllib.parse.quote(path)}", timeout=timeout) as r:
+            data = r.read(limit + 1)
+    except urllib.error.HTTPError as e:
+        e.close()
+        raise Problem(f"Telegram answered {e.code}") from None
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        raise Problem(type(e).__name__) from None
+    return data if len(data) <= limit else None
+
+
 def _details(e):
     """(seconds to wait, "it's the same message"). The explanation itself isn't kept: it could quote private words."""
     try:
@@ -60,12 +75,12 @@ def _details(e):
 
 
 class Chat:
-    """app: has text(str), position(lat, lon), tap(str) and greet(), each returning a list of Reply; and, in the owner's
+    """app: has text(str), position(lat, lon), file(bytes), tap(str) and greet(), each returning a list of Reply; and, in the owner's
     language, menu() and hint() for the fixed buttons, commands() for Telegram's menu and sorry() for when something breaks."""
 
-    def __init__(self, token, store, app, call=call, log=print, now=time.time, sleep=time.sleep):
+    def __init__(self, token, store, app, call=call, log=print, now=time.time, sleep=time.sleep, fetch=fetch):
         self.token, self.store, self.app = token, store, app
-        self._call, self.log, self.now, self.sleep = call, log, now, sleep
+        self._call, self._fetch, self.log, self.now, self.sleep = call, fetch, log, now, sleep
         self.offset = 0
         self.code, self.until = "", 0
 
@@ -92,8 +107,12 @@ class Chat:
     # ---------- the worker ----------
     def run(self):
         wait = 0
+        shown = False
         while True:
             try:
+                if self.owner and not shown:
+                    shown = True
+                    self.show_commands()      # an update may have brought new ones
                 if not self.owner and self.now() > self.until:
                     self.log("Open this link within 15 minutes to connect your chat:", self.new_link())
                 if self.owner and not self.store.get("greeted"):
@@ -142,7 +161,16 @@ class Chat:
         if spot:
             return self.answer(self._ask(self.app.position, spot["latitude"], spot["longitude"]))
         self._send("sendChatAction", {"chat_id": self.owner, "action": "typing"}, tries=1)
+        if message.get("document"):
+            return self.answer(self._ask(self.file, message["document"]))
         self.answer(self._ask(self.app.text, (message.get("text") or "").strip()))
+
+    def file(self, document):
+        """Its name isn't read and nothing is written on disk. What's inside is checked by the app."""
+        if (document.get("file_size") or 0) > FILE_LIMIT:
+            return self.app.file(None)
+        path = self._call(self.token, "getFile", {"file_id": document["file_id"]})["file_path"]
+        return self.app.file(self._fetch(self.token, path))
 
     def _ask(self, fn, *args):
         try:

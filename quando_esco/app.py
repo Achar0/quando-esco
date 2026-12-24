@@ -3,7 +3,6 @@
 Knows nothing about Telegram: it gets words, positions and taps, and returns replies."""
 import dataclasses
 import html
-import math
 import re
 import threading
 import unicodedata
@@ -12,13 +11,15 @@ from dataclasses import dataclass, replace
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from . import asking
+from . import agenda, asking
 from .asking import Ask
 from .lang import FIRST, LANGS
+from .lessons import Lessons
 from .live import add_delays, arrival, combine, problem, rank
 from .model import City, Leg, Place, Reading, Reply, Trip, Unavailable
 from .routes import station_code
 from .texts import HERE, HOME, ROAD, Say, clock, esc
+from .tools import distance, in_rows, is_home, numbers, plain
 
 LIVE_AHEAD = timedelta(hours=2)        # further ahead today's delays say nothing
 POSITION_LASTS = timedelta(minutes=30)
@@ -30,6 +31,7 @@ MILAN = City("Milano", 45.4642, 9.19)
 HOME_NEAR = 40_000                     # metres from the city: a home this close counts there
 ANOTHER_CITY = 60_000                  # a position further than this is somewhere else
 AROUND = 80_000                        # places worth suggesting
+TOO_EARLY = timedelta(hours=4)         # there this long before: it's a trip of another day, or of the evening before
 LINES = 14                             # a longer list doesn't fit a phone
 LONGEST = 200                          # characters: a longer message isn't a question about a trip
 MODES = ("SUBWAY", "SUBURBAN", "REGIONAL_RAIL", "TRAM", "BUS")
@@ -38,16 +40,10 @@ REMINDS = ((5, 10, 15), (20, 30))
 NAME_LIMIT = 30
 
 
-def plain(text):
-    """Only the words, small and without accents."""
-    letters = unicodedata.normalize("NFD", text.lower())
-    return " ".join(re.findall(r"\w+", "".join(c for c in letters if not unicodedata.combining(c))))
-
-
 # Commands work in every language at any time: {"partenze": "departures", "departures": "departures", ...}
 COMMANDS = {name: what for w in LANGS.values() for what, name in ({k: v[0] for k, v in w.COMMANDS.items()} | w.SHORTCUTS).items()}
-# The same without the slash, and the fixed buttons. "casa" alone isn't the command: it means going home
-WORDS = {name: what for name, what in COMMANDS.items() if what != "home"}
+# The same without the slash, and the fixed buttons. "casa" alone means going home, and "domani" the same trip tomorrow
+WORDS = {name: what for name, what in COMMANDS.items() if what not in ("home", "today", "tomorrow")}
 WORDS |= {plain(label): what for w in LANGS.values() for label, what in ((w.MENU_DEPARTURES, "departures"), (w.MENU_PLACES, "places"))}
 WORDS |= {plain(text): "city" for w in LANGS.values() for text in w.CHANGE_CITY}
 HELLO = {plain(word) for w in LANGS.values() for word in w.HELLO}
@@ -84,21 +80,24 @@ class Draft:
     word: str = ""
     found: tuple | list = ()
     back: int = 0          # the answer to go back to
+    exam: str = ""         # it isn't a trip but an exam to write down: its name
+    room: str = ""
 
 
 @dataclass
 class Wanted:
-    """The bot asked for a city, or for where home is: the next message is the answer."""
-    what: str              # "city" or "home"
+    """The bot asked for a city, or for where home or a building is: the next message is the answer."""
+    what: str              # "city", "home" or "spot"
     at: datetime
     draft: Draft | None = None     # the question to go back to
+    word: str = ""                 # "spot": which building
 
 
 class App:
     """home: the one of the set-up, with the minutes on foot. None if there isn't one.
     others: more sources of delays. city: where the set-up home is, used until another one is chosen."""
 
-    def __init__(self, store, routes, trains, home, radius, stations, now, others=(), city=MILAN):
+    def __init__(self, store, routes, trains, home, radius, stations, now, others=(), city=MILAN, read_calendar=agenda.read):
         self.store, self.routes, self.trains, self.clock = store, routes, trains, now
         self.given, self.radius, self.stations, self.first_city = home, radius, stations, city
         self.others = others
@@ -112,6 +111,7 @@ class App:
         self.naming = None                     # the place waiting for a name
         self.wanted = None
         self.spot = None                       # (Place, until)
+        self.lessons = Lessons(self, read_calendar)
 
     # ---------- where we are ----------
     def cities(self):
@@ -135,6 +135,13 @@ class App:
         near = [self.given] if self.given else []
         near += [Place(**h | {"name": HOME, "area": ""}) for h in homes.values()]
         return next((h for h in near if distance(h, city) < HOME_NEAR), None)
+
+    def home_near(self, place):
+        """The home from which one goes there, whatever city is chosen now."""
+        homes = [self.given] if self.given else []
+        homes += [Place(**h | {"name": HOME, "area": ""}) for h in (self.store.get("homes") or {}).values()]
+        near = min(homes, key=lambda h: distance(h, place), default=None)
+        return near if near and distance(near, place) < AROUND else None
 
     def find(self, word):
         return self.routes.find(word, (self.city.lat, self.city.lon), self.language)
@@ -200,12 +207,15 @@ class App:
                 return [Reply(w.HI, self.suggest())]
             if plain(text) in THANKS:
                 return [Reply(w.YOU_ARE_WELCOME)]
+            exam = self.lessons.exam(text)
+            if exam:
+                return exam
             if self.naming:
                 done = self.name(text)
                 if done:
                     return done
             if self.wants() and plain(text):
-                done = self.find_city(text) if self.wants() == "city" else self.find_home(text)
+                done = {"city": self.find_city, "home": self.find_home, "spot": self.lessons.find_spot}[self.wants()](text)
                 if done:
                     return done
             return self.understand(text)
@@ -215,6 +225,8 @@ class App:
             place = Place(HERE, round(lat, 3), round(lon, 3))      # about 100 m: enough to find a stop
             if self.wants() == "home":
                 return self.set_home(place)
+            if self.wants() == "spot":      # a building isn't private: the exact point
+                return self.lessons.put_spot(self.wanted.word, Place(HERE, round(lat, 5), round(lon, 5)))
             self.spot = (place, self.now() + POSITION_LASTS)
             if self.wants() == "city":
                 city = self.city_at(place)
@@ -228,8 +240,14 @@ class App:
                 return [self.somewhere_else(city)]
             return [Reply(self.say.w.GOT_POSITION, self.suggest(home=True))]
 
+    def file(self, data):
+        """data: what the owner sent, None if it's too big. Reading it takes a few seconds: the watcher goes on meanwhile."""
+        return self.lessons.file(data)
+
     def run(self, what, rest):
         w = self.say.w
+        if what in ("today", "tomorrow", "week", "lessons", "pause"):
+            return self.lessons.run(what, rest)
         if what == "departures":
             return self.departures_at(rest)
         if what == "places":
@@ -262,7 +280,7 @@ class App:
             number, _, value = rest.partition(":")
             number = int(number) if number.isdecimal() else number
             index = int(value) if value.isdecimal() else 0
-            handler = getattr(self, f"tap_{kind}", None)
+            handler = getattr(self, f"tap_{kind}", None) or getattr(self.lessons, f"tap_{kind}", None)
             if handler:
                 return handler(number, value, index)
             q = self.questions.get(number)
@@ -295,10 +313,13 @@ class App:
 
     # ---------- the city ----------
     def wants(self):
-        """"city", "home" or "": what the next message should be, unless the question is too old."""
+        """"city", "home", "spot" or "": what the next message should be, unless the question is too old."""
         if self.wanted and self.now() - self.wanted.at > DRAFT_LASTS:
             self.wanted = None
         return self.wanted.what if self.wanted else ""
+
+    def wanting(self, what, word=""):
+        return Wanted(what, self.now(), word=word)
 
     def ask_city(self, edit=False):
         w = self.say.w
@@ -444,6 +465,9 @@ class App:
             self.draft = None
         return self.draft
 
+    def new_draft(self, ask, **more):
+        return Draft(ask, self.now(), **more)
+
     def understand(self, text):
         now, w, d, q = self.now(), self.say.w, self.waiting(), self.question
         if q and now - q.at > TALK_LASTS:
@@ -458,8 +482,8 @@ class App:
                     day = q.when.date()
                 if day:
                     ask = asking.read(text, now, self.language, day, part)
-        except asking.BadTime:
-            return [Reply(w.BAD_TIME)]
+        except asking.BadTime as e:
+            return [Reply(self.say.bad_time(e))]
         if not ask or not (ask.dest or ask.origin or ask.when or ask.day):
             return [Reply(w.WHERE_TO, self.suggest())]
         return self.solve(self.join(ask, d, q))
@@ -467,6 +491,8 @@ class App:
     def join(self, ask, d, q):
         """What was just said, together with what was said before."""
         now = self.now()
+        if d and d.exam and not d.ask.day and ask.dest and ask.when and not ask.day:
+            d = None         # an exam was left without a day, and this is a whole question about a trip
         if d:
             if d.wants == "from" and ask.dest and not (ask.origin or ask.when or ask.day):
                 return replace(d, ask=replace(d.ask, origin=ask.dest), a=None)
@@ -481,6 +507,8 @@ class App:
         now, w = self.now(), self.say.w
         self.draft, d.at, d.wants = d, now, ""
         try:
+            if d.exam:
+                return self.lessons.solve(d, edit)
             if not d.b and not d.ask.dest:
                 d.wants = "to"
                 text = w.WHERE_TO_AT.format(time=clock(d.ask.when)) if d.ask.when else w.WHERE_TO
@@ -609,7 +637,7 @@ class App:
         trips, late = self.look(d.a, d.b, when, ask.arrive and ask.when is not None)
         if not trips:
             d.ask = replace(ask, when=None, day=(when or now).date(), part="")
-            return [self.hours(d, edit, self.say.no_trip(d.a, d.b))]
+            return [self.hours(d, edit, self.say.no_trip(d.a, d.b, when, now))]
         self.draft = None
         if not is_home(d.b):
             self.store.set("stay", {"place": dataclasses.asdict(d.b), "at": arrival(trips[0]).isoformat()})
@@ -623,7 +651,10 @@ class App:
         trips = self.trips(a, b, max(when, now) if when and not arrive else when or now, arrive)
         if trips or not arrive:
             return trips, ""
-        return self.trips(a, b, now, False), self.say.w.TOO_LATE.format(time=clock(when))
+        trips = self.trips(a, b, now, False)
+        if any(arrival(t) <= when for t in trips):      # it isn't late: at that hour, or on that day, nothing is known to run
+            return [], ""
+        return trips, self.say.w.TOO_LATE.format(time=clock(when))
 
     def trips(self, a, b, when, arrive):
         """Best first, with the walk between the front door and the home stop, and with delays if it's soon."""
@@ -631,7 +662,7 @@ class App:
         from_home, to_home = walk * (a == self.given), walk * (b == self.given)
         found = self.routes.plan(a, b, when - to_home if arrive else when + from_home, arrive)
         found = [with_walk(t, from_home, to_home) for t in found]
-        found = [t for t in found if t.leave >= now - timedelta(minutes=1)]
+        found = [t for t in found if t.leave >= now - timedelta(minutes=1) and not (arrive and when - t.arrive > TOO_EARLY)]
         return rank([self.live(t) for t in found], when if arrive else None, arrive)
 
     def live(self, t, again=False):
@@ -714,7 +745,7 @@ class App:
         except Unavailable as e:
             return [Reply(toast=html.unescape(self.say.down(e)))]
         if not trips:
-            return [Reply(toast=html.unescape(self.say.no_trip(q.a, q.b)))]
+            return [Reply(toast=html.unescape(self.say.no_trip(q.a, q.b, q.when, self.now())))]
         q.trips, q.checked, q.title = trips, self.now(), late or q.title
         q.chosen = next((i for i, t in enumerate(trips) if rides(t) == rides(shown)), 0)
         return [self.card(q, edit=True, toast=w.DONE)]
@@ -748,13 +779,16 @@ class App:
         return bool(f) and rides(unpack(f["trip"])) == rides(t)
 
     def on_follow(self, q, _):
-        t, now = q.trips[q.chosen], self.now()
-        self.store.set("follow", {
-            "a": dataclasses.asdict(q.a), "b": dataclasses.asdict(q.b), "trip": pack(t),
-            "when": q.when.isoformat() if q.when and q.arrive else None,
-            "reminded": t.leave - now <= timedelta(minutes=self.remind),
-            "told": {ride(leg): leg.delay for leg in t.rides}, "problem": problem(t)})
+        t = q.trips[q.chosen]
+        self.follow(t, q.a, q.b, q.when if q.arrive else None, t.leave - self.now() <= timedelta(minutes=self.remind),
+                    {ride(leg): leg.delay for leg in t.rides}, problem(t))
         return [self.card(q, edit=True, toast=self.say.w.FOLLOWING)]
+
+    def follow(self, t, a, b, when, reminded, told, trouble="", title="", lesson=""):
+        """told: the delays the owner has already seen. title, lesson: when it isn't the owner who asked, but a day with lessons."""
+        self.store.set("follow", {
+            "a": dataclasses.asdict(a), "b": dataclasses.asdict(b), "trip": pack(t), "when": when.isoformat() if when else None,
+            "reminded": reminded, "told": told, "problem": trouble, "title": title, "lesson": lesson})
 
     def tap_stop(self, number, *_):
         """Works on old messages too: a reminder must always be easy to silence."""
@@ -768,7 +802,8 @@ class App:
             return Reply(w.NOT_FOLLOWING, (), edit)
         now, t = self.now(), self.live(unpack(f["trip"]), again=True)
         wanted = datetime.fromisoformat(f["when"]) if f["when"] else None
-        text = self.say.trip(t, Place(**f["a"]), Place(**f["b"]), now, wanted, self.is_soon(t), followed=self.remind, checked=now)
+        text = self.say.trip(t, Place(**f["a"]), Place(**f["b"]), now, wanted, self.is_soon(t), title=f.get("title", ""),
+                             followed=self.remind, checked=now)
         return Reply(text, [[(w.B_REFRESH, "trip:"), (w.B_STOP, "stop:0")]], edit, toast=w.DONE if edit else "")
 
     def tap_trip(self, *_):
@@ -939,8 +974,8 @@ class App:
                 return [self.departures(self.home) if self.home else self.ask_home()]
             known = self.known(word)
             found = [known] if known else self.find(word)
-        except asking.BadTime:
-            return [Reply(self.say.w.BAD_TIME)]
+        except asking.BadTime as e:
+            return [Reply(self.say.bad_time(e))]
         except Unavailable as e:
             return [Reply(self.say.down(e))]
         return [self.departures(found[0]) if found else Reply(self.say.not_found(word, self.city))]
@@ -1018,18 +1053,6 @@ def compare(d, b, source):
     return replace(d, readings=readings, delay=delay, low=low, cancelled=cancelled, maybe_cancelled=maybe, track=b.track or d.track)
 
 
-def is_home(place):
-    return place.name == HOME
-
-
-def in_rows(items, n):
-    return [items[i:i + n] for i in range(0, len(items), n)]
-
-
-def numbers(kind, rows):
-    return [[(str(n), f"{kind}:{n}") for n in row] for row in rows]
-
-
 def languages():
     return [[(w.NAME, f"lang:{code}") for code, w in LANGS.items()]]
 
@@ -1065,9 +1088,3 @@ def unpack(legs):
                              "at": tuple(leg["at"]) if leg.get("at") else None,
                              "readings": tuple(Reading(*r) for r in leg.get("readings", ())),
                              "seen": tuple(leg.get("seen", ())), "alerts": tuple(leg.get("alerts", ()))}) for leg in legs))
-
-
-def distance(a, b):
-    """Metres. Flat-earth is fine inside a region, and further away "far" is all that matters."""
-    x = math.radians((b.lon - a.lon + 180) % 360 - 180) * math.cos(math.radians((a.lat + b.lat) / 2))
-    return 6_371_000 * math.hypot(x, math.radians(b.lat - a.lat))

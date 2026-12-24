@@ -10,6 +10,7 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    mem_limit: 128m
+    # The bot takes about 40 MB. The rest is for reading a calendar, once in a while
+    mem_limit: 256m
     logging:
       options: { max-size: "1m", max-file: "3" }

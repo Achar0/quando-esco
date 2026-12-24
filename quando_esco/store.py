@@ -6,7 +6,7 @@ import sqlite3
 import threading
 import unicodedata
 
-from quando_esco.model import Place
+from quando_esco.model import Lesson, Place
 
 
 def _fold(word: str) -> str:
@@ -61,6 +61,14 @@ class Store:
                     cancelled INTEGER NOT NULL DEFAULT 0,
                     PRIMARY KEY (day, number, station)
                 );
+                CREATE TABLE IF NOT EXISTS lessons (
+                    source TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    start TEXT NOT NULL,
+                    end TEXT NOT NULL,
+                    room TEXT NOT NULL,
+                    spot TEXT NOT NULL
+                );
                 """
             )
 
@@ -109,6 +117,22 @@ class Store:
         key = _fold(word)
         with self._lock, self._conn:
             self._conn.execute("DELETE FROM places WHERE word = ?", (key,))
+
+    # source: "file" for the calendar, "hand" for what the owner wrote. A new calendar only replaces the first kind.
+    def save_lessons(self, source: str, lessons: list[Lesson]) -> None:
+        rows = [(source, x.title, x.start.isoformat(), x.end.isoformat(), x.room, x.spot) for x in lessons]
+        with self._lock, self._conn:
+            self._conn.execute("DELETE FROM lessons WHERE source = ?", (source,))
+            self._conn.executemany("INSERT INTO lessons VALUES (?, ?, ?, ?, ?, ?)", rows)
+
+    def lessons(self, source: str = "") -> list[Lesson]:
+        """In order of time. The hours have different offsets in summer, so the database can't sort them."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT title, start, end, room, spot FROM lessons WHERE ? IN ('', source)", (source,)
+            ).fetchall()
+        found = [Lesson(t, datetime.fromisoformat(a), datetime.fromisoformat(b), room, spot) for t, a, b, room, spot in rows]
+        return sorted(found, key=lambda x: (x.start, x.end, x.title))
 
     def save_run(
         self,

@@ -12,6 +12,10 @@ class Grammar:
     leave: re.Pattern[str]
     # Day expression with optional part of day ("domani sera", "on Saturday"); groups: day, weekday, part
     day: re.Pattern[str]
+    # Calendar date ("14 gennaio", "14/1", "il 27", "January 14, 2027") with optional trailing part
+    date: re.Pattern[str]
+    # Month name/abbreviation -> 1..12
+    months: dict[str, int]
     # Standalone part of day ("di mattina", "in the evening"); group: part
     part: re.Pattern[str]
     # Day phrase -> offset in days from today (0=today, 1=tomorrow, 2=day after tomorrow)
@@ -51,9 +55,19 @@ _IT_MINS = (
     r"un\s+quarto|tre\s+quarti|mezza|mezzo|"
     r"cinque|dieci|quindici|venti|venticinque|trenta|quaranta|quarantacinque|cinquanta|\d{1,2}"
 )
+_IT_WD = r"luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica"
+_IT_MONTHS = (
+    r"gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|"
+    r"sett|gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic"
+)
 
 _EN_HOURS = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
 _EN_MINS = r"half|quarter|five|ten|fifteen|twenty[- ]five|twenty|\d{1,2}"
+_EN_WD = r"monday|tuesday|wednesday|thursday|friday|saturday|sunday"
+_EN_MONTHS = (
+    r"january|february|march|april|may|june|july|august|september|october|november|december|"
+    r"sept|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec"
+)
 
 ITALIAN = Grammar(
     connectors=re.compile(
@@ -73,10 +87,50 @@ ITALIAN = Grammar(
     day=re.compile(
         r"\b(?:"
         r"(?P<day>dopodomani|domani|oggi|stasera|stamattina|stamani|questa\s+sera|questa\s+mattina|questo\s+pomeriggio)"
-        r"|(?P<weekday>luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)"
+        rf"|(?P<weekday>{_IT_WD})"
         r")(?:\s+(?P<part>mattina|pomeriggio|sera|notte))?\b",
         re.I,
     ),
+    date=re.compile(
+        rf"\b(?:(?:{_IT_WD}),?\s+)?"
+        r"(?:"
+        rf"(?:(?:il|del)\s+|(?:del)?l['’]\s*)?(?P<day>primo|\d{{1,2}})[°º]?\s+(?P<month>{_IT_MONTHS})\b\.?(?:\s+(?P<year>\d{{4}})\b)?"
+        r"|(?:(?:il|del)\s+|(?:del)?l['’]\s*)?(?P<sday>\d{1,2})/(?P<smonth>\d{1,2})(?:/(?P<syear>\d{4}))?\b"
+        r"|(?:il\s+|l['’]\s*)(?P<oday>primo|0?[1-9]|[12]\d|3[01])[°º]?"
+        r"(?=$|[?!.,;:]|\s+(?:(?:alle|all['’]|ore|per|entro|verso|a|di|del|della|da|in|ai|al|alla|agli|"
+        r"mattina|pomeriggio|sera|notte|mezzanotte|mezzogiorno|parto|partendo|esco|uscendo)\b|\d{1,2}:\d{2}\b|"
+        r"(?!giornate\b|vie\b|minuti\b|minuto\b|min\b|ore\b|ora\b|giorni\b|giorno\b|bus\b|tram\b|metro\b|linea\b|piano\b|piani\b)"
+        r"[A-Za-zÀ-ÿ]))"
+        r")(?:\s+(?P<part>mattina|pomeriggio|sera|notte)\b)?",
+        re.I,
+    ),
+    months={
+        "gennaio": 1,
+        "gen": 1,
+        "febbraio": 2,
+        "feb": 2,
+        "marzo": 3,
+        "mar": 3,
+        "aprile": 4,
+        "apr": 4,
+        "maggio": 5,
+        "mag": 5,
+        "giugno": 6,
+        "giu": 6,
+        "luglio": 7,
+        "lug": 7,
+        "agosto": 8,
+        "ago": 8,
+        "settembre": 9,
+        "set": 9,
+        "sett": 9,
+        "ottobre": 10,
+        "ott": 10,
+        "novembre": 11,
+        "nov": 11,
+        "dicembre": 12,
+        "dic": 12,
+    },
     part=re.compile(r"\b(?:di|del|della)\s+(?P<part>mattina|mattino|pomeriggio|sera|notte)\b", re.I),
     day_offsets={
         "oggi": 0,
@@ -194,10 +248,46 @@ ENGLISH = Grammar(
     day=re.compile(
         r"\b(?:"
         r"(?P<day>tomorrow|today|tonight|this\s+evening|this\s+morning|this\s+afternoon)"
-        r"|(?:on\s+)?(?P<weekday>monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+        rf"|(?:on\s+)?(?P<weekday>{_EN_WD})"
         r")(?:\s+(?P<part>morning|afternoon|evening|night))?\b",
         re.I,
     ),
+    date=re.compile(
+        rf"\b(?:(?:on\s+)?(?:{_EN_WD}),?\s+)?"
+        r"(?:"
+        rf"(?:on\s+(?:the\s+)?)?(?P<day>\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?(?P<month>{_EN_MONTHS})\b\.?(?:,?\s+(?P<year>\d{{4}})\b)?"
+        rf"|(?:on\s+)?(?P<month2>{_EN_MONTHS})\b\.?\s+(?P<day2>\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(?P<year2>\d{{4}})\b)?"
+        r"|(?:on\s+)?(?P<sday>\d{1,2})/(?P<smonth>\d{1,2})(?:/(?P<syear>\d{4}))?\b"
+        r"|on\s+the\s+(?P<oday>\d{1,2})(?:st|nd|rd|th)\b"
+        r")(?:\s+(?P<part>morning|afternoon|evening|night)\b)?",
+        re.I,
+    ),
+    months={
+        "january": 1,
+        "jan": 1,
+        "february": 2,
+        "feb": 2,
+        "march": 3,
+        "mar": 3,
+        "april": 4,
+        "apr": 4,
+        "may": 5,
+        "june": 6,
+        "jun": 6,
+        "july": 7,
+        "jul": 7,
+        "august": 8,
+        "aug": 8,
+        "september": 9,
+        "sep": 9,
+        "sept": 9,
+        "october": 10,
+        "oct": 10,
+        "november": 11,
+        "nov": 11,
+        "december": 12,
+        "dec": 12,
+    },
     part=re.compile(
         r"\b(?P<part>in\s+the\s+morning|in\s+the\s+afternoon|in\s+the\s+evening|at\s+night)\b",
         re.I,

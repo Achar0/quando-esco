@@ -2,21 +2,39 @@
 
 *Quando esco?* ("When do I leave?") is a Telegram bot for getting around by train, metro, tram and bus, in Milan or in **any city you choose**. It tells you when to leave the house, compares more than one source of delays, and writes again if something changes. It speaks **Italian and English**.
 
-> **Status:** going out works, in any city (trip questions, departures, following a trip, saving delays). Lessons from an `.ics` file come next. The details are in the [design](docs/2026-12-24-design.md).
+> **Status:** it works: trips in any city, delays, lessons and exams. The details are in the [design](docs/2026-12-24-design.md).
 
 ## What it does
 
-### Before a lesson *(coming next)*
+### Before a lesson or an exam
 
-You send the bot your timetable once, as an `.ics` file. It works out each day's trips and writes to you on its own.
+Send the bot your calendar, as an `.ics` file. It shows the courses it found, you tick the ones to follow, and it asks once where each building is. An exam can simply be written: `esame di Fisica 14 gennaio 9:00 Bovisa`.
 
-> **Domani:** Analisi alle 8:30.
-> Esci alle **7:20** · S5 delle 7:32 · arrivo 8:14
-> *Di solito questo treno fa 3–6 minuti di ritardo.*
+At 20:30 the evening before, it writes to you on its own:
 
-If something changes in the morning, you get a second message:
+> 🎓 **Domani, mar 23/2**
+>
+> **10:30**–12:30 Analisi 1 · 3.1.4
+> **12:30**–14:30 Fisica · 21.S.2
+> ⚠️ Alle 12:30 cambi edificio senza pausa in mezzo: sono circa 10 min a piedi.
+>
+> **Esci alle 9:41**, arrivi alle 10:22
+> 🚇 M3 9:47 → 🚇 M2 9:58
+>
+> **Per tornare** esci alle 14:35, a casa alle 15:20
+> 🚆 S5 14:49
+>
+> `🚶 Andata` `🏠 Ritorno` `🚫 Non ci vado`
 
-> ⚠️ L'S5 delle 7:32 ha **+12 min**. Prendi la M2 delle 7:29: arrivi alle 8:19.
+Then:
+
+- **An hour before you leave** it looks again, and tells you only if the time to leave has moved by 3 minutes or more.
+- **10 minutes before you leave** you get a reminder, with the delays known by then.
+- **Before the end of the last lesson** it watches your train home, and writes only if it's late or cancelled.
+
+`/domani` and `/settimana` show the plan at any time, `/pausa` keeps it quiet for a while. A newer file replaces the old one, and the bot lists what changed.
+
+Timetables are often published only a week or two ahead: when there's none yet for that day, the bot says so instead of guessing.
 
 ### When you go out
 
@@ -89,12 +107,18 @@ You need Docker and a bot from [@BotFather](https://t.me/BotFather).
 2. `mkdir data && docker compose up -d --build`
 3. `docker compose logs` shows a link that works once, for 15 minutes. Open it: from then on the bot answers only you.
 
+The image installs one library, [recurring-ical-events](https://github.com/niccokunzmann/python-recurring-ical-events), to read calendars: repeated lessons and the switch to summer time are easy to get wrong. Everything else is Python's standard library.
+
 The bot first asks which language you prefer. From then on its answers, buttons and commands are in that language, but it understands the others too: `Navigli at 8pm` works with a bot that speaks Italian, and so does `/departures`.
 
 | Italiano | English | What it does |
 |---|---|---|
 | `/partenze` | `/departures` | Next departures near you, or near home |
 | `/posti` | `/places` | The places you saved |
+| `/domani`, `/oggi` | `/tomorrow`, `/today` | The lessons of the day, and when to leave |
+| `/settimana` | `/week` | Lessons and exams of the next seven days |
+| `/lezioni` | `/lessons` | Calendar, exams, buildings, how early to be there |
+| `/pausa` | `/pause` | No messages about lessons for a while |
 | `/viaggio` | `/trip` | The trip it's following |
 | `/ritardi` | `/delays` | How the trains at your station did in the last 30 days |
 | `/citta` | `/city` | Change city |
@@ -113,14 +137,15 @@ Tests: `uv run python -m unittest discover -s tests -t .`. They include damaged 
 
 - It runs on your own server and answers only your chat.
 - Your calendar, your home stop and your trip history stay there. They are never committed to this repo.
-- The route service receives stops and points on the map, never your calendar. A position you share is rounded to about 100 metres first, also when you use it to say where home is.
+- Of a calendar, only the lessons you tick are saved: name, hours and room. The file isn't kept, its links are never opened, and it's read by a separate process with limits on time and memory, that doesn't know the bot's token.
+- The route service receives stops and points on the map, never your calendar. An address written in it is searched only if you tap the button for it. A position you share is rounded to about 100 metres first, also when you use it to say where home is.
 
 ## Read more
 
 - [Design](docs/2026-12-24-design.md): how it works, the choices made and what is still open
 - [Design of the conversation](docs/2026-12-24-design-chat.md): how it talks, and the languages
 - [Design of cities and sources](docs/2026-12-24-design-cities-sources.md): any city, and how delays are compared
-- [Plan for going out](docs/2026-12-24-plan-going-out.md): how the first part was built
+- [Plan for going out](docs/2026-12-24-plan-going-out.md) and [for lessons](docs/2026-12-24-plan-lessons.md): how the parts were built
 - [Similar projects](docs/similar-projects.md): what already exists and what to learn from it
 
 ## Licence

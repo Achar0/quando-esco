@@ -1,4 +1,5 @@
 """Fake services and trips built by hand, shared by the app and watcher tests."""
+from dataclasses import replace
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -38,6 +39,10 @@ def usual_trip(hour=20, minute=0, number=883):
     return Trip((walk(t, m(2)), metro(m(2), m(7)), walk(m(7), m(9)), train(m(13), m(20), number), walk(m(20), m(24))))
 
 
+def shifted(t, by):
+    return Trip(tuple(replace(leg, start=leg.start + by, end=leg.end + by) for leg in t.legs))
+
+
 class Clock:
     def __init__(self, t):
         self.t = t
@@ -50,6 +55,7 @@ class FakeRoutes:
     name = "Transitous"
 
     def __init__(self):
+        self.every_day = True
         self.towns, self.town, self.live = {}, None, {}      # live: {trip_id: what `check` answers}
         self.trips, self.places, self.clear, self.asked, self.last_trip, self.soon, self.down = [], {}, True, [], None, [], None
 
@@ -66,9 +72,11 @@ class FakeRoutes:
         return self.clear
 
     def plan(self, a, b, when, arrive, rail_only=False):
+        """The same trips every day, like a timetable. every_day = False: only on their own day, like one that ends there."""
         self._check()
         self.asked.append(("plan", a.name, b.name, when, arrive))
-        return list(self.trips)
+        days = lambda t: timedelta(days=(when.astimezone(ROME).date() - t.leave.date()).days if self.every_day else 0)
+        return [shifted(t, days(t)) for t in self.trips]
 
     def cities(self, text, language="it"):
         self._check()
