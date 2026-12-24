@@ -52,7 +52,7 @@ All sources are free and need no account. Tried on 24 December 2026:
 
 You need Docker and a bot from [@BotFather](https://t.me/BotFather).
 
-1. Copy `.env.example` to `.env` and fill it in.
+1. Copy `.env.example` to `.env` and fill it in. `./set-token.sh` asks for the bot token without showing it.
 2. `mkdir data && docker compose up -d --build`
 3. `docker compose logs` shows a link that works once, for 15 minutes. Open it: from then on the bot answers only you.
 
