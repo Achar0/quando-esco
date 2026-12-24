@@ -10,8 +10,11 @@ from .live import arrival, problem
 
 HOME, HERE = "@home", "@here"      # names of places that every language says in its own way
 ON_TIME = 2                        # a delay up to this many minutes is called "on time"
-SOON = 100                         # minutes: closer than this it also says "in 25 min"
-ICONS = {"SUBWAY": "🚇", "TRAM": "🚋", "BUS": "🚌"}      # anything else is a train
+SOON = 100                         # minutes: closer than this it also says "in 25 min", and longer trips are in hours
+ROAD = ("TRAM", "BUS", "COACH")
+ICONS = {"SUBWAY": "🚇", "TRAM": "🚋", "BUS": "🚌", "COACH": "🚌", "FERRY": "⛴️", "FUNICULAR": "🚞", "AERIAL_LIFT": "🚡",
+         "AIRPLANE": "✈️"}         # anything else is a train
+ROME_METRO = re.compile(r"ME([ABC]1?)")                 # what Rome calls MEB1 is line B1
 SHORT = re.compile(r"\b([PCV])\.(Za|Zza|Le|So)\b")      # P.Za, V.Le, C.So: the second half stays small
 
 
@@ -43,9 +46,36 @@ def mark(d):
     """What is known about a departure. Nothing after the hour: nothing is known."""
     if d.cancelled:
         return " ❌"
+    if d.maybe_cancelled:
+        return " ⚠️"
     if d.delay is None:
         return ""
+    if d.low is not None:
+        return f" (+{max(d.low, 0)}–{d.delay})"
     return f" (+{d.delay})" if d.delay > ON_TIME else " ✓"
+
+
+def known(leg):
+    """Somebody has seen it, or knows it won't come."""
+    return leg.delay is not None or leg.cancelled or leg.maybe_cancelled or bool(leg.seen)
+
+
+def watchable(t):
+    """Is there any chance of hearing about a delay?"""
+    return any(leg.train or leg.readings for leg in t.rides)
+
+
+def cut(text, limit):
+    """Whole lines only: half a tag would make Telegram refuse everything."""
+    if len(text) <= limit:
+        return text
+    lines, size = [], 2
+    for line in text.split("\n"):
+        size += len(line) + 1
+        if size > limit:
+            break
+        lines.append(line)
+    return "\n".join([*lines, "…"])
 
 
 class Say:
@@ -64,11 +94,20 @@ class Say:
         return (f"{self.label(place.name)} · {place.area}" if place.area else self.label(place.name))[:60]
 
     def line(self, mode, name):
-        return self.w.MODES.get(mode, "{line}").format(line=name) if name else self.w.TRAIN
+        if not name:
+            return self.w.MODES[mode].format(line="").strip() if mode in self.w.MODES else self.w.TRAIN
+        if mode == "SUBWAY":
+            name = ROME_METRO.sub(r"\1", name)
+            if name.isdecimal() or re.fullmatch(r"[ML]\d+", name):     # M1, L1: everybody calls it that
+                return name if name[0] in "ML" else f"M{name}"
+        return self.w.MODES.get(mode, "{line}").format(line=name)
+
+    def long(self, n):
+        return self.w.HOURS.format(h=n // 60, n=n % 60) if n >= SOON else self.w.LONG.format(n=n)
 
     def day(self, t, now):
         """Nothing for today."""
-        gap = (t.date() - now.date()).days
+        gap = (t.date() - now.astimezone(t.tzinfo).date()).days
         if t.hour < 4 and gap == 1:      # 1 a.m. belongs to the evening before
             return self.w.LATE_TONIGHT
         if gap in (0, 1):
@@ -76,12 +115,19 @@ class Say:
         return self.w.ON_DAY.format(weekday=self.w.DAYS[t.weekday()], date=f"{t.day}/{t.month}")
 
     def late(self, leg):
-        """What is known about this train right now."""
+        """What is known about this ride right now, and how sure it is."""
+        w = self.w
         if leg.cancelled:
-            return f"<b>{self.w.CANCELLED}</b>"
+            return f"<b>{w.CANCELLED}</b>"
+        if leg.maybe_cancelled:
+            return f"<b>{w.MAYBE_CANCELLED}</b>"
         if leg.delay is None:
-            return self.w.UNKNOWN
-        return self.w.ON_TIME if leg.delay <= ON_TIME else f"<b>{self.w.LATE.format(n=leg.delay)}</b>"
+            return w.UNKNOWN
+        if leg.low is not None:
+            return f"<b>{w.BETWEEN.format(low=max(leg.low, 0), high=leg.delay)}</b>"
+        text = w.ON_TIME if leg.delay <= ON_TIME else f"<b>{w.LATE.format(n=leg.delay)}</b>"
+        sources = sum(r.delay is not None for r in leg.readings)
+        return w.SOURCES.format(late=text, n=sources) if sources > 1 else text
 
     def spread(self, low_high):
         low, high = low_high
@@ -92,11 +138,11 @@ class Say:
     def down(self, service):
         return self.w.DOWN.format(service=esc(str(service)))
 
-    def not_found(self, word):
-        return self.w.NOT_FOUND.format(word=esc(word))
+    def not_found(self, word, city):
+        return self.w.NOT_FOUND.format(word=esc(word[:80]), city=esc(city.name))
 
     def which(self, word):
-        return self.w.WHICH.format(word=esc(word))
+        return self.w.WHICH.format(word=esc(word[:80]))
 
     def no_trip(self, a, b):
         return self.w.NO_TRIP.format(a=self.name(a.name), b=self.name(b.name))
@@ -117,9 +163,9 @@ class Say:
         head = w.LEAVE_NOW if left < 2 else w.LEAVE.format(day=self.day(t.leave, now), time=clock(t.leave))
         out = [title, ""] if title else []
         out.append(f"<b>{head}</b>" + (f" ({w.IN_MINUTES.format(n=left)})" if 2 <= left < SOON else ""))
-        out.append(w.ARRIVE.format(time=clock(there)))
+        out.append(w.ARRIVE.format(day=self.day(there, now) if there.date() != t.leave.date() else "", time=clock(there)))
         out.append("")
-        about = [f"{self.name(a.name)} → {self.name(b.name)}", w.LONG.format(n=minutes(there - t.leave))]
+        about = [f"{self.name(a.name)} → {self.name(b.name)}", self.long(minutes(there - t.leave))]
         if t.rides:
             changes = len(t.rides) - 1
             about.append(w.CHANGES[min(changes, 2)].format(n=changes))
@@ -127,17 +173,32 @@ class Say:
         out += self.legs(t, live, usual or {})
         notes = []
         if problem(t):
-            notes.append(w.MISSED if problem(t) == "missed" else w.TRAIN_CANCELLED)
+            notes.append({"missed": w.MISSED, "cancelled": w.RIDE_CANCELLED, "doubt": w.DOUBT}[problem(t)])
+        elif any(leg.low is not None for leg in t.rides):
+            notes.append(w.DOUBT)
+        notes += [w.UNLISTED.format(line=esc(self.line(leg.mode, leg.line))) for leg in t.rides if leg.unlisted and not known(leg)]
+        notes += [f"ℹ️ {esc(text)}" for text in dict.fromkeys(text for leg in t.rides for text in leg.alerts)][:3]
         if wanted and there > wanted:
             notes.append(w.LATE_THERE.format(n=minutes(there - wanted), time=clock(wanted)))
         if followed:
             notes.append(self.following(t, now, followed))
-        small = [w.TIMETABLE] if any(not leg.train for leg in t.rides) else []
-        if checked and live and any(leg.train for leg in t.rides):
+        small = [self.how_live(t, live)] if t.rides else []
+        if t.leave.utcoffset() != t.arrive.utcoffset():
+            small.append(w.LOCAL_TIMES)
+        if checked and live and watchable(t):
             small.append(w.CHECKED.format(time=clock(checked)))
+        small = [s for s in small if s]
         if small:
             notes.append(f"<i>{' '.join(small)}</i>")
         return "\n".join(out + ([""] + notes if notes else []))
+
+    def how_live(self, t, live):
+        """A timetable must never look like live data."""
+        if not live:
+            return self.w.TOO_EARLY
+        if all(known(leg) for leg in t.rides):
+            return ""
+        return self.w.SOME_LIVE if any(known(leg) or leg.train for leg in t.rides) else self.w.NO_LIVE
 
     def legs(self, t, live, usual):
         """Like a timetable: line and direction, then where you get on and off."""
@@ -151,12 +212,15 @@ class Say:
             facts = [f"<b>{esc(self.line(leg.mode, leg.line))}</b>"]
             if leg.headsign:
                 facts[0] += " " + w.TOWARDS.format(place=esc(nice(leg.headsign)))
-            if leg.train and (live or leg.cancelled):
+            if leg.cancelled or live and (leg.train or leg.delay is not None or leg.maybe_cancelled):
                 facts.append(self.late(leg))
             if leg.train and usual.get(leg.train):
                 facts.append(w.USUAL.format(delay=self.spread(usual[leg.train])))
             out.append(f"{icon(leg.mode)} {' · '.join(facts)}")
-            out.append(f"      {clock(leg.start)}  {esc(nice(leg.origin))}")
+            if live and leg.seen:
+                out.append(f"      <i>{w.SEEN.format(times=', '.join(leg.seen))}</i>")
+            platform = f" · {w.PLATFORM.format(track=esc(leg.track[:12]))}" if leg.track and leg.mode not in ICONS else ""
+            out.append(f"      {clock(leg.start)}  {esc(nice(leg.origin))}{platform}")
             out.append(f"      {clock(leg.end)}  {esc(nice(leg.dest))}")
         return out + self.walk(walk)
 
@@ -166,7 +230,7 @@ class Say:
     def following(self, t, now, ahead):
         at = t.leave - timedelta(minutes=ahead)
         first = self.w.WILL_WRITE.format(time=clock(at), n=ahead) if at > now else self.w.WILL_WATCH
-        return first + (self.w.AND_TRAINS if any(leg.train for leg in t.rides) else self.w.NO_TRAINS)
+        return first + (self.w.AND_CHANGES if watchable(t) else self.w.NO_CHANGES)
 
     def short_trip(self, t):
         """For a button: no HTML."""
@@ -183,7 +247,7 @@ class Say:
         return "\n".join([head, self.w.NEW_ARRIVAL.format(time=clock(arrival(t))), ""] + self.legs(t, True, {}))
 
     def change(self, t, changed):
-        out = [self.w.TRAIN_OF.format(line=f"<b>{esc(self.line(leg.mode, leg.line))}</b>", time=clock(leg.start), late=self.late(leg))
+        out = [self.w.RIDE_OF.format(line=f"<b>{esc(self.line(leg.mode, leg.line))}</b>", time=clock(leg.start), late=self.late(leg))
                for leg in changed]
         if problem(t) == "missed":
             out.append(self.w.LOST_CHANGE)
@@ -192,8 +256,9 @@ class Say:
         return "\n".join(out)
 
     # ---------- lists ----------
-    def departures(self, place, groups, now, partial):
-        """groups: [(mode, line, headsign, [Departure])]. partial: some train delays couldn't be read."""
+    def departures(self, place, groups, now, partial, more=False):
+        """groups: [(mode, line, headsign, [Departure])]. partial: some train delays couldn't be read.
+        more: there are other lines, that leave later."""
         w = self.w
         if not groups:
             return w.NO_DEPARTURES
@@ -203,10 +268,26 @@ class Say:
             times = [clock(d.when) + mark(d) for d in items]
             out.append(f"{icon(mode)} <b>{esc(self.line(mode, name))}</b> {esc(nice(headsign))}")
             out.append(f"      <b>{times[0]}</b>" + "".join(f" · {t}" for t in times[1:]))
-        small = [w.TIMETABLE] if any(mode in ICONS for mode, *_ in groups) else []
-        if any(d.train for *_, items in groups for d in items):
-            small.append(w.NO_DELAYS_NOW if partial else w.MARKS)
-        return "\n".join(out + (["", f"<i>{' '.join(small)}</i>"] if small else []))
+        small = [w.MARKS if any(d.train or mark(d) for *_, items in groups for d in items) else w.NO_LIVE]
+        if partial:
+            small.append(w.NO_DELAYS_NOW)
+        if more:
+            small.append(w.ONLY_FIRST.format(n=len(groups)))
+        return "\n".join([*out, "", f"<i>{' '.join(small)}</i>"])
+
+    def now_in(self, city, departures, covered=lambda d: False):
+        """Which vehicles have live data there, seen just now and not promised. covered: another source knows that stop."""
+        w = self.w
+        kinds = {}
+        for d in departures:
+            kind = w.KINDS.get(d.mode, w.KINDS["TRAIN"])
+            kinds[kind] = kinds.get(kind) or bool(d.train) or d.delay is not None or covered(d)
+        out = [w.NOW_IN.format(city=esc(city.name)), ""]
+        for text, wanted in ((w.LIVE_HERE, True), (w.PLANNED_HERE, False)):
+            modes = [kind for kind, live in kinds.items() if live == wanted]
+            if modes:
+                out.append(text.format(modes=", ".join(modes)))
+        return "\n".join(out if kinds else [*out, w.NOTHING_HERE])
 
     def delays(self, rows, days):
         w = self.w

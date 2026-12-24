@@ -3,11 +3,11 @@ import os
 import sys
 import threading
 import time
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import datetime, timezone
 
-from .app import App
-from .model import Place
+from .app import MILAN, App
+from .hellobus import HelloBus
+from .model import ROME, City, Place, local
 from .routes import Routes
 from .store import Store
 from .telegram import Chat
@@ -17,7 +17,8 @@ from .watcher import Watcher
 
 
 def now():
-    return datetime.now(ZoneInfo("Europe/Rome"))
+    """Italian time with a fixed offset: "how long since the last check" must be right also when the clocks go back."""
+    return local(datetime.now(timezone.utc), ROME)
 
 
 def log(*parts):
@@ -31,14 +32,21 @@ def need(name):
     return value
 
 
+def setup_home():
+    """(home, its city). Both can be left out of .env and said in the chat."""
+    if not os.environ.get("HOME_POINT", "").strip():
+        return None, MILAN
+    lat, lon = (float(x) for x in need("HOME_POINT").split(","))
+    return Place(HOME, lat, lon, "", need("HOME_STOP")), City(os.environ.get("HOME_CITY", "").strip() or MILAN.name, lat, lon)
+
+
 def main():
     token, contact = need("BOT_TOKEN"), need("CONTACT")
-    lat, lon = (float(x) for x in need("HOME_POINT").split(","))
-    home = Place(HOME, lat, lon, "", need("HOME_STOP"))
+    home, city = setup_home()
     stations = [s.strip() for s in os.environ.get("HOME_STATIONS", "").split(",") if s.strip()]
     store = Store(os.path.join(os.environ.get("DATA_DIR", "data"), "quando-esco.db"))
     routes, trains = Routes(contact, now=now), Trains(now=now)
-    app = App(store, routes, trains, home, int(os.environ.get("HOME_RADIUS", "250")), stations, now)
+    app = App(store, routes, trains, home, int(os.environ.get("HOME_RADIUS", "250")), stations, now, [HelloBus(now=now)], city)
     chat = Chat(token, store, app, log=log)
     watcher = Watcher(store, routes, trains, app, chat.say, now, log)
 

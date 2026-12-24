@@ -18,7 +18,8 @@ class Base(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.store = Store(os.path.join(folder.name, "x.db"))
         self.addCleanup(self.store.close)
-        self.routes, self.trains, self.clock = FakeRoutes(), FakeTrains(), Clock(at(18, 0))
+        self.routes, self.trains, self.clock = FakeRoutes(), None, Clock(at(18, 0))
+        self.trains = FakeTrains(self.clock)
         self.routes.places = {"isola": [ISOLA]}
         self.routes.trips = [usual_trip(20, 0)]
         self.app = App(self.store, self.routes, self.trains, HOME, 250, ["S01066"], self.clock)

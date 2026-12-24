@@ -23,7 +23,8 @@ class Base(unittest.TestCase):
         self.store = Store(os.path.join(folder.name, "x.db"))
         self.addCleanup(self.store.close)
         self.store.set("lang", "it")
-        self.routes, self.trains, self.clock = FakeRoutes(), FakeTrains(), Clock(at(19, 30))
+        self.routes, self.trains, self.clock = FakeRoutes(), None, Clock(at(19, 30))
+        self.trains = FakeTrains(self.clock)
         self.routes.places = {"isola": [ISOLA], "bovisa": [BOVISA], "duomo": [HOME]}
         self.routes.trips = [usual_trip(20, 0), usual_trip(20, 10, 885)]
         self.app = App(self.store, self.routes, self.trains, HOME, 250, ["S01066"], self.clock)
@@ -70,7 +71,7 @@ class TripTest(Base):
 
     def test_the_steps_read_like_a_timetable(self):
         text = self.ask("Isola alle 20:40").text
-        steps = text[text.index("🚶"):text.index("<i>Metro")].strip().splitlines()
+        steps = text[text.index("🚶"):text.index("⚠️")].strip().splitlines()
         self.assertEqual(steps, ["🚶 2 min a piedi", "🚇 <b>M1</b>", "      20:12  Duomo M1", "      20:17  Cadorna FN M1",
                                  "🚶 2 min a piedi", "🚆 <b>S3</b> · ritardo non ancora noto", "      20:23  Milano Cadorna",
                                  "      20:30  Milano Bovisa Politecnico", "🚶 4 min a piedi"])
@@ -81,7 +82,7 @@ class TripTest(Base):
         self.assertNotIn("in orario", text)
 
     def test_metro_is_never_shown_as_live(self):
-        self.assertIn("Metro, tram e bus: solo orario previsto", self.ask("Isola alle 20:40").text)
+        self.assertIn("è solo l'orario previsto", self.ask("Isola alle 20:40").text)
 
     def test_a_late_train_changes_the_choice(self):
         self.trains.trains = {885: live(12, number=885, planned=at(20, 23)), 883: live(0)}
@@ -464,20 +465,20 @@ class SettingsTest(Base):
                            ("/start", "hello"), ("/boh", "help"), ("casa", ""), ("🏠 Casa", ""), ("🏠 Home", ""), ("Isola", "")):
             with self.subTest(text=text):
                 self.assertEqual(command(text)[0], what)
-        self.assertEqual(command("/casa 5"), ("walk", "5"))
-        self.assertEqual(command("/walk 5"), ("walk", "5"))
+        self.assertEqual(command("/casa 5"), ("home", "5"))
+        self.assertEqual(command("/home 5"), ("home", "5"))
         self.assertEqual(command("partenze Cadorna"), ("departures", "Cadorna"))
 
     def test_minutes(self):
-        changed = self.press(self.press(self.ask("/impostazioni"), it.B_WALK), "7")
-        self.assertIn("<b>7 min</b> a piedi", changed.text)
-        changed = self.press(self.press(changed, it.B_REMIND), "20")
+        changed = self.press(self.press(self.press(self.ask("/impostazioni"), it.B_HOME), it.B_WALK), "7")
+        self.assertIn("a 7 min a piedi", changed.text)
+        changed = self.press(self.press(self.press(changed, it.B_BACK), it.B_REMIND), "20")
         self.assertIn("<b>20 min</b> prima", changed.text)
         self.assertIn("Ti scrivo alle 19:43, 20 min prima", self.press(self.ask("Isola alle 20:40"), it.B_FOLLOW).text)
         self.ask("/casa 0")
         self.assertEqual(self.app.walk, 0)
-        self.assertIn("Quanti minuti", self.ask("/casa").text)
-        self.assertIn("Quanti minuti", self.ask("/casa 999").text)
+        self.assertIn("a 0 min a piedi", self.ask("/casa").text)
+        self.assertIn("a 0 min a piedi", self.ask("/casa 999").text)
 
 
 class ListTest(Base):
@@ -497,10 +498,10 @@ class ListTest(Base):
         again = self.press(reply, it.B_REFRESH)
         self.assertTrue(again.edit)
         self.assertNotIn("19:25", again.text)
-        self.assertIn("ora non si leggono", again.text)
+        self.assertIn("ora non risponde", again.text)
 
     def test_a_train_nobody_has_seen_is_not_called_on_time(self):
-        self.assertIn("senza segno il ritardo non è ancora noto", self.ask("/partenze").text)
+        self.assertIn("Senza segno è solo l'orario previsto", self.ask("/partenze").text)
         self.trains.boards = {"S01066": [Board(883, "SARONNO", at(19, 40), 1, True)]}
         self.assertIn("19:40 ✓", self.ask("/partenze").text)
 

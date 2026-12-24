@@ -6,17 +6,19 @@ import html
 import math
 import re
 import threading
+import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from . import asking
 from .asking import Ask
 from .lang import FIRST, LANGS
-from .live import add_delays, arrival, problem, rank
-from .model import Leg, Place, Reply, Trip, Unavailable
+from .live import add_delays, arrival, combine, problem, rank
+from .model import City, Leg, Place, Reading, Reply, Trip, Unavailable
 from .routes import station_code
-from .texts import HERE, HOME, Say, clock
+from .texts import HERE, HOME, ROAD, Say, clock, esc
 
 LIVE_AHEAD = timedelta(hours=2)        # further ahead today's delays say nothing
 POSITION_LASTS = timedelta(minutes=30)
@@ -24,7 +26,12 @@ STAY_LASTS = timedelta(hours=12)       # "torno a casa" starts from where you we
 DRAFT_LASTS = timedelta(minutes=10)    # how long an unfinished question waits for its missing piece
 TALK_LASTS = timedelta(hours=6)        # how long "at 10" still means the last trip
 KEEP = 20                              # answers whose buttons still work
-ROAD = ("TRAM", "BUS")
+MILAN = City("Milano", 45.4642, 9.19)
+HOME_NEAR = 40_000                     # metres from the city: a home this close counts there
+ANOTHER_CITY = 60_000                  # a position further than this is somewhere else
+AROUND = 80_000                        # places worth suggesting
+LINES = 14                             # a longer list doesn't fit a phone
+LONGEST = 200                          # characters: a longer message isn't a question about a trip
 MODES = ("SUBWAY", "SUBURBAN", "REGIONAL_RAIL", "TRAM", "BUS")
 WALKS = ((0, 2, 3, 5), (7, 10, 15))    # minutes offered as buttons
 REMINDS = ((5, 10, 15), (20, 30))
@@ -32,16 +39,19 @@ NAME_LIMIT = 30
 
 
 def plain(text):
-    return " ".join(re.findall(r"\w+", text.lower()))
+    """Only the words, small and without accents."""
+    letters = unicodedata.normalize("NFD", text.lower())
+    return " ".join(re.findall(r"\w+", "".join(c for c in letters if not unicodedata.combining(c))))
 
 
 # Commands work in every language at any time: {"partenze": "departures", "departures": "departures", ...}
 COMMANDS = {name: what for w in LANGS.values() for what, name in ({k: v[0] for k, v in w.COMMANDS.items()} | w.SHORTCUTS).items()}
 # The same without the slash, and the fixed buttons. "casa" alone isn't the command: it means going home
-WORDS = {name: what for name, what in COMMANDS.items() if what != "walk"}
+WORDS = {name: what for name, what in COMMANDS.items() if what != "home"}
 WORDS |= {plain(label): what for w in LANGS.values() for label, what in ((w.MENU_DEPARTURES, "departures"), (w.MENU_PLACES, "places"))}
-HELLO = {word for w in LANGS.values() for word in w.HELLO}
-THANKS = {word for w in LANGS.values() for word in w.THANKS}
+WORDS |= {plain(text): "city" for w in LANGS.values() for text in w.CHANGE_CITY}
+HELLO = {plain(word) for w in LANGS.values() for word in w.HELLO}
+THANKS = {plain(word) for w in LANGS.values() for word in w.THANKS}
 
 
 @dataclass
@@ -76,17 +86,67 @@ class Draft:
     back: int = 0          # the answer to go back to
 
 
+@dataclass
+class Wanted:
+    """The bot asked for a city, or for where home is: the next message is the answer."""
+    what: str              # "city" or "home"
+    at: datetime
+    draft: Draft | None = None     # the question to go back to
+
+
 class App:
-    def __init__(self, store, routes, trains, home, radius, stations, now):
-        self.store, self.routes, self.trains, self.now = store, routes, trains, now
-        self.home, self.radius, self.stations = home, radius, stations
+    """home: the one of the set-up, with the minutes on foot. None if there isn't one.
+    others: more sources of delays. city: where the set-up home is, used until another one is chosen."""
+
+    def __init__(self, store, routes, trains, home, radius, stations, now, others=(), city=MILAN):
+        self.store, self.routes, self.trains, self.clock = store, routes, trains, now
+        self.given, self.radius, self.stations, self.first_city = home, radius, stations, city
+        self.others = others
+        self.sources = [trains, *others]               # a new trip comes with Transitous's delays inside
+        self.sources_again = [trains, routes, *others]
         self.lock = threading.RLock()          # the watcher asks for alternatives from its own thread
-        self.count = int(now().timestamp()) % 100_000   # numbers of before a restart aren't used again
+        self.count = int(now().timestamp())    # after a restart no button of before has the same number as a new one
         self.questions, self.shelves = {}, {}  # number: Question, and number: places offered as buttons
         self.question = None                   # the last one
         self.draft = self.failed = None        # failed: a service didn't answer, "try again" uses it
         self.naming = None                     # the place waiting for a name
+        self.wanted = None
         self.spot = None                       # (Place, until)
+
+    # ---------- where we are ----------
+    def cities(self):
+        """The last ones chosen, newest first."""
+        return [City(**c) for c in self.store.get("cities") or []]
+
+    @property
+    def city(self):
+        return next(iter(self.cities()), self.first_city)
+
+    def now(self):
+        """The city's own time: "at 8" in Hong Kong is 8:00 there."""
+        return self.clock().astimezone(ZoneInfo(self.city.tz))
+
+    @property
+    def home(self):
+        """The home of this city. None if it isn't known yet."""
+        city, homes = self.city, self.store.get("homes") or {}
+        if city.name in homes:
+            return Place(**homes[city.name] | {"name": HOME, "area": ""})
+        near = [self.given] if self.given else []
+        near += [Place(**h | {"name": HOME, "area": ""}) for h in homes.values()]
+        return next((h for h in near if distance(h, city) < HOME_NEAR), None)
+
+    def find(self, word):
+        return self.routes.find(word, (self.city.lat, self.city.lon), self.language)
+
+    def known(self, word):
+        """A name given by the owner, or the place chosen for this word: that one only counts in its own city."""
+        place = self.store.recall(self.here(word)) or self.store.recall(word)
+        named = any(plain(word) == plain(name) for name in self.store.get("saved") or [])
+        return place if place and (named or distance(place, self.city) < AROUND) else None
+
+    def here(self, word):
+        return f"{self.city.name}/{word}"
 
     # ---------- settings ----------
     @property
@@ -127,12 +187,15 @@ class App:
     # ---------- what comes in ----------
     def text(self, text):
         with self.lock:
+            text = "".join(c for c in text if c.isspace() or unicodedata.category(c)[0] != "C")      # nothing invisible
             text = re.sub(r"^[^\w/]+", "", text)      # the fixed buttons begin with a picture
             what, rest = command(text)
             if what:
-                self.draft = self.naming = None
+                self.draft = self.naming = self.wanted = None
                 return self.run(what, rest)
             w = self.say.w
+            if len(text) > LONGEST:
+                return [Reply(w.WHERE_TO, self.suggest())]
             if plain(text) in HELLO:
                 return [Reply(w.HI, self.suggest())]
             if plain(text) in THANKS:
@@ -141,16 +204,28 @@ class App:
                 done = self.name(text)
                 if done:
                     return done
+            if self.wants() and plain(text):
+                done = self.find_city(text) if self.wants() == "city" else self.find_home(text)
+                if done:
+                    return done
             return self.understand(text)
 
     def position(self, lat, lon):
         with self.lock:
             place = Place(HERE, round(lat, 3), round(lon, 3))      # about 100 m: enough to find a stop
+            if self.wants() == "home":
+                return self.set_home(place)
             self.spot = (place, self.now() + POSITION_LASTS)
+            if self.wants() == "city":
+                city = self.city_at(place)
+                return self.move(city) if city else [Reply(self.say.w.NOWHERE)]
             d = self.waiting()
             if d and d.wants == "from":
                 d.a = place
                 return self.solve(d)
+            city = self.city_at(place) if distance(place, self.city) > ANOTHER_CITY else None
+            if city and city.name != self.city.name:
+                return [self.somewhere_else(city)]
             return [Reply(self.say.w.GOT_POSITION, self.suggest(home=True))]
 
     def run(self, what, rest):
@@ -168,11 +243,13 @@ class App:
             return [self.settings()]
         if what == "language":
             return [self.ask_language()]
-        if what == "walk":
-            if rest.isdecimal() and int(rest) <= 60:
+        if what == "city":
+            return self.find_city(rest) if plain(rest) else [self.ask_city()]
+        if what == "home":
+            if self.given and rest.isdecimal() and int(rest) <= 60:
                 self.store.set("walk", int(rest))
                 return [Reply(w.WALK_SET.format(n=int(rest)))]
-            return [Reply(w.ASK_WALK, numbers("first", WALKS))]
+            return [self.home_card()]
         if what == "stop":
             was = self.store.get("follow")
             self.store.set("follow", None)
@@ -210,9 +287,155 @@ class App:
         if not first:
             return [self.settings(edit=True), Reply(w.SPEAKS, menu=True)]
         replies = [Reply(f"✓ {w.NAME}", edit=True), Reply(w.HELP, menu=True)]
-        if self.store.get("walk") is None:
+        if not self.given and not self.cities():
+            replies.append(self.ask_city())
+        elif self.given and self.store.get("walk") is None:
             replies.append(Reply(w.ASK_WALK, numbers("first", WALKS)))
         return replies
+
+    # ---------- the city ----------
+    def wants(self):
+        """"city", "home" or "": what the next message should be, unless the question is too old."""
+        if self.wanted and self.now() - self.wanted.at > DRAFT_LASTS:
+            self.wanted = None
+        return self.wanted.what if self.wanted else ""
+
+    def ask_city(self, edit=False):
+        w = self.say.w
+        self.wanted = Wanted("city", self.now())
+        others = [c for c in [*self.cities(), self.first_city] if c.name != self.city.name]
+        others = list({c.name: c for c in others}.values())[:4]
+        number = self.keep(self.shelves, others)
+        rows = in_rows([(c.name[:40], f"city:{number}:{i}") for i, c in enumerate(others)], 2)
+        return Reply(w.ASK_CITY.format(city=esc(self.city.name)), rows + [self.stay_button()], edit)
+
+    def stay_button(self):
+        return [(self.say.w.B_STAY_HERE.format(city=self.city.name)[:60], "staying:")]
+
+    def find_city(self, text):
+        """None if this was a new question instead."""
+        w = self.say.w
+        try:
+            ask = asking.read(text, self.now(), self.language)
+        except asking.BadTime:
+            ask = None
+        if ask and ask.dest and (ask.when or ask.origin):
+            self.wanted = None
+            return None
+        self.wanted = Wanted("city", self.now())
+        try:
+            found = self.routes.cities(text, self.language)
+        except Unavailable as e:
+            return [Reply(self.say.down(e))]
+        if not found:
+            return [Reply(w.NO_CITY.format(word=esc(text[:80])), [self.stay_button()])]
+        if len(found) == 1:
+            return self.move(found[0])
+        number = self.keep(self.shelves, found)
+        rows = [[(f"{c.name} · {c.area}".strip(" ·")[:60], f"city:{number}:{i}")] for i, c in enumerate(found)]
+        return [Reply(w.WHICH_CITY.format(word=esc(text[:80])), rows)]
+
+    def tap_city(self, *data):
+        city = self.offered(*data, City)
+        return self.move(city, edit=True) if city else self.old()
+
+    def tap_staying(self, *_):
+        self.wanted = None
+        return [Reply(self.say.w.STAYING.format(city=esc(self.city.name)), (), edit=True)]
+
+    def move(self, city, edit=False):
+        """From now on names, clock and home are the ones of this city."""
+        others = [c for c in self.cities() if c.name != city.name]
+        self.store.set("cities", [dataclasses.asdict(c) for c in [city, *others][:6]])
+        self.store.set("stay", None)
+        self.wanted = self.draft = self.question = None
+        w, rows = self.say.w, self.suggest(home=True)
+        try:
+            found = self.routes.departures("", 800, 100, (city.lat, city.lon))
+            text = self.say.now_in(city, found, lambda d: any(source.covers(d) for source in self.others))
+        except Unavailable:
+            text = w.NOW_IN.format(city=esc(city.name))      # nothing is promised about delays
+        if not self.home:
+            text += "\n\n" + w.NO_HOME_HERE
+            rows = [[(w.B_SET_HOME, "home:set")], *rows]
+        return [Reply(text, rows, edit)]
+
+    def city_at(self, place):
+        """None in the middle of the sea, or if the service doesn't answer: the position is still good."""
+        try:
+            return self.routes.city_at(place.lat, place.lon, self.language)
+        except Unavailable:
+            return None
+
+    def somewhere_else(self, city):
+        w, number = self.say.w, self.keep(self.shelves, [city])
+        text = w.FAR_AWAY.format(here=esc(city.name), city=esc(self.city.name))
+        return Reply(text, [[(w.B_GO_TO_CITY.format(city=city.name)[:60], f"city:{number}:0")], self.stay_button()])
+
+    # ---------- where home is ----------
+    def home_card(self, edit=False, toast=""):
+        w, city, home = self.say.w, self.city, self.home
+        own = (self.store.get("homes") or {}).get(city.name)
+        text = w.HOME_UNKNOWN if not home else w.HOME_GIVEN.format(walk=self.walk) if home == self.given else self.home_name(home)
+        rows = [[(w.B_CHANGE_HOME if home else w.B_SET_HOME, "home:set")] + ([(w.B_FORGET_HOME, "home:forget")] if own else [])]
+        if home and home == self.given:
+            rows.append([(w.B_WALK, "set:walk")])
+        return Reply(w.HOME_IS.format(city=esc(city.name), home=text), rows + [[(w.B_BACK, "set:")]], edit, toast=toast)
+
+    def home_name(self, home):
+        """The name is only kept with the ones set in the chat."""
+        names = [h["name"] for h in (self.store.get("homes") or {}).values() if (h["lat"], h["lon"]) == (home.lat, home.lon)]
+        return self.say.name(names[0]) if names and names[0] != HERE else self.say.w.HOME_POINT
+
+    def ask_home(self, draft=None, edit=False):
+        w = self.say.w
+        self.wanted = Wanted("home", self.now(), draft)
+        return Reply(w.ASK_HOME.format(city=esc(self.city.name)), [[(w.B_CANCEL, "home:no")]], edit)
+
+    def tap_home(self, what, *_):
+        if what == "set":
+            return [self.ask_home(self.waiting(), edit=True)]
+        if what == "forget":
+            homes = self.store.get("homes") or {}
+            homes.pop(self.city.name, None)
+            self.store.set("homes", homes)
+            return [self.home_card(edit=True, toast=self.say.w.DONE)]
+        self.wanted = None
+        return [Reply(self.say.w.NOT_SAVED, (), edit=True)]
+
+    def find_home(self, text):
+        """None if this was a new question instead."""
+        try:
+            found = [p for p in self.find(text) if distance(p, self.city) < HOME_NEAR]
+            if found and self.routes.is_clear(text, found):
+                return self.set_home(found[0])
+        except Unavailable as e:
+            return [Reply(self.say.down(e))]
+        if found:
+            number = self.keep(self.shelves, found)
+            rows = [[(self.say.place_label(p), f"house:{number}:{i}")] for i, p in enumerate(found)]
+            return [Reply(self.say.which(text), rows)]
+        try:
+            ask = asking.read(text, self.now(), self.language)
+        except asking.BadTime:
+            ask = None
+        if ask and ask.dest and (ask.when or ask.day or ask.origin):
+            self.wanted = None
+            return None
+        return [Reply(self.say.not_found(text, self.city), [[(self.say.w.B_CANCEL, "home:no")]])]
+
+    def tap_house(self, *data):
+        place = self.offered(*data)
+        return self.set_home(place, edit=True) if place else self.old()
+
+    def set_home(self, place, edit=False):
+        w, city = self.say.w, self.city
+        if distance(place, city) > HOME_NEAR:
+            return [Reply(w.HOME_FAR.format(city=esc(city.name)), [[(w.B_CANCEL, "home:no")]])]
+        self.store.set("homes", (self.store.get("homes") or {}) | {city.name: dataclasses.asdict(place)})
+        draft, self.wanted = self.wanted and self.wanted.draft, None
+        text = w.HOME_SET.format(city=esc(city.name), home=self.home_name(place))
+        return [Reply(text, () if draft else self.suggest(home=True), edit), *(self.solve(draft) if draft else [])]
 
     # ---------- from words to a question ----------
     def waiting(self):
@@ -277,7 +500,8 @@ class App:
                 d.a, there = self.start(d.b)
             if not d.a:
                 d.wants = "from"
-                return [Reply(w.WHERE_FROM, self.suggest("from", skip=d.b), edit)]
+                rows = [] if self.home else [[(w.B_SET_HOME, "home:set")]]
+                return [Reply(w.WHERE_FROM, rows + self.suggest("from", skip=d.b), edit)]
             if distance(d.a, d.b) < 100:
                 self.draft = None
                 return [Reply(w.SAME_PLACE, (), edit)]
@@ -293,14 +517,16 @@ class App:
     def place(self, d, side, word, edit):
         """Fills in one of the two places, or returns what to ask."""
         if word == asking.HOME:
+            if not self.home:
+                return [self.ask_home(d, edit)]
             setattr(d, side, self.home)
             return None
-        known = self.store.recall(word)
-        found = [known] if known else self.routes.find(word)
+        known = self.known(word)
+        found = [known] if known else self.find(word)
         if not found:           # the rest of the question is kept: only this word has to be written again
             d.ask = replace(d.ask, **{"origin" if side == "a" else "dest": ""})
             d.wants = "from" if side == "a" else "to"
-            return [Reply(self.say.not_found(word), (), edit)]
+            return [Reply(self.say.not_found(word, self.city), (), edit)]
         if known or self.routes.is_clear(word, found):
             setattr(d, side, found[0])
             return None
@@ -315,7 +541,7 @@ class App:
         d = self.draft
         if not d or d.wants != "pick" or number != d.number or index >= len(d.found):
             return self.old()
-        self.store.remember(d.word, d.found[index])
+        self.store.remember(self.here(d.word), d.found[index])
         setattr(d, d.side, d.found[index])
         return self.solve(d, edit=True)
 
@@ -323,7 +549,7 @@ class App:
         """Where a question without an origin starts from, and when you get there if it's the last place you asked for."""
         if self.spot and self.now() < self.spot[1]:
             return self.spot[0], None
-        if dest != self.home:
+        if not is_home(dest):
             return self.home, None
         stay = self.store.get("stay")
         if stay and self.now() - datetime.fromisoformat(stay["at"]) < STAY_LASTS:
@@ -385,7 +611,7 @@ class App:
             d.ask = replace(ask, when=None, day=(when or now).date(), part="")
             return [self.hours(d, edit, self.say.no_trip(d.a, d.b))]
         self.draft = None
-        if d.b != self.home:
+        if not is_home(d.b):
             self.store.set("stay", {"place": dataclasses.asdict(d.b), "at": arrival(trips[0]).isoformat()})
             self.recall(d.b)
         self.question = self.ask(ask.dest, d.a, d.b, when, ask.arrive and ask.when is not None, trips, late or title)
@@ -402,14 +628,15 @@ class App:
     def trips(self, a, b, when, arrive):
         """Best first, with the walk between the front door and the home stop, and with delays if it's soon."""
         now, walk = self.now(), timedelta(minutes=self.walk)
-        from_home, to_home = walk * (a == self.home), walk * (b == self.home)
+        from_home, to_home = walk * (a == self.given), walk * (b == self.given)
         found = self.routes.plan(a, b, when - to_home if arrive else when + from_home, arrive)
         found = [with_walk(t, from_home, to_home) for t in found]
         found = [t for t in found if t.leave >= now - timedelta(minutes=1)]
         return rank([self.live(t) for t in found], when if arrive else None, arrive)
 
-    def live(self, t):
-        return add_delays(t, self.trains) if self.is_soon(t) else t
+    def live(self, t, again=False):
+        """again: for a trip found a while ago, whose delays from Transitous are old too."""
+        return add_delays(t, self.sources_again if again else self.sources) if self.is_soon(t) else t
 
     def is_soon(self, t):
         return t.leave - self.now() < LIVE_AHEAD
@@ -450,7 +677,7 @@ class App:
             second = [(w.B_LAST, f"last:{n}"), (w.B_MORE, f"more:{n}")]
             if q.fixed:
                 second = [refresh]
-            elif q.b == self.home:
+            elif is_home(q.b):
                 second = [hour, refresh]
             rows = [first, second]
         return Reply(text, [row for row in rows if row], edit, toast=toast)
@@ -483,7 +710,7 @@ class App:
         """Looks again: new delays, and new trips if the ones shown have gone."""
         shown, w = q.trips[q.chosen], self.say.w
         try:
-            trips, late = ([self.live(shown)], "") if q.fixed else self.look(q.a, q.b, q.when, q.arrive)
+            trips, late = ([self.live(shown, again=True)], "") if q.fixed else self.look(q.a, q.b, q.when, q.arrive)
         except Unavailable as e:
             return [Reply(toast=html.unescape(self.say.down(e)))]
         if not trips:
@@ -500,18 +727,19 @@ class App:
             return [Reply(self.say.down(e), [[(w.B_RETRY, f"last:{q.number}")]])]
         if not t:
             return [Reply(w.NO_LAST)]
-        t = self.live(with_walk(t, timedelta(), timedelta(minutes=self.walk) * (q.a == self.home)))
+        t = self.live(with_walk(t, timedelta(), timedelta(minutes=self.walk) * (q.a == self.given)))
         return [self.card(self.ask("", q.b, q.a, None, False, [t], w.LAST, fixed=True))]     # it can be followed too
 
     def on_other(self, q, _):
         """The name was right but the place wasn't."""
         try:
-            found = self.routes.find(q.word)
+            found = self.find(q.word)
         except Unavailable as e:
             return [Reply(toast=html.unescape(self.say.down(e)))]
         if len(found) < 2:
             return [Reply(self.say.w.ONLY_PLACE)]
-        self.store.forget(q.word)
+        for word in (q.word, self.here(q.word)):
+            self.store.forget(word)
         return [self.choose(Draft(Ask(q.word, q.when, q.arrive), self.now(), q.a), "b", q.word, found, edit=True)]
 
     # ---------- following a trip ----------
@@ -525,7 +753,7 @@ class App:
             "a": dataclasses.asdict(q.a), "b": dataclasses.asdict(q.b), "trip": pack(t),
             "when": q.when.isoformat() if q.when and q.arrive else None,
             "reminded": t.leave - now <= timedelta(minutes=self.remind),
-            "told": {str(leg.train): leg.delay for leg in t.rides if leg.train}, "problem": problem(t)})
+            "told": {ride(leg): leg.delay for leg in t.rides}, "problem": problem(t)})
         return [self.card(q, edit=True, toast=self.say.w.FOLLOWING)]
 
     def tap_stop(self, number, *_):
@@ -538,7 +766,7 @@ class App:
         f, w = self.store.get("follow"), self.say.w
         if not f:
             return Reply(w.NOT_FOLLOWING, (), edit)
-        now, t = self.now(), self.live(unpack(f["trip"]))
+        now, t = self.now(), self.live(unpack(f["trip"]), again=True)
         wanted = datetime.fromisoformat(f["when"]) if f["when"] else None
         text = self.say.trip(t, Place(**f["a"]), Place(**f["b"]), now, wanted, self.is_soon(t), followed=self.remind, checked=now)
         return Reply(text, [[(w.B_REFRESH, "trip:"), (w.B_STOP, "stop:0")]], edit, toast=w.DONE if edit else "")
@@ -563,18 +791,22 @@ class App:
         found = [(name, self.store.recall(name)) for name in self.store.get("saved") or []]
         return [(name, place) for name, place in found if place]
 
+    def recents(self):
+        """Every city has its own. The first one keeps the name it had when there was only that."""
+        return "recent" if self.city.name == self.first_city.name else self.here("recent")
+
     def recent(self):
-        return [Place(**p) for p in self.store.get("recent") or []]
+        return [Place(**p) for p in self.store.get(self.recents()) or []]
 
     def recall(self, place):
         """The last places, newest first."""
         others = [p for p in self.recent() if distance(p, place) > 100]
-        self.store.set("recent", [dataclasses.asdict(p) for p in [place, *others][:4]])
+        self.store.set(self.recents(), [dataclasses.asdict(p) for p in [place, *others][:4]])
 
     def suggest(self, kind="go", home=False, skip=None):
         """Buttons with the places the owner uses most. kind: "go" there, or start "from" there."""
-        saved = self.saved()
-        items = [(self.say.w.MENU_HOME, self.home)] if home else []
+        saved = [(name, place) for name, place in self.saved() if distance(place, self.city) < AROUND]
+        items = [(self.say.w.MENU_HOME, self.home)] if home and self.home else []
         items += [(f"⭐ {name}", place) for name, place in saved]
         items += [(self.say.label(p.name), p) for p in self.recent() if all(distance(p, s) > 100 for _, s in saved)]
         items = [(label[:40], p) for label, p in items if p != skip][:8]
@@ -583,9 +815,10 @@ class App:
         number = self.keep(self.shelves, [p for _, p in items])
         return in_rows([(label, f"{kind}:{number}:{i}") for i, (label, _) in enumerate(items)], 2)
 
-    def offered(self, number, value, index):
+    def offered(self, number, value, index, kind=Place):
+        """What was on that button. kind: a button of another list with the same number isn't good."""
         shelf = self.shelves.get(number) or []
-        return shelf[index] if value and index < len(shelf) else None
+        return shelf[index] if value and index < len(shelf) and isinstance(shelf[index], kind) else None
 
     def tap_go(self, *data):
         place = self.offered(*data)
@@ -619,7 +852,7 @@ class App:
         return [Reply(self.say.w.WHICH_REMOVE, rows + [[(self.say.w.B_BACK, "places:")]], edit=True)]
 
     def tap_forget(self, *data):
-        name = self.offered(*data)
+        name = self.offered(*data, str)
         if not name:
             return self.old()
         self.store.forget(name)
@@ -656,8 +889,9 @@ class App:
     # ---------- settings ----------
     def settings(self, edit=False, toast=""):
         w = self.say.w
-        text = w.SETTINGS.format(language=w.NAME, walk=self.walk, remind=self.remind)
-        return Reply(text, [[(w.B_LANGUAGE, "set:lang")], [(w.B_WALK, "set:walk"), (w.B_REMIND, "set:remind")]], edit, toast=toast)
+        text = w.SETTINGS.format(city=esc(self.city.name), language=w.NAME, remind=self.remind)
+        rows = [[(w.B_CITY, "set:city"), (w.B_HOME, "set:home")], [(w.B_LANGUAGE, "set:lang"), (w.B_REMIND, "set:remind")]]
+        return Reply(text, rows, edit, toast=toast)
 
     def ask_language(self, edit=False):
         w = self.say.w
@@ -666,16 +900,20 @@ class App:
     def tap_set(self, what, *_):
         w = self.say.w
         back = [[(w.B_BACK, "set:")]]
+        if what == "city":
+            return [self.ask_city(edit=True)]
+        if what == "home":
+            return [self.home_card(edit=True)]
         if what == "lang":
             return [self.ask_language(edit=True)]
         if what == "walk":
-            return [Reply(w.ASK_WALK, numbers("walk", WALKS) + back, edit=True)]
+            return [Reply(w.ASK_WALK, numbers("walk", WALKS) + [[(w.B_BACK, "set:home")]], edit=True)]
         if what == "remind":
             return [Reply(w.ASK_REMIND, numbers("remind", REMINDS) + back, edit=True)]
         return [self.settings(edit=True)]
 
     def tap_walk(self, number, *_):
-        return self.set_number("walk", number, WALKS) or [self.settings(edit=True, toast=self.say.w.DONE)]
+        return self.set_number("walk", number, WALKS) or [self.home_card(edit=True, toast=self.say.w.DONE)]
 
     def tap_remind(self, number, *_):
         return self.set_number("remind", number, REMINDS) or [self.settings(edit=True, toast=self.say.w.DONE)]
@@ -692,19 +930,20 @@ class App:
     def departures_at(self, words):
         """Near a place that was written, near you if you sent your position, otherwise near home."""
         if not words:
-            return [self.departures(self.spot[0] if self.spot and self.now() < self.spot[1] else self.home)]
+            place = self.spot[0] if self.spot and self.now() < self.spot[1] else self.home
+            return [self.departures(place) if place else Reply(self.say.w.FROM_WHERE, [[(self.say.w.B_SET_HOME, "home:set")]])]
         try:
             ask = asking.read(words, self.now(), self.language)
             word = ask and (ask.dest or ask.origin) or words
             if word == asking.HOME:
-                return [self.departures(self.home)]
-            known = self.store.recall(word)
-            found = [known] if known else self.routes.find(word)
+                return [self.departures(self.home) if self.home else self.ask_home()]
+            known = self.known(word)
+            found = [known] if known else self.find(word)
         except asking.BadTime:
             return [Reply(self.say.w.BAD_TIME)]
         except Unavailable as e:
             return [Reply(self.say.down(e))]
-        return [self.departures(found[0]) if found else Reply(self.say.not_found(word))]
+        return [self.departures(found[0]) if found else Reply(self.say.not_found(word, self.city))]
 
     def tap_near(self, number, value, index):
         """value: "road" for trams and buses, anything else for metro and trains."""
@@ -714,28 +953,31 @@ class App:
     def departures(self, place, road=False, edit=False):
         """Metro and trains first, trams and buses behind a button: together they are too long for a phone."""
         now, w = self.now(), self.say.w
-        here = "near:home" if place == self.home else f"near:{self.keep(self.shelves, [place])}"
+        here = "near:home" if is_home(place) else f"near:{self.keep(self.shelves, [place])}"
         again = f"{here}:{'road' if road else 'rail'}"
         try:
-            found = self.routes.departures(place.stop_id, self.radius if place == self.home else 300, 80, (place.lat, place.lon))
+            for radius in (self.radius,) if place == self.given else (300, 900):      # further only if there's nothing close
+                found = self.routes.departures(place.stop_id, radius, 80, (place.lat, place.lon))
+                if found:
+                    break
         except Unavailable as e:
             return Reply(self.say.down(e), [[(w.B_RETRY, again)]], edit)
-        delays, partial = {}, False
+        boards, partial = {}, False
         for station in list(dict.fromkeys(station_code(d.stop_id) for d in found if d.train))[:3]:
             try:
-                delays |= {b.number: b.delay for b in self.trains.board(station)}
+                boards |= {b.number: b for b in self.trains.board(station)}
             except Unavailable:
                 partial = True
         groups = defaultdict(list)
         for d in found:
-            d = replace(d, delay=delays.get(d.train)) if d.train else d
+            d = compare(d, boards.get(d.train), self.trains.name)
             if d.when + timedelta(minutes=max(d.delay or 0, 0)) >= now:
                 groups[(d.mode, d.line, d.headsign)].append(d)
-        order = sorted(groups, key=lambda k: (MODES.index(k[0]) if k[0] in MODES else len(MODES), k[1], k[2]))
-        both = len({key[0] in ROAD for key in order}) == 2
-        rows = [(*key, groups[key][:3]) for key in order if not both or (key[0] in ROAD) == road][:14]
+        both = len({key[0] in ROAD for key in groups}) == 2
+        shown = [key for key in groups if not both or (key[0] in ROAD) == road]      # the ones that leave first are first
+        rows = [(*key, groups[key][:3]) for key in sorted(shown[:LINES], key=line_order)]
         other = [(w.B_RAIL, f"{here}:rail") if road else (w.B_ROAD, f"{here}:road")] if both else []
-        return Reply(self.say.departures(place, rows, now, partial), [[*other, (w.B_REFRESH, again)]], edit, toast=w.DONE if edit else "")
+        return Reply(self.say.departures(place, rows, now, partial, len(shown) > LINES), [[*other, (w.B_REFRESH, again)]], edit, toast=w.DONE if edit else "")
 
 
 # ---------- small tools ----------
@@ -758,6 +1000,26 @@ def merged(old, new):
     if new.day and not new.when and old.when:      # "and tomorrow?": the same hour
         when = datetime.combine(new.day, old.when.time(), old.when.tzinfo)
     return Ask(new.dest or old.dest, when, arrive, new.origin or old.origin, new.day or old.day, new.part or old.part)
+
+
+def line_order(key):
+    """Metro first, then trains; 2 before 10."""
+    mode, line, headsign = key
+    number = re.search(r"\d+", line)
+    return MODES.index(mode) if mode in MODES else len(MODES), int(number[0][:9]) if number else 0, line, headsign
+
+
+def compare(d, b, source):
+    """The delay on the station's board against the one already there."""
+    if not b or b.delay is None:
+        return d
+    readings = (Reading(source, b.delay), *d.readings)
+    delay, low, cancelled, maybe = combine(readings)
+    return replace(d, readings=readings, delay=delay, low=low, cancelled=cancelled, maybe_cancelled=maybe, track=b.track or d.track)
+
+
+def is_home(place):
+    return place.name == HOME
 
 
 def in_rows(items, n):
@@ -787,17 +1049,25 @@ def rides(t):
     return [(leg.line, leg.start) for leg in t.legs]
 
 
+def ride(leg):
+    """The name of a ride in the notes about what the owner has been told."""
+    return str(leg.train) if leg.train else f"{leg.line} {leg.start.isoformat()}"
+
+
 def pack(t):
     """A trip for the database."""
     return [{**dataclasses.asdict(leg), "start": leg.start.isoformat(), "end": leg.end.isoformat()} for leg in t.legs]
 
 
 def unpack(legs):
-    return Trip(tuple(Leg(**{**leg, "start": datetime.fromisoformat(leg["start"]), "end": datetime.fromisoformat(leg["end"])})
-                      for leg in legs))
+    """What an older version saved has fewer fields: they are empty."""
+    return Trip(tuple(Leg(**{**leg, "start": datetime.fromisoformat(leg["start"]), "end": datetime.fromisoformat(leg["end"]),
+                             "at": tuple(leg["at"]) if leg.get("at") else None,
+                             "readings": tuple(Reading(*r) for r in leg.get("readings", ())),
+                             "seen": tuple(leg.get("seen", ())), "alerts": tuple(leg.get("alerts", ()))}) for leg in legs))
 
 
 def distance(a, b):
-    """Metres. Flat-earth is fine inside a region."""
-    x = math.radians(b.lon - a.lon) * math.cos(math.radians((a.lat + b.lat) / 2))
+    """Metres. Flat-earth is fine inside a region, and further away "far" is all that matters."""
+    x = math.radians((b.lon - a.lon + 180) % 360 - 180) * math.cos(math.radians((a.lat + b.lat) / 2))
     return 6_371_000 * math.hypot(x, math.radians(b.lat - a.lat))

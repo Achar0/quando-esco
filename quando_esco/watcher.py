@@ -1,10 +1,11 @@
 """What happens without being asked, once a minute: saving train delays and watching the followed trip."""
 from datetime import datetime, timedelta
 
-from .app import pack, unpack
-from .live import add_delays, arrival, problem
+from .app import pack, ride, unpack
+from .live import arrival, problem
 from .model import Place, Reply, Unavailable
 from .routes import TRENORD
+from .texts import known
 
 RECORD_EVERY = timedelta(minutes=5)
 CHECK_EVERY = timedelta(minutes=3)
@@ -80,10 +81,10 @@ class Watcher:
             return self.save(f, None)
         remind = not f["reminded"] and now >= t.leave - timedelta(minutes=self.app.remind)
         due = not self.checked or now - self.checked >= CHECK_EVERY
-        watching = any(leg.train for leg in t.rides) and now >= t.leave - CHECK_FROM
+        watching = any(leg.train or leg.trip_id for leg in t.rides) and now >= t.leave - CHECK_FROM
         if watching and (due or remind):
             self.checked = now
-            t = add_delays(t, self.trains)
+            t = self.app.live(t, again=True)
         if remind:
             f["reminded"] = True
             if now <= t.leave:
@@ -94,10 +95,10 @@ class Watcher:
         self.changed(f, t, [leg for leg in t.rides if self.news(leg, f["told"], now)], now)
 
     def news(self, leg, told, now):
-        """Is this worth a message? A train that has already been left behind isn't."""
-        if not leg.train or now > leg.end + timedelta(minutes=max(leg.delay or 0, 0)):
+        """Is this worth a message? A ride that has already been left behind isn't."""
+        if now > leg.end + timedelta(minutes=max(leg.delay or 0, 0)):
             return False
-        before = told.get(str(leg.train))
+        before = told.get(ride(leg))
         if leg.cancelled:
             return before != "cancelled"
         if leg.delay is None or before == "cancelled":
@@ -108,22 +109,23 @@ class Watcher:
         """What the owner has been told: an unknown delay doesn't erase the last known one."""
         out = dict(told)
         for leg in t.rides:
-            if leg.train and (leg.cancelled or leg.delay is not None):
-                out[str(leg.train)] = "cancelled" if leg.cancelled else leg.delay
+            if leg.cancelled or leg.delay is not None:
+                out[ride(leg)] = "cancelled" if leg.cancelled else leg.delay
         return out
 
     def changed(self, f, t, news, now):
         f["trip"] = pack(t)
         trouble, before = problem(t), f["problem"]
         f["problem"] = trouble
-        broke = trouble and trouble != before
+        broke = trouble and trouble != before and not (trouble == "doubt" and f.get("doubted"))
+        f["doubted"] = f.get("doubted") or trouble == "doubt"      # sources that keep changing their mind: said once
         if not news and not broke:
             return self.save(f, f)
         f["told"] = self.known(t, f["told"])
         if not self.save(f, f):
-            return        # stopped or replaced while the trains were being read
-        self.say(Reply(self.app.say.change(t, news or [leg for leg in t.rides if leg.train]), self.stop()))
-        if broke:
+            return        # stopped or replaced while the delays were being read
+        self.say(Reply(self.app.say.change(t, news or [leg for leg in t.rides if known(leg)]), self.stop()))
+        if broke and trouble != "doubt":
             when = f["when"] and self.when(f)
             for reply in self.app.offer(self.where(f, t, now), Place(**f["b"]), when):
                 self.say(reply)

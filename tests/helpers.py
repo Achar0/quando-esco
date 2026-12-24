@@ -2,13 +2,16 @@
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from quando_esco.model import Leg, Place, Trip
+from quando_esco.model import City, Leg, Place, Trip
+from quando_esco.trains import Trains
 
 ROME = ZoneInfo("Europe/Rome")
 HOME = Place("@home", 45.4642, 9.19, "", "it-Lombardia-ATM_DUOMO M1")
 ISOLA = Place("ISOLA", 45.4876, 9.1913, "Milano", "it-Lombardia-ATM_ISOLA")
 BOVISA = Place("Bovisa", 45.5027, 9.1593, "Milano")
 CADORNA = "it-Lombardia-Trenord_S01066"
+FLORENCE = City("Firenze", 43.7696, 11.2558, "Europe/Rome", "Toscana, Italia")
+HONG_KONG = City("Hong Kong", 22.2793, 114.1628, "Asia/Hong_Kong", "Cina")
 
 
 def at(hour, minute=0, day=24):
@@ -44,16 +47,19 @@ class Clock:
 
 
 class FakeRoutes:
+    name = "Transitous"
+
     def __init__(self):
+        self.towns, self.town, self.live = {}, None, {}      # live: {trip_id: what `check` answers}
         self.trips, self.places, self.clear, self.asked, self.last_trip, self.soon, self.down = [], {}, True, [], None, [], None
 
     def _check(self):
         if self.down:
             raise self.down
 
-    def find(self, text):
+    def find(self, text, near=None, language="it"):
         self._check()
-        self.asked.append(("find", text))
+        self.asked.append(("find", text, near))
         return self.places.get(text.lower(), [])
 
     def is_clear(self, text, places):
@@ -63,6 +69,19 @@ class FakeRoutes:
         self._check()
         self.asked.append(("plan", a.name, b.name, when, arrive))
         return list(self.trips)
+
+    def cities(self, text, language="it"):
+        self._check()
+        self.asked.append(("cities", text))
+        return self.towns.get(text.lower(), [])
+
+    def city_at(self, lat, lon, language="it"):
+        self._check()
+        self.asked.append(("city_at", lat, lon))
+        return self.town
+
+    def check(self, leg):
+        return _give(self.live.get(leg.trip_id))
 
     def last(self, a, b, now):
         self._check()
@@ -75,10 +94,12 @@ class FakeRoutes:
         return list(self.soon)
 
 
-class FakeTrains:
-    """delays: {number: Train or an exception}. boards: {station: [Board] or an exception}."""
+class FakeTrains(Trains):
+    """What is done with the answers is the real thing, only the answers are made up.
+    delays: {number: Train or an exception}. boards: {station: [Board] or an exception}."""
 
-    def __init__(self):
+    def __init__(self, now=lambda: at(18)):
+        super().__init__(get=None, get_text=None, now=now)
         self.trains, self.boards = {}, {}
 
     def train(self, number, station, planned):

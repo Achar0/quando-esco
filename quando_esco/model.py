@@ -1,8 +1,66 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import datetime, timedelta, timezone, tzinfo
+from typing import NamedTuple
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROME = ZoneInfo("Europe/Rome")
+AGREE = 4
+
+
+class Reading(NamedTuple):
+    source: str
+    delay: int | None = None
+    cancelled: bool = False
+
+
+@dataclass(frozen=True)
+class City:
+    name: str
+    lat: float
+    lon: float
+    tz: str = "Europe/Rome"
+    area: str = ""
+
+
+def _resolve_tz(tz: str | tzinfo) -> tzinfo:
+    if isinstance(tz, tzinfo):
+        return tz
+    if not isinstance(tz, str) or not tz:
+        return ROME
+    try:
+        return ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError, KeyError, IsADirectoryError):
+        return ROME
+
+
+def local(t: datetime, tz: str | tzinfo) -> datetime:
+    """Attach the fixed UTC offset valid in tz at instant t so subtraction stays exact across DST."""
+    in_tz = t.astimezone(_resolve_tz(tz))
+    offset = in_tz.utcoffset() or timedelta(0)
+    return in_tz.replace(tzinfo=timezone(offset))
+
+
+def believable(minutes: int | None) -> int | None:
+    """A delay of more than a day is a mistake of the service: better to know nothing."""
+    return minutes if minutes is not None and abs(minutes) <= 24 * 60 else None
+
+
+def combine(readings: Sequence[Reading]) -> tuple[int | None, int | None, bool, bool]:
+    """Combine ordered source readings into (delay, low, cancelled, maybe_cancelled)."""
+    active = [r for r in readings if r.delay is not None or r.cancelled]
+    cancelled = bool(active) and all(r.cancelled for r in active)
+    maybe_cancelled = not cancelled and any(r.cancelled for r in active)
+
+    numbers = [r.delay for r in readings if r.delay is not None]
+    if not numbers:
+        return None, None, cancelled, maybe_cancelled
+
+    # Early (negative) delays compare as 0 when judging agreement.
+    clamped = [max(0, n) for n in numbers]
+    if max(clamped) - min(clamped) <= AGREE:
+        return numbers[0], None, cancelled, maybe_cancelled
+    return max(numbers), min(numbers), cancelled, maybe_cancelled
 
 
 @dataclass(frozen=True)
@@ -29,6 +87,14 @@ class Leg:
     delay: int | None = None
     cancelled: bool = False
     at: tuple[float, float] | None = None   # where it starts, to look for another way from there
+    trip_id: str = ""
+    track: str = ""
+    readings: tuple[Reading, ...] = ()
+    low: int | None = None
+    maybe_cancelled: bool = False
+    unlisted: bool = False
+    seen: tuple[str, ...] = ()
+    alerts: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -58,6 +124,10 @@ class Departure:
     train: int | None = None
     delay: int | None = None
     cancelled: bool = False
+    readings: tuple[Reading, ...] = ()
+    low: int | None = None
+    maybe_cancelled: bool = False
+    track: str = ""
 
 
 @dataclass(frozen=True)

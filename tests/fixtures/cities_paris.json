@@ -1,0 +1,509 @@
+[
+ {
+  "type": "PLACE",
+  "category": "place_6",
+  "tokens": [
+   [
+    0.0,
+    5.0
+   ]
+  ],
+  "name": "Paris",
+  "id": "node/17807753",
+  "lat": 48.8534951,
+  "lon": 2.3483915,
+  "country": "FR",
+  "zip": "75004",
+  "tz": "Europe/Paris",
+  "areas": [
+   {
+    "name": "Francia",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Francia metropolitana",
+    "adminLevel": 3.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Isola di Francia",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Parigi",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Parigi",
+    "adminLevel": 7.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Parigi",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Paris 4e Arrondissement",
+    "adminLevel": 9.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Quartier Les Îles",
+    "adminLevel": 10.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -19.25
+ },
+ {
+  "type": "PLACE",
+  "category": "place_capital_8",
+  "tokens": [
+   [
+    0.0,
+    5.0
+   ]
+  ],
+  "name": "Paris",
+  "id": "node/105715620",
+  "lat": 33.6617962,
+  "lon": -95.555513,
+  "country": "US",
+  "tz": "America/Chicago",
+  "areas": [
+   {
+    "name": "Stati Uniti d'America",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Texas",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lamar County",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Paris",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -16.871999740600586
+ },
+ {
+  "type": "PLACE",
+  "category": "place_capital_8",
+  "tokens": [
+   [
+    0.0,
+    5.0
+   ]
+  ],
+  "name": "Paris",
+  "id": "node/153536155",
+  "lat": 36.3019461,
+  "lon": -88.3258578,
+  "country": "US",
+  "tz": "America/Chicago",
+  "areas": [
+   {
+    "name": "Stati Uniti d'America",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Tennessee",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "West Tennessee",
+    "adminLevel": 5.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Henry County",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Paris",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -16.798999786376953
+ },
+ {
+  "type": "PLACE",
+  "category": "place_capital_8",
+  "tokens": [
+   [
+    0.0,
+    5.0
+   ]
+  ],
+  "name": "Paris",
+  "id": "node/153467139",
+  "lat": 39.611146,
+  "lon": -87.6961374,
+  "country": "US",
+  "tz": "America/Chicago",
+  "areas": [
+   {
+    "name": "Stati Uniti d'America",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Illinois",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Edgar County",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Paris",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -16.79399871826172
+ },
+ {
+  "type": "PLACE",
+  "category": "place_capital_8",
+  "tokens": [
+   [
+    0.0,
+    5.0
+   ]
+  ],
+  "name": "Paris",
+  "id": "node/153981397",
+  "lat": 38.2132087,
+  "lon": -84.2492072,
+  "country": "US",
+  "tz": "America/New_York",
+  "areas": [
+   {
+    "name": "Stati Uniti d'America",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Kentucky",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Bourbon County",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Paris",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -16.79199981689453
+ },
+ {
+  "type": "PLACE",
+  "category": "place_capital_8",
+  "tokens": [
+   [
+    0.0,
+    5.0
+   ]
+  ],
+  "name": "Paris",
+  "id": "node/158824862",
+  "lat": 44.2236314,
+  "lon": -70.5128377,
+  "country": "US",
+  "zip": "04281",
+  "tz": "America/New_York",
+  "areas": [
+   {
+    "name": "Stati Uniti d'America",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Maine",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Oxford County",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Paris",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -16.774999618530273
+ },
+ {
+  "type": "PLACE",
+  "category": "place_capital_8",
+  "tokens": [
+   [
+    0.0,
+    5.0
+   ]
+  ],
+  "name": "Paris",
+  "id": "node/151905305",
+  "lat": 35.2924747,
+  "lon": -93.7294452,
+  "country": "US",
+  "tz": "America/Chicago",
+  "areas": [
+   {
+    "name": "Stati Uniti d'America",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Arkansas",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Logan County",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Paris",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -16.764999389648438
+ },
+ {
+  "type": "PLACE",
+  "category": "place_capital_8",
+  "tokens": [
+   [
+    0.0,
+    5.0
+   ]
+  ],
+  "name": "Paris",
+  "id": "node/151475961",
+  "lat": 39.4808721,
+  "lon": -92.0012811,
+  "country": "US",
+  "tz": "America/Chicago",
+  "areas": [
+   {
+    "name": "Stati Uniti d'America",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Missouri",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Monroe County",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Paris",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -16.756999969482422
+ },
+ {
+  "type": "PLACE",
+  "category": "place_capital_8",
+  "tokens": [
+   [
+    0.0,
+    5.0
+   ]
+  ],
+  "name": "Paris",
+  "id": "node/150980440",
+  "lat": 42.2271494,
+  "lon": -111.4010403,
+  "country": "US",
+  "tz": "America/Boise",
+  "areas": [
+   {
+    "name": "Stati Uniti d'America",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Idaho",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Bear Lake County",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Paris",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -16.751998901367188
+ },
+ {
+  "type": "PLACE",
+  "category": "town",
+  "tokens": [
+   [
+    0.0,
+    5.0
+   ]
+  ],
+  "name": "Paris",
+  "id": "node/257763716",
+  "lat": 43.193234,
+  "lon": -80.384281,
+  "country": "CA",
+  "tz": "America/Toronto",
+  "areas": [
+   {
+    "name": "Canada",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Ontario",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Southwestern Ontario",
+    "adminLevel": 5.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Brant County",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -15.75
+ }
+]

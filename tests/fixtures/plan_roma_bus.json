@@ -1,0 +1,2886 @@
+{
+ "from": {
+  "name": "START",
+  "lat": 41.9009,
+  "lon": 12.502,
+  "level": 0.0,
+  "vertexType": "NORMAL"
+ },
+ "to": {
+  "name": "END",
+  "lat": 41.9022,
+  "lon": 12.4539,
+  "level": 0.0,
+  "vertexType": "NORMAL"
+ },
+ "direct": [],
+ "itineraries": [
+  {
+   "duration": 1740,
+   "startTime": "2026-12-24T18:35:00Z",
+   "endTime": "2026-12-24T19:04:00Z",
+   "transfers": 1,
+   "id": "Ck0hs3vysFDzREApGy/dJAYBKUAyE2l0LUxhemlvLVJvbWVfNzg4ODY5zO7Jw0LzREBBHHxhMlUAKUBI1Mu12QZQiM212QZaBFdBTEtgAQqNAQoCNzASJjIwMjYxMjI0XzE5OjM1X2l0LUxhemlvLVJvbWVfMCM1MTk0LTE3GhNpdC1MYXppby1Sb21lXzc4ODg2IczuycNC80RAKRx8YTJVAClAMhNpdC1MYXppby1Sb21lXzcwMTgzOcy1aAHa8kRAQVtZorPM8ihASIjNtdkGUITVtdkGWgNCVVNgAQpiGhNpdC1MYXppby1Sb21lXzcwMTgzIcy1aAHa8kRAKVtZorPM8ihAMhNpdC1MYXppby1Sb21lXzcwMDQ0OTJBDd/C8kRAQU6bcRqi8ihASPDPtdkGUOjQtdkGWgRXQUxLYAEKjQEKAjQ2EiYyMDI2MTIyNF8xOTo0Ml9pdC1MYXppby1Sb21lXzAjODg0OC0xNRoTaXQtTGF6aW8tUm9tZV83MDA0NCEyQQ3fwvJEQClOm3EaovIoQDITaXQtTGF6aW8tUm9tZV83NzMxMDkexM4UOvNEQEE4cXK/Q+koQEjo0LXZBlDA1bXZBloDQlVTYAEKTRoTaXQtTGF6aW8tUm9tZV83NzMxMCEexM4UOvNEQCk4cXK/Q+koQDnBOSNKe/NEQEEOT6+UZegoQEiE1bXZBlCg2bXZBloEV0FMS2AB",
+   "legs": [
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "START",
+      "lat": 41.9009,
+      "lon": 12.502,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:35:00Z",
+      "scheduledDeparture": "2026-12-24T18:35:00Z",
+      "vertexType": "NORMAL"
+     },
+     "to": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_78886",
+      "importance": 0.000713549496140331,
+      "lat": 41.900475,
+      "lon": 12.50065,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:38:00Z",
+      "scheduledArrival": "2026-12-24T18:38:00Z",
+      "stopCode": "78886",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 180,
+     "startTime": "2026-12-24T18:35:00Z",
+     "endTime": "2026-12-24T18:38:00Z",
+     "scheduledStartTime": "2026-12-24T18:35:00Z",
+     "scheduledEndTime": "2026-12-24T18:38:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 206.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_78886",
+      "importance": 0.000713549496140331,
+      "lat": 41.900475,
+      "lon": 12.50065,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:38:00Z",
+      "scheduledDeparture": "2026-12-24T18:38:00Z",
+      "stopCode": "78886",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "RINASCIMENTO",
+      "stopId": "it-Lazio-Rome_70183",
+      "importance": 0.00015396288654301316,
+      "lat": 41.897278,
+      "lon": 12.474217999999999,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:44:00Z",
+      "scheduledArrival": "2026-12-24T18:55:00Z",
+      "stopCode": "70183",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 360,
+     "startTime": "2026-12-24T18:38:00Z",
+     "endTime": "2026-12-24T18:44:00Z",
+     "scheduledStartTime": "2026-12-24T18:38:00Z",
+     "scheduledEndTime": "2026-12-24T18:55:00Z",
+     "realTime": true,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "CLODIO",
+     "tripFrom": {
+      "name": "GIOLITTI",
+      "stopId": "it-Lazio-Rome_70170",
+      "importance": 2.5018127416842617e-05,
+      "lat": 41.897563999999996,
+      "lon": 12.505322999999999,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:35:00Z",
+      "scheduledDeparture": "2026-12-24T18:35:00Z",
+      "stopCode": "70170",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "CLODIO",
+      "stopId": "it-Lazio-Rome_77802",
+      "importance": 0.00018450610514264554,
+      "lat": 41.91745999999999,
+      "lon": 12.455525000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:23:00Z",
+      "scheduledArrival": "2026-12-24T19:23:00Z",
+      "stopCode": "77802",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_70",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=70",
+     "directionId": "1",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_19:35_it-Lazio-Rome_0#5194-17",
+     "routeShortName": "70",
+     "routeLongName": "",
+     "tripShortName": "27192514",
+     "displayName": "70",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:1625940:1625964",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "PIAZZA VENEZIA: CANTIERI STAZIONE METRO C",
+       "descriptionText": "In centro stiamo modificando alcune fermate della linea per la realizzazione della stazione metro Venezia della linea C della metropolitana. La linea non fa la fermata 79711 di largo Argentina di fronte al teatro. In alternativa, utilizzare, la fermata precedente posta a circa 150 metri, in corso Vittorio Emanuele angolo largo Argentina. (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "RINASCIMENTO",
+      "stopId": "it-Lazio-Rome_70183",
+      "importance": 0.00015396288654301316,
+      "lat": 41.897278,
+      "lon": 12.474217999999999,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:44:00Z",
+      "departure": "2026-12-24T18:44:00Z",
+      "scheduledArrival": "2026-12-24T18:55:00Z",
+      "scheduledDeparture": "2026-12-24T18:44:00Z",
+      "stopCode": "70183",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "C.SO VITTORIO EMANUELE/S. A. DELLA VALLE",
+      "stopId": "it-Lazio-Rome_70044",
+      "importance": 6.990176188992336e-05,
+      "lat": 41.896572000000006,
+      "lon": 12.473893,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:46:00Z",
+      "scheduledArrival": "2026-12-24T18:46:00Z",
+      "stopCode": "70044",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 120,
+     "startTime": "2026-12-24T18:44:00Z",
+     "endTime": "2026-12-24T18:46:00Z",
+     "scheduledStartTime": "2026-12-24T18:44:00Z",
+     "scheduledEndTime": "2026-12-24T18:46:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 114.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "C.SO VITTORIO EMANUELE/S. A. DELLA VALLE",
+      "stopId": "it-Lazio-Rome_70044",
+      "importance": 6.990176188992336e-05,
+      "lat": 41.896572000000006,
+      "lon": 12.473893,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:46:00Z",
+      "scheduledDeparture": "2026-12-24T18:46:00Z",
+      "stopCode": "70044",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "CAVALLEGGERI/S. PIETRO",
+      "stopId": "it-Lazio-Rome_77310",
+      "importance": 0.00018345592252444476,
+      "lat": 41.90021,
+      "lon": 12.455595000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:55:00Z",
+      "scheduledArrival": "2026-12-24T18:56:00Z",
+      "stopCode": "77310",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 540,
+     "startTime": "2026-12-24T18:46:00Z",
+     "endTime": "2026-12-24T18:55:00Z",
+     "scheduledStartTime": "2026-12-24T18:46:00Z",
+     "scheduledEndTime": "2026-12-24T18:56:00Z",
+     "realTime": true,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "STAZ.NE MONTE MARIO (FS-FL3)",
+     "tripFrom": {
+      "name": "P.ZA VENEZIA",
+      "stopId": "it-Lazio-Rome_74627",
+      "importance": 0.0003502537729218602,
+      "lat": 41.89472,
+      "lon": 12.481938,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:42:00Z",
+      "scheduledDeparture": "2026-12-24T18:42:00Z",
+      "stopCode": "74627",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "PREDICTED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "STAZ.NE MONTE MARIO (FS-FL3)",
+      "stopId": "it-Lazio-Rome_76303",
+      "importance": 0.00011098819231847301,
+      "lat": 41.938984,
+      "lon": 12.421152,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:46:00Z",
+      "scheduledArrival": "2026-12-24T19:46:00Z",
+      "stopCode": "76303",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_46",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=46",
+     "directionId": "1",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_19:42_it-Lazio-Rome_0#8848-15",
+     "routeShortName": "46",
+     "routeLongName": "",
+     "tripShortName": "27678967",
+     "displayName": "46",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:5352631:5352673",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "PIAZZA VENEZIA: CANTIERI STAZIONE METRO C",
+       "descriptionText": "In centro stiamo modificando alcune fermate della linea per la realizzazione della stazione metro Venezia della linea C della metropolitana. La linea non fa la fermata 79711 di largo Argentina di fronte al teatro. In alternativa, utilizzare, la fermata precedente posta a circa 150 metri, in corso Vittorio Emanuele angolo largo Argentina. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:13:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:13:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "PIAZZA VENEZIA: MODIFICA PERCORSO",
+       "descriptionText": "La linea devia su via di Torre Argentina, via Florida, via delle Botteghe Oscure, via Aracoeli, piazza Aracoeli, piazza Venezia, Fori. Fa la fermata 79711 Torre Argentina e la fermata provvisorio di via delle Botteghe Oscure. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:17:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:17:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "UNKNOWN_CAUSE",
+       "effect": "UNKNOWN_EFFECT",
+       "headerText": "PIAZZA VENEZIA: MODIFICA PERCORSO",
+       "descriptionText": "La linea bus che effettua capolinea a piazza Venezia ed è diretta in via del Corso e in via del Plebiscito, in uscita dal capolinea imbocca subito la nuova viabilità sul lato ovest di piazza Venezia senza fare il giro della piazza. (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "CAVALLEGGERI/S. PIETRO",
+      "stopId": "it-Lazio-Rome_77310",
+      "importance": 0.00018345592252444476,
+      "lat": 41.90021,
+      "lon": 12.455595000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:55:00Z",
+      "departure": "2026-12-24T18:55:00Z",
+      "scheduledArrival": "2026-12-24T18:56:00Z",
+      "scheduledDeparture": "2026-12-24T18:55:00Z",
+      "stopCode": "77310",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "END",
+      "lat": 41.9022,
+      "lon": 12.4539,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:04:00Z",
+      "scheduledArrival": "2026-12-24T19:04:00Z",
+      "vertexType": "NORMAL"
+     },
+     "duration": 540,
+     "startTime": "2026-12-24T18:55:00Z",
+     "endTime": "2026-12-24T19:04:00Z",
+     "scheduledStartTime": "2026-12-24T18:55:00Z",
+     "scheduledEndTime": "2026-12-24T19:04:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 564.0
+    }
+   ]
+  },
+  {
+   "duration": 2220,
+   "startTime": "2026-12-24T18:37:00Z",
+   "endTime": "2026-12-24T19:14:00Z",
+   "transfers": 0,
+   "id": "Ck0hs3vysFDzREApGy/dJAYBKUAyE2l0LUxhemlvLVJvbWVfNzczNjY5OZhNgGHzREBBIA2nzM3/KEBIzMy12QZQ+M612QZaBFdBTEtgAQqNAQoCNjQSJjIwMjYxMjI0XzE5OjQyX2l0LUxhemlvLVJvbWVfMCM4ODg1LTIyGhNpdC1MYXppby1Sb21lXzc3MzY2ITmYTYBh80RAKSANp8zN/yhAMhNpdC1MYXppby1Sb21lXzc3MzEwOR7EzhQ680RAQThxcr9D6ShASPjOtdkGUKTgtdkGWgNCVVNgAQpNGhNpdC1MYXppby1Sb21lXzc3MzEwIR7EzhQ680RAKThxcr9D6ShAOcE5I0p780RAQQ5Pr5Rl6ChASNzZtdkGUPjdtdkGWgRXQUxLYAE=",
+   "legs": [
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "START",
+      "lat": 41.9009,
+      "lon": 12.502,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:37:00Z",
+      "scheduledDeparture": "2026-12-24T18:37:00Z",
+      "vertexType": "NORMAL"
+     },
+     "to": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_77366",
+      "importance": 0.000713549496140331,
+      "lat": 41.901413,
+      "lon": 12.499617,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:42:00Z",
+      "scheduledArrival": "2026-12-24T18:42:00Z",
+      "stopCode": "77366",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 300,
+     "startTime": "2026-12-24T18:37:00Z",
+     "endTime": "2026-12-24T18:42:00Z",
+     "scheduledStartTime": "2026-12-24T18:37:00Z",
+     "scheduledEndTime": "2026-12-24T18:42:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 320.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_77366",
+      "importance": 0.000713549496140331,
+      "lat": 41.901413,
+      "lon": 12.499617,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:42:00Z",
+      "scheduledDeparture": "2026-12-24T18:42:00Z",
+      "stopCode": "77366",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "PREDICTED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "CAVALLEGGERI/S. PIETRO",
+      "stopId": "it-Lazio-Rome_77310",
+      "importance": 0.00018345592252444476,
+      "lat": 41.90021,
+      "lon": 12.455595000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:05:00Z",
+      "scheduledArrival": "2026-12-24T19:19:00Z",
+      "stopCode": "77310",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 1380,
+     "startTime": "2026-12-24T18:42:00Z",
+     "endTime": "2026-12-24T19:05:00Z",
+     "scheduledStartTime": "2026-12-24T18:42:00Z",
+     "scheduledEndTime": "2026-12-24T19:19:00Z",
+     "realTime": true,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "P.ZA STAZIONE S. PIETRO (FL)",
+     "tripFrom": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_77366",
+      "importance": 0.000713549496140331,
+      "lat": 41.901413,
+      "lon": 12.499617,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:42:00Z",
+      "scheduledDeparture": "2026-12-24T18:42:00Z",
+      "stopCode": "77366",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "PREDICTED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "P.ZA STAZIONE S. PIETRO (FL)",
+      "stopId": "it-Lazio-Rome_73992",
+      "importance": 7.55096334614791e-05,
+      "lat": 41.896170000000005,
+      "lon": 12.455210000000001,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:29:00Z",
+      "scheduledArrival": "2026-12-24T19:29:00Z",
+      "stopCode": "73992",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_64",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=64",
+     "directionId": "0",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_19:42_it-Lazio-Rome_0#8885-22",
+     "routeShortName": "64",
+     "routeLongName": "",
+     "tripShortName": "27680021",
+     "displayName": "64",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:4019810:4019824",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "PIAZZA VENEZIA: CANTIERI STAZIONE METRO C",
+       "descriptionText": "In centro stiamo modificando alcune fermate della linea per la realizzazione della stazione metro Venezia della linea C della metropolitana. La linea non fa la fermata 79711 di largo Argentina di fronte al teatro. In alternativa, utilizzare, la fermata precedente posta a circa 150 metri, in corso Vittorio Emanuele angolo largo Argentina. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-08-19T03:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-08-19T03:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "Lavori in Via Innocenzo III",
+       "descriptionText": "Fino a cessate esigenze:\r\nProv. da Stazione Termini: giunti in Via del Crocifisso, sx Via Paolo Il, dx Via della Stazione di San Pietro, Piazza della Stazione di San Pietro dove si attesta ed effettua regolare capolinea.\r\nProv. da Stazione San Pietro: normale itinerario di linea.\r\n (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "CAVALLEGGERI/S. PIETRO",
+      "stopId": "it-Lazio-Rome_77310",
+      "importance": 0.00018345592252444476,
+      "lat": 41.90021,
+      "lon": 12.455595000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:05:00Z",
+      "departure": "2026-12-24T19:05:00Z",
+      "scheduledArrival": "2026-12-24T19:19:00Z",
+      "scheduledDeparture": "2026-12-24T19:05:00Z",
+      "stopCode": "77310",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "END",
+      "lat": 41.9022,
+      "lon": 12.4539,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:14:00Z",
+      "scheduledArrival": "2026-12-24T19:14:00Z",
+      "vertexType": "NORMAL"
+     },
+     "duration": 540,
+     "startTime": "2026-12-24T19:05:00Z",
+     "endTime": "2026-12-24T19:14:00Z",
+     "scheduledStartTime": "2026-12-24T19:05:00Z",
+     "scheduledEndTime": "2026-12-24T19:14:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 564.0
+    }
+   ]
+  },
+  {
+   "duration": 1860,
+   "startTime": "2026-12-24T18:39:00Z",
+   "endTime": "2026-12-24T19:10:00Z",
+   "transfers": 1,
+   "id": "Ck0hs3vysFDzREApGy/dJAYBKUAyE2l0LUxhemlvLVJvbWVfNzg0MTM5g9vawvPyREBBSj0LQnn/KEBIxM212QZQpNG12QZaBFdBTEtgAQqNAQoDMTE3EiUyMDI2MTIyNF8xOTozMF9pdC1MYXppby1Sb21lXzAjODgzNi03GhNpdC1MYXppby1Sb21lXzc4NDEzIYPb2sLz8kRAKUo9C0J5/yhAMhNpdC1MYXppby1Sb21lXzcwNjAwOY6rkV1p80RAQRQGZRpN9ihASKTRtdkGUPTWtdkGWgNCVVNgAQpiGhNpdC1MYXppby1Sb21lXzcwNjAwIY6rkV1p80RAKRQGZRpN9ihAMhNpdC1MYXppby1Sb21lXzgxNjU5OV7cRgN480RAQdoX0At39ihASKTRtdkGUJzStdkGWgRXQUxLYAEKjwEKAzQ5MhInMjAyNjEyMjRfMTk6MTNfaXQtTGF6aW8tUm9tZV8wIzEwMjIzLTEyGhNpdC1MYXppby1Sb21lXzgxNjU5IV7cRgN480RAKdoX0At39ihAMhNpdC1MYXppby1Sb21lXzcxOTYyOXffMTz280RAQXiDaK1o6yhASNjStdkGUIjctdkGWgNCVVNgAQpNGhNpdC1MYXppby1Sb21lXzcxOTYyIXffMTz280RAKXiDaK1o6yhAOcE5I0p780RAQQ5Pr5Rl6ChASMDVtdkGUIjctdkGWgRXQUxLYAE=",
+   "legs": [
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "START",
+      "lat": 41.9009,
+      "lon": 12.502,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:39:00Z",
+      "scheduledDeparture": "2026-12-24T18:39:00Z",
+      "vertexType": "NORMAL"
+     },
+     "to": {
+      "name": "ESQUILINO",
+      "stopId": "it-Lazio-Rome_78413",
+      "importance": 3.503365587675944e-05,
+      "lat": 41.898064,
+      "lon": 12.498971999999998,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:47:00Z",
+      "scheduledArrival": "2026-12-24T18:47:00Z",
+      "stopCode": "78413",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 480,
+     "startTime": "2026-12-24T18:39:00Z",
+     "endTime": "2026-12-24T18:47:00Z",
+     "scheduledStartTime": "2026-12-24T18:39:00Z",
+     "scheduledEndTime": "2026-12-24T18:47:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 505.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "ESQUILINO",
+      "stopId": "it-Lazio-Rome_78413",
+      "importance": 3.503365587675944e-05,
+      "lat": 41.898064,
+      "lon": 12.498971999999998,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:47:00Z",
+      "scheduledDeparture": "2026-12-24T18:47:00Z",
+      "stopCode": "78413",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "L.GO CHIGI",
+      "stopId": "it-Lazio-Rome_70600",
+      "importance": 0.00020185738685540855,
+      "lat": 41.901652999999996,
+      "lon": 12.481057,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:47:00Z",
+      "scheduledArrival": "2026-12-24T18:59:00Z",
+      "stopCode": "70600",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "INCONSISTENT_RT",
+      "departureTimestampReason": "INCONSISTENT_RT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 0,
+     "startTime": "2026-12-24T18:47:00Z",
+     "endTime": "2026-12-24T18:47:00Z",
+     "scheduledStartTime": "2026-12-24T18:47:00Z",
+     "scheduledEndTime": "2026-12-24T18:59:00Z",
+     "realTime": false,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "PZA S. GIOVANNI IN LATERANO (H)",
+     "tripFrom": {
+      "name": "PZA S. GIOVANNI IN LATERANO (H)",
+      "stopId": "it-Lazio-Rome_82363",
+      "importance": 0.00016126759874168783,
+      "lat": 41.88686399999999,
+      "lon": 12.50408,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:30:00Z",
+      "scheduledDeparture": "2026-12-24T18:30:00Z",
+      "stopCode": "82363",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "PZA S. GIOVANNI IN LATERANO (H)",
+      "stopId": "it-Lazio-Rome_82363",
+      "importance": 0.00016126759874168783,
+      "lat": 41.88686399999999,
+      "lon": 12.50408,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:24:00Z",
+      "scheduledArrival": "2026-12-24T19:24:00Z",
+      "stopCode": "82363",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_117",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=117",
+     "directionId": "0",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_19:30_it-Lazio-Rome_0#8836-7",
+     "routeShortName": "117",
+     "routeLongName": "",
+     "tripShortName": "16018126",
+     "displayName": "117",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:4913664:4913693",
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "L.GO CHIGI",
+      "stopId": "it-Lazio-Rome_70600",
+      "importance": 0.00020185738685540855,
+      "lat": 41.901652999999996,
+      "lon": 12.481057,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:47:00Z",
+      "departure": "2026-12-24T18:47:00Z",
+      "scheduledArrival": "2026-12-24T18:59:00Z",
+      "scheduledDeparture": "2026-12-24T18:47:00Z",
+      "stopCode": "70600",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "INCONSISTENT_RT",
+      "departureTimestampReason": "INCONSISTENT_RT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "S. CLAUDIO",
+      "stopId": "it-Lazio-Rome_81659",
+      "importance": 0.00017773424042388797,
+      "lat": 41.902100000000004,
+      "lon": 12.481376999999998,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:49:00Z",
+      "scheduledArrival": "2026-12-24T18:49:00Z",
+      "stopCode": "81659",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 120,
+     "startTime": "2026-12-24T18:47:00Z",
+     "endTime": "2026-12-24T18:49:00Z",
+     "scheduledStartTime": "2026-12-24T18:47:00Z",
+     "scheduledEndTime": "2026-12-24T18:49:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 76.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "S. CLAUDIO",
+      "stopId": "it-Lazio-Rome_81659",
+      "importance": 0.00017773424042388797,
+      "lat": 41.902100000000004,
+      "lon": 12.481376999999998,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:49:00Z",
+      "scheduledDeparture": "2026-12-24T18:50:00Z",
+      "stopCode": "81659",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "INCONSISTENT_RT",
+      "departureTimestampReason": "INCONSISTENT_RT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "CRESCENZIO/RISORGIMENTO",
+      "stopId": "it-Lazio-Rome_71962",
+      "importance": 0.0001455717720091343,
+      "lat": 41.905952000000006,
+      "lon": 12.459783000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:56:00Z",
+      "scheduledArrival": "2026-12-24T19:10:00Z",
+      "stopCode": "71962",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 420,
+     "startTime": "2026-12-24T18:49:00Z",
+     "endTime": "2026-12-24T18:56:00Z",
+     "scheduledStartTime": "2026-12-24T18:50:00Z",
+     "scheduledEndTime": "2026-12-24T19:10:00Z",
+     "realTime": true,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "STAZ.NE METRO CIPRO (MA)",
+     "tripFrom": {
+      "name": "STAZ.NE TIBURTINA (MB)",
+      "stopId": "it-Lazio-Rome_82924",
+      "importance": 0.00038871215656399727,
+      "lat": 41.90974,
+      "lon": 12.530887,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:13:00Z",
+      "scheduledDeparture": "2026-12-24T18:13:00Z",
+      "stopCode": "82924",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "STAZ.NE METRO CIPRO (MA)",
+      "stopId": "it-Lazio-Rome_71083",
+      "importance": 5.242115003056824e-05,
+      "lat": 41.90707999999999,
+      "lon": 12.448142999999998,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:19:00Z",
+      "scheduledArrival": "2026-12-24T19:19:00Z",
+      "stopCode": "71083",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_492",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=492",
+     "directionId": "0",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_19:13_it-Lazio-Rome_0#10223-12",
+     "routeShortName": "492",
+     "routeLongName": "",
+     "tripShortName": "27679069",
+     "displayName": "492",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:5314081:5314123",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2025-10-03T06:00:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2025-10-03T06:00:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "Realizzazione Tranvia Verano",
+       "descriptionText": "La linea dalle ore 08.00 di Venerdì 03 Ottobre 2025 a cessate esigenze\r\nProv. da St.ne Tiburtina: dalla corsia preferenziale di Via Tiburtina (dopo il\r\nsovrappasso) si immette in corsia promiscua su varco appositamente realizzato fino a\r\nP.le del Verano, normale itinerario di linea.\r\nProv. da St.ne Metro Cipro: da P.le del Verano si immette in corsia promiscua di Via\r\nTiburtina, sx per rampa di accesso alla St.ne Tiburtina. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "PIAZZA VENEZIA: CANTIERI STAZIONE METRO C",
+       "descriptionText": "In centro stiamo modificando alcune fermate della linea per la realizzazione della stazione metro Venezia della linea C della metropolitana. La linea non fa la fermata 79711 di largo Argentina di fronte al teatro. In alternativa, utilizzare, la fermata precedente posta a circa 150 metri, in corso Vittorio Emanuele angolo largo Argentina. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-10-03T06:00:00Z",
+         "end": "2027-01-31T19:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-10-03T06:00:00Z",
+         "end": "2027-01-31T19:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "Cantieri nuova tramvia Tiburtina",
+       "descriptionText": "Dalle ore 8 del 3 ottobre per lo svolgimento dei lavori di realizzazione della nuova linea tramviaria per la stazione Tiburtina modifichiamo le linee bus:\r\nLe linee  tra piazzale del Verano e piazza delle Crociate transiteranno nella corsia laterale di via Tiburtina anziché nella corsia centrale. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-12-22T10:56:00Z",
+         "end": "2026-12-25T19:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-12-22T10:56:00Z",
+         "end": "2026-12-25T19:00:00Z"
+        }
+       ],
+       "cause": "POLICE_ACTIVITY",
+       "effect": "DETOUR",
+       "headerText": "chiusa al traffico via di San Basilio",
+       "descriptionText": "su disposizione della Polizia Locale di Roma capitale, chiusa al traffico via di San Basilio, le linee bus deviate via Bissolati-via Veneto. (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "CRESCENZIO/RISORGIMENTO",
+      "stopId": "it-Lazio-Rome_71962",
+      "importance": 0.0001455717720091343,
+      "lat": 41.905952000000006,
+      "lon": 12.459783000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:56:00Z",
+      "departure": "2026-12-24T18:56:00Z",
+      "scheduledArrival": "2026-12-24T19:10:00Z",
+      "scheduledDeparture": "2026-12-24T18:56:00Z",
+      "stopCode": "71962",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "END",
+      "lat": 41.9022,
+      "lon": 12.4539,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:10:00Z",
+      "scheduledArrival": "2026-12-24T19:10:00Z",
+      "vertexType": "NORMAL"
+     },
+     "duration": 840,
+     "startTime": "2026-12-24T18:56:00Z",
+     "endTime": "2026-12-24T19:10:00Z",
+     "scheduledStartTime": "2026-12-24T18:56:00Z",
+     "scheduledEndTime": "2026-12-24T19:10:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 904.0
+    }
+   ]
+  },
+  {
+   "duration": 2280,
+   "startTime": "2026-12-24T18:43:00Z",
+   "endTime": "2026-12-24T19:21:00Z",
+   "transfers": 1,
+   "id": "Ck0hs3vysFDzREApGy/dJAYBKUAyE2l0LUxhemlvLVJvbWVfNzg4ODY5zO7Jw0LzREBBHHxhMlUAKUBItM+12QZQ6NC12QZaBFdBTEtgAQqPAQoDNTkwEicyMDI2MTIyNF8xOTowMF9pdC1MYXppby1Sb21lXzAjMTAyMjgtMTAaE2l0LUxhemlvLVJvbWVfNzg4ODYhzO7Jw0LzREApHHxhMlUAKUAyE2l0LUxhemlvLVJvbWVfNzIxNzg5mwMEc/T0REBBYWu28pLvKEBInNK12QZQvN212QZaA0JVU2ABCmIaE2l0LUxhemlvLVJvbWVfNzIxNzghmwMEc/T0REApYWu28pLvKEAyE2l0LUxhemlvLVJvbWVfNzIxNzg5mwMEc/T0REBBYWu28pLvKEBIhNW12QZQ/NW12QZaBFdBTEtgAQqUAQoDOTgyEiwyMDI2MTIyNF8xOTo0OF9pdC1MYXppby1Sb21lXzQyMTk0ODk4MkE2NDk4NxoTaXQtTGF6aW8tUm9tZV83MjE3OCGbAwRz9PREQClha7byku8oQDITaXQtTGF6aW8tUm9tZV8zMDg2MjmPHr+36fNEQEE0v5oDBOsoQEjk2LXZBlDM27XZBloDQlVTYAEKTRoTaXQtTGF6aW8tUm9tZV8zMDg2MiGPHr+36fNEQCk0v5oDBOsoQDnBOSNKe/NEQEEOT6+UZegoQEjM27XZBlCc4bXZBloEV0FMS2AB",
+   "legs": [
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "START",
+      "lat": 41.9009,
+      "lon": 12.502,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:43:00Z",
+      "scheduledDeparture": "2026-12-24T18:43:00Z",
+      "vertexType": "NORMAL"
+     },
+     "to": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_78886",
+      "importance": 0.000713549496140331,
+      "lat": 41.900475,
+      "lon": 12.50065,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:46:00Z",
+      "scheduledArrival": "2026-12-24T18:46:00Z",
+      "stopCode": "78886",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 180,
+     "startTime": "2026-12-24T18:43:00Z",
+     "endTime": "2026-12-24T18:46:00Z",
+     "scheduledStartTime": "2026-12-24T18:43:00Z",
+     "scheduledEndTime": "2026-12-24T18:46:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 206.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_78886",
+      "importance": 0.000713549496140331,
+      "lat": 41.900475,
+      "lon": 12.50065,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:46:00Z",
+      "scheduledDeparture": "2026-12-24T18:49:00Z",
+      "track": "23",
+      "stopCode": "78886",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "INCONSISTENT_RT",
+      "departureTimestampReason": "INCONSISTENT_RT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "P.ZA CINQUE GIORNATE",
+      "stopId": "it-Lazio-Rome_72178",
+      "importance": 0.00012449052883312106,
+      "lat": 41.91371,
+      "lon": 12.467918,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:55:00Z",
+      "scheduledArrival": "2026-12-24T19:13:00Z",
+      "stopCode": "72178",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 540,
+     "startTime": "2026-12-24T18:46:00Z",
+     "endTime": "2026-12-24T18:55:00Z",
+     "scheduledStartTime": "2026-12-24T18:49:00Z",
+     "scheduledEndTime": "2026-12-24T19:13:00Z",
+     "realTime": true,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "STAZ.NE METRO CIPRO (MA)",
+     "tripFrom": {
+      "name": "CINECITTA' (MA)",
+      "stopId": "it-Lazio-Rome_78129",
+      "importance": 0.00013925516395829618,
+      "lat": 41.85271,
+      "lon": 12.569155,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:00:00Z",
+      "scheduledDeparture": "2026-12-24T18:00:00Z",
+      "stopCode": "78129",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "STAZ.NE METRO CIPRO (MA)",
+      "stopId": "it-Lazio-Rome_83054",
+      "importance": 5.242115003056824e-05,
+      "lat": 41.90711,
+      "lon": 12.448206999999998,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:25:00Z",
+      "scheduledArrival": "2026-12-24T19:25:00Z",
+      "stopCode": "83054",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_590",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=590",
+     "directionId": "0",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_19:00_it-Lazio-Rome_0#10228-10",
+     "routeShortName": "590",
+     "routeLongName": "",
+     "tripShortName": "24299631",
+     "displayName": "590",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:5336147:5336194",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-02-25T09:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-02-25T09:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "Cantierizzazione Metro C Via Barletta",
+       "descriptionText": "Per le cantierizzazioni propedeutiche ai lavori di realizzazione della nuova tratta di Metropolitana Linea C, che comporteranno linterdizione al traffico di via Barletta, nel tratto e verso compreso tra viale Giulio Cesare e viale delle Milizie. Modifichiamo il percorso delle linee bus:\r\ndirezione stazione Tiburtina/piazza di Cinecittà/stazione metro Anagnina/piazzale Ostiense: da viale Giulio Cesare altezza Via Barletta, prosegue per viale Giulio Cesare, via Carlo Alberto dalla Chiesa, viale delle Milizie, normale percorso.\r\n Temporaneamente sospese fermate 72077-82350. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-12-22T10:56:00Z",
+         "end": "2026-12-25T19:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-12-22T10:56:00Z",
+         "end": "2026-12-25T19:00:00Z"
+        }
+       ],
+       "cause": "POLICE_ACTIVITY",
+       "effect": "DETOUR",
+       "headerText": "chiusa al traffico via di San Basilio",
+       "descriptionText": "su disposizione della Polizia Locale di Roma capitale, chiusa al traffico via di San Basilio, le linee bus deviate via Bissolati-via Veneto. (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "P.ZA CINQUE GIORNATE",
+      "stopId": "it-Lazio-Rome_72178",
+      "importance": 0.00012449052883312106,
+      "lat": 41.91371,
+      "lon": 12.467918,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:55:00Z",
+      "departure": "2026-12-24T18:55:00Z",
+      "scheduledArrival": "2026-12-24T19:13:00Z",
+      "scheduledDeparture": "2026-12-24T18:55:00Z",
+      "stopCode": "72178",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "P.ZA CINQUE GIORNATE",
+      "stopId": "it-Lazio-Rome_72178",
+      "importance": 0.00012449052883312106,
+      "lat": 41.91371,
+      "lon": 12.467918,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:57:00Z",
+      "scheduledArrival": "2026-12-24T18:57:00Z",
+      "stopCode": "72178",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 120,
+     "startTime": "2026-12-24T18:55:00Z",
+     "endTime": "2026-12-24T18:57:00Z",
+     "scheduledStartTime": "2026-12-24T18:55:00Z",
+     "scheduledEndTime": "2026-12-24T18:57:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 0.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "P.ZA CINQUE GIORNATE",
+      "stopId": "it-Lazio-Rome_72178",
+      "importance": 0.00012449052883312106,
+      "lat": 41.91371,
+      "lon": 12.467918,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T19:03:00Z",
+      "scheduledDeparture": "2026-12-24T19:03:00Z",
+      "stopCode": "72178",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "RISORGIMENTO/PORTA ANGELICA",
+      "stopId": "it-Lazio-Rome_30862",
+      "importance": 3.160892447340302e-05,
+      "lat": 41.905570000000004,
+      "lon": 12.459015,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:09:00Z",
+      "scheduledArrival": "2026-12-24T19:09:00Z",
+      "stopCode": "30862",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 360,
+     "startTime": "2026-12-24T19:03:00Z",
+     "endTime": "2026-12-24T19:09:00Z",
+     "scheduledStartTime": "2026-12-24T19:03:00Z",
+     "scheduledEndTime": "2026-12-24T19:09:00Z",
+     "realTime": false,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "STAZIONE QUATTRO VENTI",
+     "tripFrom": {
+      "name": "DICIASSETTESIMA OLIMPIADE",
+      "stopId": "it-Lazio-Rome_70220",
+      "importance": 8.261776201834437e-06,
+      "lat": 41.93278,
+      "lon": 12.473723,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:48:00Z",
+      "scheduledDeparture": "2026-12-24T18:48:00Z",
+      "stopCode": "70220",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "STAZIONE QUATTRO VENTI",
+      "stopId": "it-Lazio-Rome_82712",
+      "importance": 1.2943622095917817e-05,
+      "lat": 41.87782299999999,
+      "lon": 12.457897,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:41:00Z",
+      "scheduledArrival": "2026-12-24T19:41:00Z",
+      "stopCode": "82712",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_982",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=982",
+     "directionId": "0",
+     "routeType": 3,
+     "agencyName": "BIS",
+     "agencyUrl": "http://www.BIS.it",
+     "agencyFareUrl": "http://www.BIS.it",
+     "agencyId": "BIS",
+     "tripId": "20261224_19:48_it-Lazio-Rome_421948982A64987",
+     "routeShortName": "982",
+     "routeLongName": "DICIASSETTESIMA OLIMPIADE - STAZIONE QUATTRO VENTI",
+     "tripShortName": "",
+     "displayName": "982",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:6986056:6986105",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-10-26T04:30:00Z",
+         "end": "2026-12-27T04:30:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-10-26T04:30:00Z",
+         "end": "2026-12-27T04:30:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "Chiusura temporanea al transito corsia di collegamento da Viale XVII Olimpiade e Via Svezia",
+       "descriptionText": "in partenza dal capolinea XVII Olimpiade: normale percorso di linea fino a Viale XVII Olimpiade altezza Via Belgio, dx Via Belgio, sx Via degli Olimpionici, sx Via Austria, proseguire su Via Norvegia, indi attuale percorso di linea della corsa deviata. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-02-25T04:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-02-25T04:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "Cantierizzazione Metro C Via Barletta",
+       "descriptionText": "Per i lavori di costruzione della nuova linea C della Metropolitana di Roma, la linea in direzione XVII Olimpiadi: normale percorso di linea fino a viale Giulio Cesare altezza Via Barletta, prosegue su viale Giulio Cesare, sx via Carlo Albertov dalla Chiesa, dx viale delle Milizie, quindi normale percorso di linea. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-12-27T05:00:00Z",
+         "end": "2026-12-27T14:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-12-27T05:00:00Z",
+         "end": "2026-12-27T14:00:00Z"
+        }
+       ],
+       "cause": "DEMONSTRATION",
+       "effect": "DETOUR",
+       "headerText": "Svolgimento apertura straordinaria del mercato saltuario in Viale XVII Olimpiade",
+       "descriptionText": "con Determinazione Dirigenziale n. 1355 del 22/12/2026, ha autorizzato, in via straordinaria, lo svolgimento del mercato saltuario nella giornata del 27 dicembre 2026, nella consueta fascia oraria compresa tra le ore 06:00 e le ore 15:00.\r\n\r\nDirezione Viale XVII Olimpiade:{deviata) normale percorso di linea fino a Via Giulio Gaudini altezza Viale Pietro de Coubertin  Viale Pietro de Coubertin  Via Norvegia, dx Via Norvegia, dx Viale delle XVII Olimpiade presso impianto numero 82604 (capolinea).\r\n\r\nDirezione Staz. Quattro Venti:(deviata) in partenza dal capolinea impianto numero 82604 di Viale XVII Olimpiadi, dx Via Svezia, sx Viale Pietro de Coubertin, fino Via Giulio Gaudini  Via Giulio Gaudini indi normale percorso di linea.\r\n (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "RISORGIMENTO/PORTA ANGELICA",
+      "stopId": "it-Lazio-Rome_30862",
+      "importance": 3.160892447340302e-05,
+      "lat": 41.905570000000004,
+      "lon": 12.459015,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:09:00Z",
+      "departure": "2026-12-24T19:09:00Z",
+      "scheduledArrival": "2026-12-24T19:09:00Z",
+      "scheduledDeparture": "2026-12-24T19:09:00Z",
+      "stopCode": "30862",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "END",
+      "lat": 41.9022,
+      "lon": 12.4539,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:21:00Z",
+      "scheduledArrival": "2026-12-24T19:21:00Z",
+      "vertexType": "NORMAL"
+     },
+     "duration": 720,
+     "startTime": "2026-12-24T19:09:00Z",
+     "endTime": "2026-12-24T19:21:00Z",
+     "scheduledStartTime": "2026-12-24T19:09:00Z",
+     "scheduledEndTime": "2026-12-24T19:21:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 788.0
+    }
+   ]
+  },
+  {
+   "duration": 1860,
+   "startTime": "2026-12-24T18:43:00Z",
+   "endTime": "2026-12-24T19:14:00Z",
+   "transfers": 2,
+   "id": "Ck0hs3vysFDzREApGy/dJAYBKUAyE2l0LUxhemlvLVJvbWVfNzg4ODY5zO7Jw0LzREBBHHxhMlUAKUBItM+12QZQ6NC12QZaBFdBTEtgAQqPAQoDNTkwEicyMDI2MTIyNF8xOTowMF9pdC1MYXppby1Sb21lXzAjMTAyMjgtMTAaE2l0LUxhemlvLVJvbWVfNzg4ODYhzO7Jw0LzREApHHxhMlUAKUAyE2l0LUxhemlvLVJvbWVfNzA2MDQ5PwEUI0v0REBB+ROVDWv6KEBInNK12QZQ9Na12QZaA0JVU2ABCmIaE2l0LUxhemlvLVJvbWVfNzA2MDQhPwEUI0v0REAp+ROVDWv6KEAyE2l0LUxhemlvLVJvbWVfNzA4NTU5x3+BIED0REBBf8LZrWX6KEBI6NC12QZQ4NG12QZaBFdBTEtgAQqOAQoDMTYwEiYyMDI2MTIyNF8xOTo0MV9pdC1MYXppby1Sb21lXzAjMTQwNy0xNBoTaXQtTGF6aW8tUm9tZV83MDg1NSHHf4EgQPREQCl/wtmtZfooQDITaXQtTGF6aW8tUm9tZV8yMDE1MzkbgXhdv/JEQEGuu3mqQ/YoQEjQ07XZBlDs17XZBloDQlVTYAEKYhoTaXQtTGF6aW8tUm9tZV8yMDE1MyEbgXhdv/JEQCmuu3mqQ/YoQDITaXQtTGF6aW8tUm9tZV8yMDE1MzkbgXhdv/JEQEGuu3mqQ/YoQEjQ07XZBlDI1LXZBloEV0FMS2ABCo0BCgI2NBImMjAyNjEyMjRfMTk6NDJfaXQtTGF6aW8tUm9tZV8wIzg4ODUtMjIaE2l0LUxhemlvLVJvbWVfMjAxNTMhG4F4Xb/yREAprrt5qkP2KEAyE2l0LUxhemlvLVJvbWVfNzczMTA5HsTOFDrzREBBOHFyv0PpKEBI9Na12QZQpOC12QZaA0JVU2ABCk0aE2l0LUxhemlvLVJvbWVfNzczMTAhHsTOFDrzREApOHFyv0PpKEA5wTkjSnvzREBBDk+vlGXoKEBI3Nm12QZQ+N212QZaBFdBTEtgAQ==",
+   "legs": [
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "START",
+      "lat": 41.9009,
+      "lon": 12.502,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:43:00Z",
+      "scheduledDeparture": "2026-12-24T18:43:00Z",
+      "vertexType": "NORMAL"
+     },
+     "to": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_78886",
+      "importance": 0.000713549496140331,
+      "lat": 41.900475,
+      "lon": 12.50065,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:46:00Z",
+      "scheduledArrival": "2026-12-24T18:46:00Z",
+      "stopCode": "78886",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 180,
+     "startTime": "2026-12-24T18:43:00Z",
+     "endTime": "2026-12-24T18:46:00Z",
+     "scheduledStartTime": "2026-12-24T18:43:00Z",
+     "scheduledEndTime": "2026-12-24T18:46:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 206.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_78886",
+      "importance": 0.000713549496140331,
+      "lat": 41.900475,
+      "lon": 12.50065,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:46:00Z",
+      "scheduledDeparture": "2026-12-24T18:49:00Z",
+      "track": "23",
+      "stopCode": "78886",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "INCONSISTENT_RT",
+      "departureTimestampReason": "INCONSISTENT_RT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "VENETO/SARDEGNA",
+      "stopId": "it-Lazio-Rome_70604",
+      "importance": 0.00010974142787745222,
+      "lat": 41.908543,
+      "lon": 12.489098,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:46:00Z",
+      "scheduledArrival": "2026-12-24T18:59:00Z",
+      "stopCode": "70604",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "INCONSISTENT_RT",
+      "departureTimestampReason": "INCONSISTENT_RT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 0,
+     "startTime": "2026-12-24T18:46:00Z",
+     "endTime": "2026-12-24T18:46:00Z",
+     "scheduledStartTime": "2026-12-24T18:49:00Z",
+     "scheduledEndTime": "2026-12-24T18:59:00Z",
+     "realTime": false,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "STAZ.NE METRO CIPRO (MA)",
+     "tripFrom": {
+      "name": "CINECITTA' (MA)",
+      "stopId": "it-Lazio-Rome_78129",
+      "importance": 0.00013925516395829618,
+      "lat": 41.85271,
+      "lon": 12.569155,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:00:00Z",
+      "scheduledDeparture": "2026-12-24T18:00:00Z",
+      "stopCode": "78129",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "STAZ.NE METRO CIPRO (MA)",
+      "stopId": "it-Lazio-Rome_83054",
+      "importance": 5.242115003056824e-05,
+      "lat": 41.90711,
+      "lon": 12.448206999999998,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:25:00Z",
+      "scheduledArrival": "2026-12-24T19:25:00Z",
+      "stopCode": "83054",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_590",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=590",
+     "directionId": "0",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_19:00_it-Lazio-Rome_0#10228-10",
+     "routeShortName": "590",
+     "routeLongName": "",
+     "tripShortName": "24299631",
+     "displayName": "590",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:5336147:5336194",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-02-25T09:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-02-25T09:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "Cantierizzazione Metro C Via Barletta",
+       "descriptionText": "Per le cantierizzazioni propedeutiche ai lavori di realizzazione della nuova tratta di Metropolitana Linea C, che comporteranno linterdizione al traffico di via Barletta, nel tratto e verso compreso tra viale Giulio Cesare e viale delle Milizie. Modifichiamo il percorso delle linee bus:\r\ndirezione stazione Tiburtina/piazza di Cinecittà/stazione metro Anagnina/piazzale Ostiense: da viale Giulio Cesare altezza Via Barletta, prosegue per viale Giulio Cesare, via Carlo Alberto dalla Chiesa, viale delle Milizie, normale percorso.\r\n Temporaneamente sospese fermate 72077-82350. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-12-22T10:56:00Z",
+         "end": "2026-12-25T19:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-12-22T10:56:00Z",
+         "end": "2026-12-25T19:00:00Z"
+        }
+       ],
+       "cause": "POLICE_ACTIVITY",
+       "effect": "DETOUR",
+       "headerText": "chiusa al traffico via di San Basilio",
+       "descriptionText": "su disposizione della Polizia Locale di Roma capitale, chiusa al traffico via di San Basilio, le linee bus deviate via Bissolati-via Veneto. (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "VENETO/SARDEGNA",
+      "stopId": "it-Lazio-Rome_70604",
+      "importance": 0.00010974142787745222,
+      "lat": 41.908543,
+      "lon": 12.489098,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:46:00Z",
+      "departure": "2026-12-24T18:46:00Z",
+      "scheduledArrival": "2026-12-24T18:59:00Z",
+      "scheduledDeparture": "2026-12-24T18:46:00Z",
+      "stopCode": "70604",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "INCONSISTENT_RT",
+      "departureTimestampReason": "INCONSISTENT_RT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "VENETO/SARDEGNA",
+      "stopId": "it-Lazio-Rome_70855",
+      "importance": 0.00010974142787745222,
+      "lat": 41.908207,
+      "lon": 12.489057,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:48:00Z",
+      "scheduledArrival": "2026-12-24T18:48:00Z",
+      "stopCode": "70855",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 120,
+     "startTime": "2026-12-24T18:46:00Z",
+     "endTime": "2026-12-24T18:48:00Z",
+     "scheduledStartTime": "2026-12-24T18:46:00Z",
+     "scheduledEndTime": "2026-12-24T18:48:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 76.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "VENETO/SARDEGNA",
+      "stopId": "it-Lazio-Rome_70855",
+      "importance": 0.00010974142787745222,
+      "lat": 41.908207,
+      "lon": 12.489057,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:52:00Z",
+      "scheduledDeparture": "2026-12-24T18:52:00Z",
+      "stopCode": "70855",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "PLEBISCITO",
+      "stopId": "it-Lazio-Rome_20153",
+      "importance": 0.00036313533200882375,
+      "lat": 41.896465,
+      "lon": 12.480985,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:52:00Z",
+      "scheduledArrival": "2026-12-24T19:01:00Z",
+      "stopCode": "20153",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "INCONSISTENT_RT",
+      "departureTimestampReason": "INCONSISTENT_RT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 0,
+     "startTime": "2026-12-24T18:52:00Z",
+     "endTime": "2026-12-24T18:52:00Z",
+     "scheduledStartTime": "2026-12-24T18:52:00Z",
+     "scheduledEndTime": "2026-12-24T19:01:00Z",
+     "realTime": false,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "MONTAGNOLA",
+     "tripFrom": {
+      "name": "VILLA BORGHESE/WASHINGTON",
+      "stopId": "it-Lazio-Rome_70033",
+      "importance": 5.498711107065901e-05,
+      "lat": 41.91249,
+      "lon": 12.477485000000001,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:41:00Z",
+      "scheduledDeparture": "2026-12-24T18:41:00Z",
+      "stopCode": "70033",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "MONTAGNOLA",
+      "stopId": "it-Lazio-Rome_74601",
+      "importance": 2.8220405511092395e-05,
+      "lat": 41.844578,
+      "lon": 12.484155,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:46:00Z",
+      "scheduledArrival": "2026-12-24T19:46:00Z",
+      "stopCode": "74601",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_160",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=160",
+     "directionId": "1",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_19:41_it-Lazio-Rome_0#1407-14",
+     "routeShortName": "160",
+     "routeLongName": "",
+     "tripShortName": "27191462",
+     "displayName": "160",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:3415742:3415783",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-03-10T05:54:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-03-10T05:54:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "Lavori in viale di Porta Ardeatina",
+       "descriptionText": "causa lavori di realizzazione pista ciclabile, chiuso al traffico viale di Porta Ardeatina, nel tratto e verso compresi tra via Cristoforo Colombo e largo Chiarini Giovanni, modifichiamo il percorso della linea bus direzione piazzale dei Caduti della Montagnola: da viale Guido Baccelli, prosegue su viale Giotto, via Guerrieri, largo Chiarini Giovanni, via Odoardo Beccari, via Cristoforo Colombo, normale percorso.\r\nTemporaneamente sospese fermate 30967-70685.\r\n\r\n  (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "PLEBISCITO",
+      "stopId": "it-Lazio-Rome_20153",
+      "importance": 0.00036313533200882375,
+      "lat": 41.896465,
+      "lon": 12.480985,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:52:00Z",
+      "departure": "2026-12-24T18:52:00Z",
+      "scheduledArrival": "2026-12-24T19:01:00Z",
+      "scheduledDeparture": "2026-12-24T18:52:00Z",
+      "stopCode": "20153",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "INCONSISTENT_RT",
+      "departureTimestampReason": "INCONSISTENT_RT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "PLEBISCITO",
+      "stopId": "it-Lazio-Rome_20153",
+      "importance": 0.00036313533200882375,
+      "lat": 41.896465,
+      "lon": 12.480985,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:54:00Z",
+      "scheduledArrival": "2026-12-24T18:54:00Z",
+      "stopCode": "20153",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 120,
+     "startTime": "2026-12-24T18:52:00Z",
+     "endTime": "2026-12-24T18:54:00Z",
+     "scheduledStartTime": "2026-12-24T18:52:00Z",
+     "scheduledEndTime": "2026-12-24T18:54:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 0.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "PLEBISCITO",
+      "stopId": "it-Lazio-Rome_20153",
+      "importance": 0.00036313533200882375,
+      "lat": 41.896465,
+      "lon": 12.480985,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:54:00Z",
+      "scheduledDeparture": "2026-12-24T18:59:00Z",
+      "stopCode": "20153",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "CAVALLEGGERI/S. PIETRO",
+      "stopId": "it-Lazio-Rome_77310",
+      "importance": 0.00018345592252444476,
+      "lat": 41.90021,
+      "lon": 12.455595000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:05:00Z",
+      "scheduledArrival": "2026-12-24T19:19:00Z",
+      "stopCode": "77310",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 660,
+     "startTime": "2026-12-24T18:54:00Z",
+     "endTime": "2026-12-24T19:05:00Z",
+     "scheduledStartTime": "2026-12-24T18:59:00Z",
+     "scheduledEndTime": "2026-12-24T19:19:00Z",
+     "realTime": true,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "P.ZA STAZIONE S. PIETRO (FL)",
+     "tripFrom": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_77366",
+      "importance": 0.000713549496140331,
+      "lat": 41.901413,
+      "lon": 12.499617,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:42:00Z",
+      "scheduledDeparture": "2026-12-24T18:42:00Z",
+      "stopCode": "77366",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "PREDICTED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "P.ZA STAZIONE S. PIETRO (FL)",
+      "stopId": "it-Lazio-Rome_73992",
+      "importance": 7.55096334614791e-05,
+      "lat": 41.896170000000005,
+      "lon": 12.455210000000001,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:29:00Z",
+      "scheduledArrival": "2026-12-24T19:29:00Z",
+      "stopCode": "73992",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_64",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=64",
+     "directionId": "0",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_19:42_it-Lazio-Rome_0#8885-22",
+     "routeShortName": "64",
+     "routeLongName": "",
+     "tripShortName": "27680021",
+     "displayName": "64",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:4019810:4019824",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "PIAZZA VENEZIA: CANTIERI STAZIONE METRO C",
+       "descriptionText": "In centro stiamo modificando alcune fermate della linea per la realizzazione della stazione metro Venezia della linea C della metropolitana. La linea non fa la fermata 79711 di largo Argentina di fronte al teatro. In alternativa, utilizzare, la fermata precedente posta a circa 150 metri, in corso Vittorio Emanuele angolo largo Argentina. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-08-19T03:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-08-19T03:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "Lavori in Via Innocenzo III",
+       "descriptionText": "Fino a cessate esigenze:\r\nProv. da Stazione Termini: giunti in Via del Crocifisso, sx Via Paolo Il, dx Via della Stazione di San Pietro, Piazza della Stazione di San Pietro dove si attesta ed effettua regolare capolinea.\r\nProv. da Stazione San Pietro: normale itinerario di linea.\r\n (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "CAVALLEGGERI/S. PIETRO",
+      "stopId": "it-Lazio-Rome_77310",
+      "importance": 0.00018345592252444476,
+      "lat": 41.90021,
+      "lon": 12.455595000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:05:00Z",
+      "departure": "2026-12-24T19:05:00Z",
+      "scheduledArrival": "2026-12-24T19:19:00Z",
+      "scheduledDeparture": "2026-12-24T19:05:00Z",
+      "stopCode": "77310",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "END",
+      "lat": 41.9022,
+      "lon": 12.4539,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:14:00Z",
+      "scheduledArrival": "2026-12-24T19:14:00Z",
+      "vertexType": "NORMAL"
+     },
+     "duration": 540,
+     "startTime": "2026-12-24T19:05:00Z",
+     "endTime": "2026-12-24T19:14:00Z",
+     "scheduledStartTime": "2026-12-24T19:05:00Z",
+     "scheduledEndTime": "2026-12-24T19:14:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 564.0
+    }
+   ]
+  },
+  {
+   "duration": 2220,
+   "startTime": "2026-12-24T18:47:00Z",
+   "endTime": "2026-12-24T19:24:00Z",
+   "transfers": 0,
+   "id": "Ck0hs3vysFDzREApGy/dJAYBKUAyE2l0LUxhemlvLVJvbWVfNzczNjY5OZhNgGHzREBBIA2nzM3/KEBIpNG12QZQ0NO12QZaBFdBTEtgAQqMAQoCNjQSJTIwMjYxMjI0XzE5OjUyX2l0LUxhemlvLVJvbWVfMCM4ODg2LTgaE2l0LUxhemlvLVJvbWVfNzczNjYhOZhNgGHzREApIA2nzM3/KEAyE2l0LUxhemlvLVJvbWVfNzczMTA5HsTOFDrzREBBOHFyv0PpKEBI0NO12QZQ/OS12QZaA0JVU2ABCk0aE2l0LUxhemlvLVJvbWVfNzczMTAhHsTOFDrzREApOHFyv0PpKEA5wTkjSnvzREBBDk+vlGXoKEBItN612QZQ0OK12QZaBFdBTEtgAQ==",
+   "legs": [
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "START",
+      "lat": 41.9009,
+      "lon": 12.502,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:47:00Z",
+      "scheduledDeparture": "2026-12-24T18:47:00Z",
+      "vertexType": "NORMAL"
+     },
+     "to": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_77366",
+      "importance": 0.000713549496140331,
+      "lat": 41.901413,
+      "lon": 12.499617,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:52:00Z",
+      "scheduledArrival": "2026-12-24T18:52:00Z",
+      "stopCode": "77366",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 300,
+     "startTime": "2026-12-24T18:47:00Z",
+     "endTime": "2026-12-24T18:52:00Z",
+     "scheduledStartTime": "2026-12-24T18:47:00Z",
+     "scheduledEndTime": "2026-12-24T18:52:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 320.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_77366",
+      "importance": 0.000713549496140331,
+      "lat": 41.901413,
+      "lon": 12.499617,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:52:00Z",
+      "scheduledDeparture": "2026-12-24T18:52:00Z",
+      "stopCode": "77366",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "PREDICTED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "CAVALLEGGERI/S. PIETRO",
+      "stopId": "it-Lazio-Rome_77310",
+      "importance": 0.00018345592252444476,
+      "lat": 41.90021,
+      "lon": 12.455595000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:15:00Z",
+      "scheduledArrival": "2026-12-24T19:29:00Z",
+      "stopCode": "77310",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 1380,
+     "startTime": "2026-12-24T18:52:00Z",
+     "endTime": "2026-12-24T19:15:00Z",
+     "scheduledStartTime": "2026-12-24T18:52:00Z",
+     "scheduledEndTime": "2026-12-24T19:29:00Z",
+     "realTime": true,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "P.ZA STAZIONE S. PIETRO (FL)",
+     "tripFrom": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_77366",
+      "importance": 0.000713549496140331,
+      "lat": 41.901413,
+      "lon": 12.499617,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:52:00Z",
+      "scheduledDeparture": "2026-12-24T18:52:00Z",
+      "stopCode": "77366",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "PREDICTED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "P.ZA STAZIONE S. PIETRO (FL)",
+      "stopId": "it-Lazio-Rome_73992",
+      "importance": 7.55096334614791e-05,
+      "lat": 41.896170000000005,
+      "lon": 12.455210000000001,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:39:00Z",
+      "scheduledArrival": "2026-12-24T19:39:00Z",
+      "stopCode": "73992",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_64",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=64",
+     "directionId": "0",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_19:52_it-Lazio-Rome_0#8886-8",
+     "routeShortName": "64",
+     "routeLongName": "",
+     "tripShortName": "27680040",
+     "displayName": "64",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:4019915:4019929",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "PIAZZA VENEZIA: CANTIERI STAZIONE METRO C",
+       "descriptionText": "In centro stiamo modificando alcune fermate della linea per la realizzazione della stazione metro Venezia della linea C della metropolitana. La linea non fa la fermata 79711 di largo Argentina di fronte al teatro. In alternativa, utilizzare, la fermata precedente posta a circa 150 metri, in corso Vittorio Emanuele angolo largo Argentina. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-08-19T03:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-08-19T03:30:00Z",
+         "end": "2027-02-28T19:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "Lavori in Via Innocenzo III",
+       "descriptionText": "Fino a cessate esigenze:\r\nProv. da Stazione Termini: giunti in Via del Crocifisso, sx Via Paolo Il, dx Via della Stazione di San Pietro, Piazza della Stazione di San Pietro dove si attesta ed effettua regolare capolinea.\r\nProv. da Stazione San Pietro: normale itinerario di linea.\r\n (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "CAVALLEGGERI/S. PIETRO",
+      "stopId": "it-Lazio-Rome_77310",
+      "importance": 0.00018345592252444476,
+      "lat": 41.90021,
+      "lon": 12.455595000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:15:00Z",
+      "departure": "2026-12-24T19:15:00Z",
+      "scheduledArrival": "2026-12-24T19:29:00Z",
+      "scheduledDeparture": "2026-12-24T19:15:00Z",
+      "stopCode": "77310",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "END",
+      "lat": 41.9022,
+      "lon": 12.4539,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:24:00Z",
+      "scheduledArrival": "2026-12-24T19:24:00Z",
+      "vertexType": "NORMAL"
+     },
+     "duration": 540,
+     "startTime": "2026-12-24T19:15:00Z",
+     "endTime": "2026-12-24T19:24:00Z",
+     "scheduledStartTime": "2026-12-24T19:15:00Z",
+     "scheduledEndTime": "2026-12-24T19:24:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 564.0
+    }
+   ]
+  },
+  {
+   "duration": 2280,
+   "startTime": "2026-12-24T18:53:00Z",
+   "endTime": "2026-12-24T19:31:00Z",
+   "transfers": 1,
+   "id": "Ck0hs3vysFDzREApGy/dJAYBKUAyE2l0LUxhemlvLVJvbWVfNzg4ODY5zO7Jw0LzREBBHHxhMlUAKUBIjNS12QZQwNW12QZaBFdBTEtgAQqNAQoCNzASJjIwMjYxMjI0XzE5OjUzX2l0LUxhemlvLVJvbWVfMCM1MTk5LTE2GhNpdC1MYXppby1Sb21lXzc4ODg2IczuycNC80RAKRx8YTJVAClAMhNpdC1MYXppby1Sb21lXzIwMTUzORuBeF2/8kRAQa67eapD9ihASMDVtdkGUMzbtdkGWgNCVVNgAQpiGhNpdC1MYXppby1Sb21lXzIwMTUzIRuBeF2/8kRAKa67eapD9ihAMhNpdC1MYXppby1Sb21lXzIwMTUzORuBeF2/8kRAQa67eapD9ihASJjatdkGUJDbtdkGWgRXQUxLYAEKjAEKAjQ2EiUyMDI2MTIyNF8yMDowOV9pdC1MYXppby1Sb21lXzAjODg1MC02GhNpdC1MYXppby1Sb21lXzIwMTUzIRuBeF2/8kRAKa67eapD9ihAMhNpdC1MYXppby1Sb21lXzc3MzEwOR7EzhQ680RAQThxcr9D6ShASIjctdkGUNjhtdkGWgNCVVNgAQpNGhNpdC1MYXppby1Sb21lXzc3MzEwIR7EzhQ680RAKThxcr9D6ShAOcE5I0p780RAQQ5Pr5Rl6ChASNjhtdkGUPTltdkGWgRXQUxLYAE=",
+   "legs": [
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "START",
+      "lat": 41.9009,
+      "lon": 12.502,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:53:00Z",
+      "scheduledDeparture": "2026-12-24T18:53:00Z",
+      "vertexType": "NORMAL"
+     },
+     "to": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_78886",
+      "importance": 0.000713549496140331,
+      "lat": 41.900475,
+      "lon": 12.50065,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T18:56:00Z",
+      "scheduledArrival": "2026-12-24T18:56:00Z",
+      "stopCode": "78886",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 180,
+     "startTime": "2026-12-24T18:53:00Z",
+     "endTime": "2026-12-24T18:56:00Z",
+     "scheduledStartTime": "2026-12-24T18:53:00Z",
+     "scheduledEndTime": "2026-12-24T18:56:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 206.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "TERMINI (MA-MB-FS)",
+      "stopId": "it-Lazio-Rome_78886",
+      "importance": 0.000713549496140331,
+      "lat": 41.900475,
+      "lon": 12.50065,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:56:00Z",
+      "scheduledDeparture": "2026-12-24T18:56:00Z",
+      "stopCode": "78886",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PREDICTED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "PLEBISCITO",
+      "stopId": "it-Lazio-Rome_20153",
+      "importance": 0.00036313533200882375,
+      "lat": 41.896465,
+      "lon": 12.480985,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:06:00Z",
+      "scheduledArrival": "2026-12-24T19:09:00Z",
+      "stopCode": "20153",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 600,
+     "startTime": "2026-12-24T18:56:00Z",
+     "endTime": "2026-12-24T19:06:00Z",
+     "scheduledStartTime": "2026-12-24T18:56:00Z",
+     "scheduledEndTime": "2026-12-24T19:09:00Z",
+     "realTime": true,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "CLODIO",
+     "tripFrom": {
+      "name": "GIOLITTI",
+      "stopId": "it-Lazio-Rome_70170",
+      "importance": 2.5018127416842617e-05,
+      "lat": 41.897563999999996,
+      "lon": 12.505322999999999,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T18:53:00Z",
+      "scheduledDeparture": "2026-12-24T18:53:00Z",
+      "stopCode": "70170",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "PREDICTED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "CLODIO",
+      "stopId": "it-Lazio-Rome_77802",
+      "importance": 0.00018450610514264554,
+      "lat": 41.91745999999999,
+      "lon": 12.455525000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:41:00Z",
+      "scheduledArrival": "2026-12-24T19:41:00Z",
+      "stopCode": "77802",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_70",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=70",
+     "directionId": "1",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_19:53_it-Lazio-Rome_0#5199-16",
+     "routeShortName": "70",
+     "routeLongName": "",
+     "tripShortName": "25645798",
+     "displayName": "70",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:1626515:1626539",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "PIAZZA VENEZIA: CANTIERI STAZIONE METRO C",
+       "descriptionText": "In centro stiamo modificando alcune fermate della linea per la realizzazione della stazione metro Venezia della linea C della metropolitana. La linea non fa la fermata 79711 di largo Argentina di fronte al teatro. In alternativa, utilizzare, la fermata precedente posta a circa 150 metri, in corso Vittorio Emanuele angolo largo Argentina. (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "PLEBISCITO",
+      "stopId": "it-Lazio-Rome_20153",
+      "importance": 0.00036313533200882375,
+      "lat": 41.896465,
+      "lon": 12.480985,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:06:00Z",
+      "departure": "2026-12-24T19:06:00Z",
+      "scheduledArrival": "2026-12-24T19:09:00Z",
+      "scheduledDeparture": "2026-12-24T19:06:00Z",
+      "stopCode": "20153",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "PREDICTED",
+      "departureTimestampReason": "PROPAGATED",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "PLEBISCITO",
+      "stopId": "it-Lazio-Rome_20153",
+      "importance": 0.00036313533200882375,
+      "lat": 41.896465,
+      "lon": 12.480985,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:08:00Z",
+      "scheduledArrival": "2026-12-24T19:08:00Z",
+      "stopCode": "20153",
+      "vertexType": "TRANSIT",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 120,
+     "startTime": "2026-12-24T19:06:00Z",
+     "endTime": "2026-12-24T19:08:00Z",
+     "scheduledStartTime": "2026-12-24T19:06:00Z",
+     "scheduledEndTime": "2026-12-24T19:08:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 0.0
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "PLEBISCITO",
+      "stopId": "it-Lazio-Rome_20153",
+      "importance": 0.00036313533200882375,
+      "lat": 41.896465,
+      "lon": 12.480985,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T19:10:00Z",
+      "scheduledDeparture": "2026-12-24T19:10:00Z",
+      "stopCode": "20153",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "CAVALLEGGERI/S. PIETRO",
+      "stopId": "it-Lazio-Rome_77310",
+      "importance": 0.00018345592252444476,
+      "lat": 41.90021,
+      "lon": 12.455595000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:22:00Z",
+      "scheduledArrival": "2026-12-24T19:22:00Z",
+      "stopCode": "77310",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "duration": 720,
+     "startTime": "2026-12-24T19:10:00Z",
+     "endTime": "2026-12-24T19:22:00Z",
+     "scheduledStartTime": "2026-12-24T19:10:00Z",
+     "scheduledEndTime": "2026-12-24T19:22:00Z",
+     "realTime": false,
+     "scheduled": true,
+     "interlineWithPreviousLeg": false,
+     "headsign": "STAZ.NE MONTE MARIO (FS-FL3)",
+     "tripFrom": {
+      "name": "P.ZA VENEZIA",
+      "stopId": "it-Lazio-Rome_74627",
+      "importance": 0.0003502537729218602,
+      "lat": 41.89472,
+      "lon": 12.481938,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "departure": "2026-12-24T19:09:00Z",
+      "scheduledDeparture": "2026-12-24T19:09:00Z",
+      "stopCode": "74627",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "tripTo": {
+      "name": "STAZ.NE MONTE MARIO (FS-FL3)",
+      "stopId": "it-Lazio-Rome_76303",
+      "importance": 0.00011098819231847301,
+      "lat": 41.938984,
+      "lon": 12.421152,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T20:11:00Z",
+      "scheduledArrival": "2026-12-24T20:11:00Z",
+      "stopCode": "76303",
+      "vertexType": "TRANSIT",
+      "pickupType": "NORMAL",
+      "dropoffType": "NORMAL",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "routeId": "it-Lazio-Rome_46",
+     "routeUrl": "https://muoversiaroma.it/it/linea?numero=46",
+     "directionId": "1",
+     "routeType": 3,
+     "agencyName": "Atac",
+     "agencyUrl": "http://www.atac.roma.it",
+     "agencyFareUrl": "",
+     "agencyId": "OP1",
+     "tripId": "20261224_20:09_it-Lazio-Rome_0#8850-6",
+     "routeShortName": "46",
+     "routeLongName": "",
+     "tripShortName": "25579693",
+     "displayName": "46",
+     "cancelled": false,
+     "source": "it_Lazio-Rome.gtfs.zip/stop_times.txt:5353233:5353275",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:05:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "PIAZZA VENEZIA: CANTIERI STAZIONE METRO C",
+       "descriptionText": "In centro stiamo modificando alcune fermate della linea per la realizzazione della stazione metro Venezia della linea C della metropolitana. La linea non fa la fermata 79711 di largo Argentina di fronte al teatro. In alternativa, utilizzare, la fermata precedente posta a circa 150 metri, in corso Vittorio Emanuele angolo largo Argentina. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:13:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:13:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "CONSTRUCTION",
+       "effect": "DETOUR",
+       "headerText": "PIAZZA VENEZIA: MODIFICA PERCORSO",
+       "descriptionText": "La linea devia su via di Torre Argentina, via Florida, via delle Botteghe Oscure, via Aracoeli, piazza Aracoeli, piazza Venezia, Fori. Fa la fermata 79711 Torre Argentina e la fermata provvisorio di via delle Botteghe Oscure. (@romamobilita)"
+      },
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-01-01T12:17:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-01-01T12:17:00Z",
+         "end": "2027-03-31T18:00:00Z"
+        }
+       ],
+       "cause": "UNKNOWN_CAUSE",
+       "effect": "UNKNOWN_EFFECT",
+       "headerText": "PIAZZA VENEZIA: MODIFICA PERCORSO",
+       "descriptionText": "La linea bus che effettua capolinea a piazza Venezia ed è diretta in via del Corso e in via del Plebiscito, in uscita dal capolinea imbocca subito la nuova viabilità sul lato ovest di piazza Venezia senza fare il giro della piazza. (@romamobilita)"
+      }
+     ],
+     "bikesAllowed": false,
+     "wheelchairAccessible": "NOT_ACCESSIBLE",
+     "reservation": "NONE",
+     "alternatives": []
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "CAVALLEGGERI/S. PIETRO",
+      "stopId": "it-Lazio-Rome_77310",
+      "importance": 0.00018345592252444476,
+      "lat": 41.90021,
+      "lon": 12.455595000000002,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:22:00Z",
+      "departure": "2026-12-24T19:22:00Z",
+      "scheduledArrival": "2026-12-24T19:22:00Z",
+      "scheduledDeparture": "2026-12-24T19:22:00Z",
+      "stopCode": "77310",
+      "vertexType": "TRANSIT",
+      "cancelled": false,
+      "arrivalTimestampReason": "NO_RT_DATA",
+      "departureTimestampReason": "NO_RT_DATA",
+      "modes": [
+       "BUS"
+      ]
+     },
+     "to": {
+      "name": "END",
+      "lat": 41.9022,
+      "lon": 12.4539,
+      "level": 0.0,
+      "tz": "Europe/Rome",
+      "arrival": "2026-12-24T19:31:00Z",
+      "scheduledArrival": "2026-12-24T19:31:00Z",
+      "vertexType": "NORMAL"
+     },
+     "duration": 540,
+     "startTime": "2026-12-24T19:22:00Z",
+     "endTime": "2026-12-24T19:31:00Z",
+     "scheduledStartTime": "2026-12-24T19:22:00Z",
+     "scheduledEndTime": "2026-12-24T19:31:00Z",
+     "realTime": false,
+     "scheduled": false,
+     "distance": 564.0
+    }
+   ]
+  }
+ ],
+ "previousPageCursor": "EARLIER|1798137300",
+ "nextPageCursor": "LATER|1798138440"
+}

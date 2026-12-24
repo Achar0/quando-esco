@@ -12,6 +12,7 @@ import urllib.error
 import urllib.request
 
 from .model import Reply
+from .texts import cut
 
 API = "https://api.telegram.org"
 HOLD_S = 50            # how long Telegram keeps a question open when there is nothing new
@@ -160,7 +161,7 @@ class Chat:
                 self.say(r)
 
     def say(self, r):
-        body = {"chat_id": self.owner, "text": r.text[:TEXT_LIMIT], "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}}
+        body = {"chat_id": self.owner, "text": cut(r.text, TEXT_LIMIT), "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}}
         if r.menu:
             body["reply_markup"] = self.fixed_buttons()
             self.show_commands()
@@ -172,7 +173,7 @@ class Chat:
         body = {"chat_id": self.owner, "message_id": message, "reply_markup": keyboard(r.buttons)}
         if not r.text:
             return self._send("editMessageReplyMarkup", body)
-        body |= {"text": r.text[:TEXT_LIMIT], "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}}
+        body |= {"text": cut(r.text, TEXT_LIMIT), "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}}
         return self._send("editMessageText", body) or self.say(r)      # the message was deleted: write it again
 
     def fixed_buttons(self):

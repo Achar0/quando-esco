@@ -1,0 +1,535 @@
+[
+ {
+  "type": "PLACE",
+  "category": "bakery_16",
+  "tokens": [
+   [
+    0.0,
+    4.0
+   ]
+  ],
+  "name": "Roma",
+  "id": "node/13983802020",
+  "lat": 45.4885991,
+  "lon": 9.2268816,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lombardia",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio 3",
+    "adminLevel": 10.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -23.0
+ },
+ {
+  "type": "PLACE",
+  "category": "pharmacy_14",
+  "tokens": [
+   [
+    0.0,
+    4.0
+   ]
+  ],
+  "name": "Roma snc",
+  "id": "node/258034430",
+  "lat": 45.4492467,
+  "lon": 9.2057636,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lombardia",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio 5",
+    "adminLevel": 10.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -22.25
+ },
+ {
+  "type": "PLACE",
+  "category": "bank_16",
+  "tokens": [
+   [
+    0.0,
+    4.0
+   ]
+  ],
+  "name": "BCC Roma",
+  "id": "node/3468366664",
+  "lat": 45.4708333,
+  "lon": 9.2287004,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lombardia",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio 3",
+    "adminLevel": 10.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -22.25
+ },
+ {
+  "type": "PLACE",
+  "category": "place_6",
+  "tokens": [
+   [
+    0.0,
+    4.0
+   ]
+  ],
+  "name": "Roma",
+  "id": "node/72959652",
+  "lat": 41.8933203,
+  "lon": 12.4829321,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lazio",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio Roma I",
+    "adminLevel": 10.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -21.0
+ },
+ {
+  "type": "PLACE",
+  "category": "ice_cream_14",
+  "tokens": [
+   [
+    0.0,
+    4.0
+   ]
+  ],
+  "name": "La Romana",
+  "id": "node/8466316617",
+  "lat": 45.4521123,
+  "lon": 9.1813068,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lombardia",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio 5",
+    "adminLevel": 10.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -21.0
+ },
+ {
+  "type": "PLACE",
+  "category": "ice_cream_14",
+  "tokens": [
+   [
+    0.0,
+    4.0
+   ]
+  ],
+  "name": "La Romana",
+  "id": "node/11982624995",
+  "lat": 45.48113,
+  "lon": 9.1856576,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lombardia",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio 1",
+    "adminLevel": 10.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -21.0
+ },
+ {
+  "type": "PLACE",
+  "category": "fast_food_16",
+  "tokens": [
+   [
+    0.0,
+    4.0
+   ]
+  ],
+  "name": "RomAntica",
+  "id": "node/12995812282",
+  "lat": 45.4535502,
+  "lon": 9.1802527,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lombardia",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio 1",
+    "adminLevel": 10.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -21.0
+ },
+ {
+  "type": "PLACE",
+  "category": "fast_food_16",
+  "tokens": [
+   [
+    0.0,
+    4.0
+   ]
+  ],
+  "name": "RomAntica",
+  "id": "node/3605724671",
+  "lat": 45.4817649,
+  "lon": 9.1796664,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lombardia",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio 8",
+    "adminLevel": 10.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -18.5
+ },
+ {
+  "type": "PLACE",
+  "category": "restaurant_14",
+  "tokens": [
+   [
+    0.0,
+    4.0
+   ]
+  ],
+  "name": "I Romano",
+  "id": "node/8910997806",
+  "lat": 45.464755,
+  "lon": 9.2304517,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lombardia",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio 4",
+    "adminLevel": 10.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -18.5
+ },
+ {
+  "type": "PLACE",
+  "category": "restaurant_14",
+  "tokens": [
+   [
+    0.0,
+    4.0
+   ]
+  ],
+  "name": "Romantica",
+  "id": "node/9537678895",
+  "lat": 45.3921753,
+  "lon": 9.177691,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lombardia",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Milano",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Rozzano",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -18.5
+ }
+]

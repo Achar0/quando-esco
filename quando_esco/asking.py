@@ -9,6 +9,7 @@ HOME = "@home"
 _BARE_COLON_RE = re.compile(r"\b(?P<hour>\d{1,2}):(?P<minute>\d{2})\b")
 _WHOLE_TIME_RE = re.compile(r"^(?P<hour>\d{1,2})(?:[:.,](?P<minute>\d{2}))?$")
 _PUNCT = " ?!.,;:"
+LONGEST_WAIT = 7 * 24 * 60      # minutes: "in 99999999 minutes" isn't a trip
 NIGHT_ENDS = 4      # said in the evening, an hour up to this one is after midnight
 
 
@@ -60,6 +61,8 @@ def _resolve_clock(
 ) -> tuple[datetime, date | None]:
     if explicit_ampm and (hour < 1 or hour > 12):
         raise BadTime(f"{hour}:{minute:02d}")
+    if (hour, minute) == (24, 0):      # "alle 24" is midnight
+        hour, exact = 0, True
     if hour > 23 or minute > 59 or abs(offset_minutes) >= 60:
         raise BadTime(f"{hour}:{minute:02d}")
 
@@ -146,13 +149,14 @@ def parse(
     # 1. Relative elapsed times always mean "leave in ..." and cross DST in real UTC time.
     if m := grammar.relative.search(s):
         if m.group("half"):
-            delta = timedelta(minutes=30)
+            wait = 30
         elif m.group("one_hour"):
-            delta = timedelta(hours=1)
-        elif m.group("mins"):
-            delta = timedelta(minutes=int(m.group("mins")))
+            wait = 60
         else:
-            delta = timedelta(hours=int(m.group("hours")))
+            wait = int(m.group("mins")) if m.group("mins") else 60 * int(m.group("hours"))
+        if wait > LONGEST_WAIT:
+            raise BadTime(m.group())
+        delta = timedelta(minutes=wait)
         if now.tzinfo is not None:
             when = (now.astimezone(timezone.utc) + delta).astimezone(now.tzinfo)
         else:

@@ -1,0 +1,247 @@
+[
+ {
+  "type": "PLACE",
+  "category": "perfumery_14",
+  "tokens": [],
+  "name": "Yves Rocher",
+  "id": "node/10075494228",
+  "lat": 41.9008772,
+  "lon": 12.5019675,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lazio",
+    "adminLevel": 4.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma Capitale",
+    "adminLevel": 6.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma",
+    "adminLevel": 8.0,
+    "matched": true,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio Roma I",
+    "adminLevel": 10.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -6.303732872009277
+ },
+ {
+  "type": "PLACE",
+  "category": "fast_food_16",
+  "tokens": [],
+  "name": "Mercado central",
+  "id": "node/12799937701",
+  "lat": 41.9008611,
+  "lon": 12.5019994,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lazio",
+    "adminLevel": 4.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma Capitale",
+    "adminLevel": 6.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma",
+    "adminLevel": 8.0,
+    "matched": true,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio Roma I",
+    "adminLevel": 10.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -5.674232482910156
+ },
+ {
+  "type": "PLACE",
+  "category": "perfumery_14",
+  "tokens": [],
+  "name": "Jo Malone",
+  "id": "node/10075494229",
+  "lat": 41.9009377,
+  "lon": 12.502043,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lazio",
+    "adminLevel": 4.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma Capitale",
+    "adminLevel": 6.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma",
+    "adminLevel": 8.0,
+    "matched": true,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio Roma I",
+    "adminLevel": 10.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": -4.50106954574585
+ },
+ {
+  "type": "PLACE",
+  "category": "fast_food_16",
+  "tokens": [],
+  "name": "Bufala",
+  "id": "node/12895401110",
+  "lat": 41.9008409,
+  "lon": 12.5020947,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lazio",
+    "adminLevel": 4.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma Capitale",
+    "adminLevel": 6.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma",
+    "adminLevel": 8.0,
+    "matched": true,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio Roma I",
+    "adminLevel": 10.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": 0.22811603546142578
+ },
+ {
+  "type": "PLACE",
+  "category": "perfumery_14",
+  "tokens": [],
+  "name": "MAC Cosmetics",
+  "id": "node/12895401115",
+  "lat": 41.9008037,
+  "lon": 12.5019909,
+  "country": "IT",
+  "tz": "Europe/Rome",
+  "areas": [
+   {
+    "name": "Italia",
+    "adminLevel": 2.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lazio",
+    "adminLevel": 4.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma Capitale",
+    "adminLevel": 6.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Roma",
+    "adminLevel": 8.0,
+    "matched": true,
+    "unique": true,
+    "default": true
+   },
+   {
+    "name": "Municipio Roma I",
+    "adminLevel": 10.0,
+    "matched": true,
+    "unique": false,
+    "default": false
+   }
+  ],
+  "score": 0.7345247268676758
+ }
+]
