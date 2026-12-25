@@ -103,9 +103,10 @@ The sources that were tried and left out are in the [design](docs/2026-12-24-des
 
 You need Docker and a bot from [@BotFather](https://t.me/BotFather).
 
-1. Copy `.env.example` to `.env` and fill it in. `./set-token.sh` asks for the bot token without showing it.
-2. `mkdir data && docker compose up -d --build`
-3. `docker compose logs` shows a link that works once, for 15 minutes. Open it: from then on the bot answers only you.
+1. Put [`compose.yaml`](compose.yaml), [`.env.example`](.env.example) and [`set-token.sh`](set-token.sh) in a folder on your server.
+2. Copy `.env.example` to `.env` and fill it in. `./set-token.sh` asks for the bot token without showing it.
+3. `mkdir data && docker compose up -d`. It runs as user 1000, who must be able to write in `data`.
+4. `docker compose logs` shows a link that works once, for 15 minutes. Open it: from then on the bot answers only you.
 
 The image installs one library, [recurring-ical-events](https://github.com/niccokunzmann/python-recurring-ical-events), to read calendars: repeated lessons and the switch to summer time are easy to get wrong. Everything else is Python's standard library.
 
@@ -131,7 +132,21 @@ The bot first asks which language you prefer. From then on its answers, buttons 
 2. Copy the English grammar in [`quando_esco/grammar.py`](quando_esco/grammar.py) and change its words: hours, days, "from … to …".
 3. Run the tests. They fail if a sentence is missing, if a command clashes with another language, or if one of your own examples isn't understood.
 
-Tests: `uv run python -m unittest discover -s tests -t .`. They include damaged answers from the services, random taps on any button, and the two nights when the clocks change. GitHub runs them on every change.
+Tests: `uv run python -m unittest discover -s tests -t .`. They include damaged answers from the services, random taps on any button, and the two nights when the clocks change.
+
+### Update it
+
+On the server: `docker compose pull && docker compose up -d`. In [Dockge](https://github.com/louislam/dockge) it's the *Update* button. What the bot knows is in `data`, so nothing has to be set up again.
+
+Where a new version comes from:
+
+- **A change:** in a branch, with a pull request. GitHub builds the image and runs the tests inside it. Once merged, it publishes that same image.
+- **The libraries, Python and uv:** once a month [Dependabot](.github/dependabot.yml) opens a pull request for each group. Green: merge it. Red: the log of the *Tests* step names what broke.
+- **The system under Python:** the image is built again on the second of every month.
+
+To go back, put the first seven characters of an older commit after the colon in `compose.yaml`, as in `ghcr.io/achar0/quando-esco:0123abc`, then `docker compose up -d`. The [list of images](https://github.com/Achar0/quando-esco/pkgs/container/quando-esco) has them all.
+
+If a service changes its answers, nothing here turns red, because the tests use saved ones. The bot says in the chat that the source doesn't answer, and `docker compose logs` says which. The code of each source is in its own file: [`routes.py`](quando_esco/routes.py) for Transitous, [`trains.py`](quando_esco/trains.py) for ViaggiaTreno, [`hellobus.py`](quando_esco/hellobus.py) for Bologna.
 
 ## Privacy
 

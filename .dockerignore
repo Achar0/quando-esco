@@ -1,4 +1,5 @@
 *
 !quando_esco
 **/__pycache__
-!requirements.txt
+!pyproject.toml
+!uv.lock
