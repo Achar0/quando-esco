@@ -13,13 +13,15 @@ CHECK_EVERY = timedelta(minutes=3)
 CHECK_FROM = timedelta(minutes=45)     # before leaving
 WORTH = 3                              # minutes a delay has to move to be worth a message
 NEVER_LEFT = timedelta(minutes=20)     # after this a train nobody has seen may be cancelled
+SILENT = timedelta(days=2)             # a source without an answer for this long: not a bad day, something has changed
+AWAKE = range(9, 21)                   # hours for a message that can wait
 
 
 class Watcher:
-    """say(reply): sends a message to the owner."""
+    """say(reply): sends a message to the owner. panel: keeps the file with the next trip, for a display."""
 
-    def __init__(self, store, routes, trains, app, say, now, log=print):
-        self.store, self.routes, self.trains, self.app = store, routes, trains, app
+    def __init__(self, store, routes, trains, app, say, now, log=print, panel=None):
+        self.store, self.routes, self.trains, self.app, self.panel = store, routes, trains, app, panel
         self.say, self.now, self.log = say, now, log
         self.daily = Daily(app, say, now)
         self.recorded = self.checked = None
@@ -27,7 +29,7 @@ class Watcher:
         self.looked = set()                       # (day, number) already checked for a cancellation
 
     def tick(self):
-        for job in (self.record, self.days, self.follow):
+        for job in (self.record, self.days, self.follow, self.silence, self.show):
             try:
                 job()
             except Unavailable as e:
@@ -39,6 +41,10 @@ class Watcher:
         """Lessons and exams. Before `follow`, which writes the reminder of the trip chosen here."""
         self.daily.tick()
 
+    def show(self):
+        if self.panel:
+            self.panel.tick()
+
     # ---------- delays of every train at the home station ----------
     def record(self):
         now = self.now()
@@ -48,7 +54,7 @@ class Watcher:
             return
         self.recorded = now
         for station in self.app.stations:
-            for b in self.trains.board(station):
+            for b in self.hear(self.trains, lambda: self.trains.board(station)):
                 line = self.line_of(b.number, now)
                 self.store.save_run(b.planned.date(), b.number, station, line, b.line_dest, b.planned, b.delay)
                 if b.delay is None and now - b.planned > NEVER_LEFT:
@@ -70,11 +76,51 @@ class Watcher:
             self.lines_day = now.date()      # set first: if it fails, the next try is tomorrow
             try:
                 for station in self.app.stations:
-                    found = self.routes.departures(TRENORD + station, 0, 400)      # more than a day
+                    found = self.hear(self.routes, lambda: self.routes.departures(TRENORD + station, 0, 400))      # more than a day
                     self.lines |= {d.train: d.line for d in found if d.train}
             except Unavailable as e:
                 self.log(f"line names: {e} doesn't answer")
         return self.lines.get(number, "")        # unknown: a known name isn't erased
+
+    # ---------- a source that says nothing any more ----------
+    def hear(self, source, ask):
+        """What the source answers, keeping note of since when it has been silent. An empty answer is silence too:
+        it's normal for a night, not for days."""
+        try:
+            answer = ask()
+        except Unavailable:
+            self.note(source.name, False)
+            raise
+        self.note(source.name, bool(answer))
+        return answer
+
+    def note(self, name, answered):
+        silent = self.store.get("silent") or {}
+        if not answered:
+            silent.setdefault(name, {"since": self.now().isoformat(), "told": False})["back"] = False
+        elif name not in silent:
+            return
+        elif silent[name]["told"]:
+            silent[name]["back"] = True
+        else:
+            del silent[name]
+        self.store.set("silent", silent)
+
+    def silence(self):
+        """Without this, a service that changes its answers would stop the history of the delays, and nobody would know."""
+        now, w = self.now(), self.app.say.w
+        if now.hour not in AWAKE:
+            return
+        silent = self.store.get("silent") or {}
+        for name, x in list(silent.items()):
+            if x["back"]:
+                self.say(Reply(w.HEARD_AGAIN.format(service=name)))
+                del silent[name]
+            elif not x["told"] and now - datetime.fromisoformat(x["since"]) >= SILENT:
+                so = w.SILENT_TRAINS if name == self.trains.name else w.SILENT_ROUTES
+                self.say(Reply(w.SILENT.format(service=name, so=so)))
+                x["told"] = True
+            self.store.set("silent", silent)      # after the message: if Telegram is out of reach, the next minute tries again
 
     # ---------- the followed trip ----------
     def follow(self):
@@ -91,6 +137,7 @@ class Watcher:
         if watching and (due or remind):
             self.checked = now
             t = self.app.live(t, again=True)
+            f["checked"] = now.isoformat()
         if remind:
             f["reminded"] = True
             if now <= t.leave:

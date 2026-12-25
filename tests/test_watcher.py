@@ -229,5 +229,66 @@ class RecordTest(Base):
         self.assertIn("record: ViaggiaTreno doesn't answer", self.log)
 
 
+
+class SilenceTest(Base):
+    """A source that says nothing for two days. The clock starts on Thursday 24 at 18:00."""
+
+    def setUp(self):
+        super().setUp()
+        self.good = {"S01066": [Board(883, "SARONNO", at(18, 30), 0, True)]}
+        self.routes.soon = [Departure("S3", "SUBURBAN", "Saronno", at(18, 30), CADORNA, 883)]
+        self.trains.boards = self.good
+        self.watcher.tick()
+
+    def test_told_once_after_two_days_and_once_when_it_is_back(self):
+        for silence in (Unavailable("ViaggiaTreno"), []):        # out of reach, or an answer that has become useless
+            with self.subTest(silence=silence):
+                self.said.clear()
+                start = self.clock.t
+                self.trains.boards = {"S01066": silence}
+                self.run_until(start + timedelta(hours=47, minutes=50), 10)
+                self.assertEqual(self.said, [])
+                self.run_until(start + timedelta(days=4), 10)
+                self.assertEqual(len(self.said), 1)
+                self.assertIn("ViaggiaTreno</b> non risponde da due giorni: non vedo i ritardi", self.said[0].text)
+                self.trains.boards = self.good
+                self.run_until(start + timedelta(days=6), 10)
+                self.assertEqual(len(self.said), 2)
+                self.assertIn("risponde di nuovo", self.said[1].text)
+                self.assertEqual(self.store.get("silent"), {})
+
+    def test_a_bad_day_is_not_worth_a_message(self):
+        for _ in range(5):
+            self.trains.boards = {"S01066": Unavailable("ViaggiaTreno")}
+            self.run_until(self.clock.t + timedelta(hours=30), 10)
+            self.trains.boards = self.good
+            self.run_until(self.clock.t + timedelta(hours=1), 10)
+        self.assertEqual(self.said, [])
+
+    def test_never_at_night(self):
+        self.run_until(at(23, 0), 10)
+        self.trains.boards = {"S01066": Unavailable("ViaggiaTreno")}
+        self.run_until(at(8, 50, 27), 10)
+        self.assertEqual(self.said, [])
+        self.run_until(at(9, 10, 27), 10)
+        self.assertEqual(len(self.said), 1)
+
+    def test_the_routes_too_though_they_are_asked_once_a_day(self):
+        self.routes.down = Unavailable("Transitous")
+        self.run_until(at(23, 0, 28), 10)
+        self.assertEqual(len(self.said), 1)
+        self.assertIn("Transitous</b> non risponde da due giorni: potrei non trovare i percorsi", self.said[0].text)
+
+    def test_not_lost_if_telegram_is_out_of_reach(self):
+        def refuse(reply):
+            raise ConnectionError
+        self.trains.boards = {"S01066": Unavailable("ViaggiaTreno")}
+        self.watcher.say = refuse
+        self.run_until(at(20, 0, 26), 10)
+        self.watcher.say = self.said.append
+        self.run_until(at(20, 10, 26), 10)
+        self.assertEqual(len(self.said), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

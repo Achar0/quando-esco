@@ -187,6 +187,10 @@ NO_DEPARTURES = "Nothing leaves in the next few hours."
 MARKS = "✓ on time. No mark means it's the timetable only."
 ONLY_FIRST = "These are the {n} lines that leave first."
 NO_DELAYS_NOW = "One of the sources of delays isn't answering."
+SILENT = "😕 <b>{service}</b> hasn't answered for two days: {so}. If it's still like this in a few days, the bot needs an update."
+SILENT_TRAINS = "I can't see how late the trains are, and I'm not writing it down"
+SILENT_ROUTES = "I may not find routes, not even for your lessons"
+HEARD_AGAIN = "✅ <b>{service}</b> answers again."
 
 # ---------- delays ----------
 DELAYS = "<b>Your trains</b>, last {days} days"
