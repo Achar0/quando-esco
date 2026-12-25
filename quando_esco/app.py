@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from . import agenda, asking
+from . import agenda, asking, strikes
 from .asking import Ask
 from .lang import FIRST, LANGS
 from .lessons import Lessons
@@ -38,6 +38,7 @@ MODES = ("SUBWAY", "SUBURBAN", "REGIONAL_RAIL", "TRAM", "BUS")
 WALKS = ((0, 2, 3, 5), (7, 10, 15))    # minutes offered as buttons
 REMINDS = ((5, 10, 15), (20, 30))
 NAME_LIMIT = 30
+AREAS = 200                            # points whose province is remembered
 
 
 # Commands work in every language at any time: {"partenze": "departures", "departures": "departures", ...}
@@ -48,6 +49,7 @@ WORDS |= {plain(label): what for w in LANGS.values() for label, what in ((w.MENU
 WORDS |= {plain(text): "city" for w in LANGS.values() for text in w.CHANGE_CITY}
 HELLO = {plain(word) for w in LANGS.values() for word in w.HELLO}
 THANKS = {plain(word) for w in LANGS.values() for word in w.THANKS}
+STRIKES = {plain(word) for w in LANGS.values() for word in w.STRIKE_WORDS}
 
 
 @dataclass
@@ -95,12 +97,13 @@ class Wanted:
 
 class App:
     """home: the one of the set-up, with the minutes on foot. None if there isn't one.
-    others: more sources of delays. city: where the set-up home is, used until another one is chosen."""
+    others: more sources of delays. city: where the set-up home is, used until another one is chosen.
+    strikes: the list of the strikes, None to do without."""
 
-    def __init__(self, store, routes, trains, home, radius, stations, now, others=(), city=MILAN, read_calendar=agenda.read):
+    def __init__(self, store, routes, trains, home, radius, stations, now, others=(), city=MILAN, read_calendar=agenda.read, strikes=None):
         self.store, self.routes, self.trains, self.clock = store, routes, trains, now
         self.given, self.radius, self.stations, self.first_city = home, radius, stations, city
-        self.others = others
+        self.others, self.strikes = others, strikes
         self.sources = [trains, *others]               # a new trip comes with Transitous's delays inside
         self.sources_again = [trains, routes, *others]
         self.lock = threading.RLock()          # the watcher asks for alternatives from its own thread
@@ -257,6 +260,8 @@ class App:
         if what == "delays":
             since = self.now().date() - timedelta(days=30)
             return [Reply(self.say.delays([r for s in self.stations for r in self.store.summary(s, since)], 30))]
+        if what == "strikes":
+            return [self.strikes_card()]
         if what == "settings":
             return [self.settings()]
         if what == "language":
@@ -694,7 +699,7 @@ class App:
         usual = {leg.train: self.store.usual(leg.train, station_code(leg.origin_id)) for leg in t.rides if leg.train}
         followed = self.is_followed(t)
         text = self.say.trip(t, q.a, q.b, self.now(), q.when if q.arrive else None, self.is_soon(t), usual, q.title,
-                             self.remind if followed else 0, q.checked)
+                             self.remind if followed else 0, q.checked, self.strikes_on(t))
         hour, refresh = (w.B_HOUR, f"hours:{n}"), (w.B_REFRESH, f"refresh:{n}")
         if more:
             keep = [(w.B_SAVE, f"save:{n}")] if not any(p == q.b for _, p in self.saved()) else []
@@ -803,7 +808,7 @@ class App:
         now, t = self.now(), self.live(unpack(f["trip"]), again=True)
         wanted = datetime.fromisoformat(f["when"]) if f["when"] else None
         text = self.say.trip(t, Place(**f["a"]), Place(**f["b"]), now, wanted, self.is_soon(t), title=f.get("title", ""),
-                             followed=self.remind, checked=now)
+                             followed=self.remind, checked=now, strikes=self.strikes_on(t))
         return Reply(text, [[(w.B_REFRESH, "trip:"), (w.B_STOP, "stop:0")]], edit, toast=w.DONE if edit else "")
 
     def tap_trip(self, *_):
@@ -823,6 +828,61 @@ class App:
                 return [Reply(self.say.w.NO_INSTEAD)]
             self.question = self.ask("", a, b, when, when is not None, good, self.say.w.INSTEAD)
             return [self.card(self.question)]
+
+    # ---------- strikes ----------
+    def area(self, lat, lon):
+        """(region, province) of a point in Italy, ("", "") abroad, None if nobody knows. Asked once for each square kilometre."""
+        key, areas = f"{lat:.2f},{lon:.2f}", self.store.get("areas") or {}
+        if key not in areas:
+            try:
+                found = self.routes.area_at(round(lat, 2), round(lon, 2))
+            except Unavailable:
+                found = None
+            if not found:
+                return None
+            areas = dict(list(areas.items())[1 - AREAS:]) | {key: found}
+            self.store.set("areas", areas)
+        return tuple(areas[key])
+
+    def strikes_on(self, *trips):
+        """The ones that touch these trips: that kind of transport, there, at that hour."""
+        found, areas = [], set()
+        coming = self.strikes.coming() if self.strikes else []
+        for leg in (leg for t in trips if t for leg in t.rides if leg.at):
+            near = [s for s in coming if strikes.kind(leg.mode) in s.kinds and s.during(leg.start, leg.end)]
+            area = near and self.area(*leg.at)
+            if area:
+                areas.add(area)
+                found += [s for s in near if s.near(*area)]
+        return strikes.told(found, areas)
+
+    def strikes_near(self, places, day=None):
+        """Around these places, on that day or from today on. None: nobody knows in which province they are."""
+        coming = [s for s in (self.strikes.coming() if self.strikes else []) if not day or s.on(day)]
+        areas = {self.area(p.lat, p.lon) for p in places if p} if coming else {}
+        if areas == {None}:
+            return None
+        areas = {a for a in areas if a}
+        return strikes.told([s for s in coming if any(s.near(*a) for a in areas)], areas)
+
+    def strikes_card(self, edit=False):
+        w, city = self.say.w, self.city
+        again = [[(w.B_RETRY, "strikes:")]]
+        area = self.area(city.lat, city.lon)
+        if not self.strikes or area == ("", ""):
+            return Reply(w.STRIKES_ITALY, (), edit)
+        if not self.strikes.fresh():
+            try:
+                self.strikes.read()
+            except Unavailable as e:
+                return Reply(self.say.down(e), again, edit)
+        found = self.strikes_near([city])
+        if found is None:
+            return Reply(self.say.down(self.routes.name), again, edit)
+        return Reply(self.say.strikes(found, city, self.now(), self.strikes.read_at), (), edit)
+
+    def tap_strikes(self, *_):
+        return [self.strikes_card(edit=True)]
 
     # ---------- places ----------
     def saved(self):
@@ -1030,6 +1090,8 @@ def command(text):
         return WORDS[plain(text)], ""
     if WORDS.get(first.lower()) == "departures":
         return "departures", rest.strip()
+    if STRIKES & set(plain(text).split()):       # "c'è sciopero domani?"
+        return "strikes", ""
     return "", ""
 
 

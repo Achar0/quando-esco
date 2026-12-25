@@ -153,7 +153,8 @@ class Lessons:
         tell = [(w.B_TELL_SPOT, f"tell:{self.keep([lost])}:0")] if lost else [(w.B_SET_HOME, "home:set")] if p.why == "home" else []
         off = day in (self.store.get("off") or [])
         rows = [ways, tell, [(w.B_GOING, f"dayon:{day}") if off else (w.B_NOT_GOING, f"dayoff:{day}")]]
-        return Reply(self.say.day_plan(p, self.app.now(), 0 if quiet else self.app.remind), [row for row in rows if row])
+        strikes = self.app.strikes_on(p.go, p.back) if p.go or p.back else self.app.strikes_near([p.home, p.first, p.last], p.date) or []
+        return Reply(self.say.day_plan(p, self.app.now(), 0 if quiet else self.app.remind, strikes), [row for row in rows if row])
 
     def tap_way(self, side, value, *_):
         """The whole trip, looked up again: delays change, and after a restart the old one isn't in memory."""
@@ -212,6 +213,9 @@ class Lessons:
         out = [say.w.WEEK]
         for day, items in days.items():
             out += ["", f"<b>{say.date(day, self.app.now())}</b>" + " 🚫" * self.quiet(day), *(say.lesson_row(x) for x in items)]
+            strikes = self.app.strikes_near([self.where(x) for x in items], day)
+            if strikes:
+                out.append(say.w.WEEK_STRIKE.format(who=esc(", ".join(say.stopped(s) for s in strikes))))
         if not days:
             out += ["", say.w.NEXT_LESSON.format(lesson=say.lesson(coming[0]))]
         return Reply("\n".join(out))

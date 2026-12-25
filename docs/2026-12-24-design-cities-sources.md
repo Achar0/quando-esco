@@ -16,7 +16,7 @@ Tried on 24 December 2026.
 | Italo | Delays of Italo trains | Italy | No: the route service doesn't propose Italo trains, so there's nothing to check |
 | Trenord's app | Delays | Lombardy | No: its answers are encrypted on purpose |
 | ATM's app | Waiting times | Milan | No: behind an anti-bot filter |
-| Ministry of Transport | Strikes | Italy | Not now: feed and open data were both down |
+| [Ministry of Transport](https://scioperi.mit.gov.it/scioperi) | Strikes | Italy | Yes, since 25 December: the old feed had only moved. The new one holds the twenty oldest announcements, so the bot reads the page, where every row has its fields as attributes |
 | [BusOne](https://proxy.busone.app/) | Live data of about 40 Italian operators | Italy | Not directly: it hands out whole networks at once. Its data belongs in Transitous, where it can be used by everybody |
 
 ## Comparing them

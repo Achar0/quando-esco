@@ -11,6 +11,7 @@ from .model import ROME, City, Place, local
 from .panel import Panel
 from .routes import Routes
 from .store import Store
+from .strikes import Strikes
 from .telegram import Chat
 from .texts import HOME
 from .trains import Trains
@@ -48,7 +49,8 @@ def main():
     data = os.environ.get("DATA_DIR", "data")
     store = Store(os.path.join(data, "quando-esco.db"))
     routes, trains = Routes(contact, now=now), Trains(now=now)
-    app = App(store, routes, trains, home, int(os.environ.get("HOME_RADIUS", "250")), stations, now, [HelloBus(now=now)], city)
+    app = App(store, routes, trains, home, int(os.environ.get("HOME_RADIUS", "250")), stations, now, [HelloBus(now=now)], city,
+              strikes=Strikes(now))
     chat = Chat(token, store, app, log=log)
     watcher = Watcher(store, routes, trains, app, chat.say, now, log, Panel(app, os.path.join(data, "share")))
 

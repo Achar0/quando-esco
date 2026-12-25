@@ -300,7 +300,8 @@ class SpoiledAnswersTest(unittest.TestCase):
             for ask in (lambda: routes("plan", "plan_roma_bus", "plan_bologna_roma").plan(a, b, at(20), False),
                         lambda: routes("stoptimes").departures("", 300, 80, (45.46, 9.19)), lambda: routes("trip_live").check(bus),
                         lambda: routes("geocode", "geocode_roma").find("Roma"), lambda: routes("cities_paris").cities("Paris"),
-                        lambda: routes("reverse_roma").city_at(41.9, 12.5), lambda: rail.check(suburban),
+                        lambda: routes("reverse_roma").city_at(41.9, 12.5), lambda: routes("reverse_roma").area_at(41.9, 12.5),
+                        lambda: rail.check(suburban),
                         lambda: Trains(get=give("board"), now=clock).board("S01066")):
                 try:
                     answered += bool(ask())

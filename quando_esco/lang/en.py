@@ -11,6 +11,7 @@ COMMANDS = {
     "lessons": ("lessons", "Calendar, exams, buildings, pause"),
     "trip": ("trip", "The trip I'm following"),
     "delays": ("delays", "How your trains are doing"),
+    "strikes": ("strikes", "Public transport strikes ahead, in Italy"),
     "city": ("city", "Change city"),
     "settings": ("settings", "City, home, language, reminders"),
     "help": ("help", "What you can ask me"),
@@ -19,6 +20,7 @@ SHORTCUTS = {"home": "home", "stop": "stop", "language": "language", "today": "t
 CHANGE_CITY = ("change city", "another city", "switch city")
 HELLO = ("hi", "hello", "hey", "good morning", "good afternoon", "good evening")
 THANKS = ("thanks", "thank you", "thanks a lot", "ok thanks", "perfect", "great", "cool", "ok")
+STRIKE_WORDS = ("strike", "strikes")
 
 # ---------- the four buttons under the text field ----------
 MENU_HOME = "🏠 Home"
@@ -190,6 +192,7 @@ NO_DELAYS_NOW = "One of the sources of delays isn't answering."
 SILENT = "😕 <b>{service}</b> hasn't answered for two days: {so}. If it's still like this in a few days, the bot needs an update."
 SILENT_TRAINS = "I can't see how late the trains are, and I'm not writing it down"
 SILENT_ROUTES = "I may not find routes, not even for your lessons"
+SILENT_STRIKES = "I no longer know about strikes"
 HEARD_AGAIN = "✅ <b>{service}</b> answers again."
 
 # ---------- delays ----------
@@ -198,6 +201,25 @@ DELAYS_ROW = "{percent}% at least 5 min late, out of {seen}"
 DELAYS_CANCELLED = ("1 cancelled", "{n} cancelled")
 NO_HISTORY = "I've only just started writing down delays. Try again in a few days."
 TRAIN = "Train"
+
+# ---------- strikes ----------
+STRIKE = "🪧 <b>{what} strike</b>{who}: {hours}."
+STRIKE_OF = {"local": "Metro, tram and bus", "rail": "Train", "both": "Public transport"}
+STRIKE_WHAT = {"local": "metro, trams and buses", "rail": "trains", "both": "public transport"}
+STRIKE_ALL_DAY = "all day"
+STRIKE_HOURS = "{n} hours, the company decides which"
+STRIKE_NO_HOURS = "the company decides the hours"
+STRIKE_FROM = "from {start} to {end}"
+STRIKE_FROM_DAY = "from {start} on {day} to {end} on {last}"
+STRIKE_TO_CLOSE = "from {start} to the last run"
+STRIKE_AND = " and "
+STRIKE_BUT = "Not on strike: {who}."
+STRIKE_SAFE = {"rail": "Commuter trains are guaranteed 6–9 and 18–21, on working days.",
+               "atm": "ATM guarantees the service until 8:45 and from 15 to 18."}
+STRIKES = "🪧 <b>Strikes ahead</b> near {city}"
+NO_STRIKES = "👍 No public transport strikes ahead near {city}."
+STRIKES_SOURCE = "From the Italian Ministry of Transport, read at {time}. A strike can still be called off."
+STRIKES_ITALY = "I only know about strikes in Italy."
 
 # ---------- places ----------
 PLACES = "⭐ <b>Your places</b>\nTap where you want to go: I'll tell you how to get there now."
@@ -284,6 +306,7 @@ DAY_REMIND = "🔔 I'll write to you {n} min before you leave."
 DAY_OFF = "🚫 {day}: all right, I won't write to you."
 DAY_ON = "All right, I'll write to you."
 WEEK = "📅 <b>The next days</b>"
+WEEK_STRIKE = "🪧 strike: {who}"
 BACK_HOME = "Way back"
 LEAVE_MOVED = "🔄 <b>Change of plan: leave at {new}</b>, not at {old}."
 

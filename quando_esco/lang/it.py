@@ -11,6 +11,7 @@ COMMANDS = {
     "lessons": ("lezioni", "Calendario, esami, edifici, pausa"),
     "trip": ("viaggio", "Il viaggio che sto seguendo"),
     "delays": ("ritardi", "Come vanno i tuoi treni"),
+    "strikes": ("scioperi", "Gli scioperi dei mezzi in arrivo"),
     "city": ("citta", "Cambia città"),
     "settings": ("impostazioni", "Città, casa, lingua, avvisi"),
     "help": ("aiuto", "Cosa puoi chiedermi"),
@@ -19,6 +20,7 @@ SHORTCUTS = {"home": "casa", "stop": "basta", "language": "lingua", "today": "og
 CHANGE_CITY = ("cambia città", "cambio città", "altra città")
 HELLO = ("ciao", "salve", "ehi", "hey", "buongiorno", "buonasera", "buon pomeriggio")
 THANKS = ("grazie", "grazie mille", "ok grazie", "perfetto", "perfetto grazie", "ottimo", "ok", "va bene")
+STRIKE_WORDS = ("sciopero", "scioperi")
 
 # ---------- the four buttons under the text field ----------
 MENU_HOME = "🏠 Casa"
@@ -190,6 +192,7 @@ NO_DELAYS_NOW = "Una delle fonti dei ritardi ora non risponde."
 SILENT = "😕 <b>{service}</b> non risponde da due giorni: {so}. Se tra qualche giorno è ancora così, il bot va aggiornato."
 SILENT_TRAINS = "non vedo i ritardi dei treni e non li segno"
 SILENT_ROUTES = "potrei non trovare i percorsi, nemmeno per le lezioni"
+SILENT_STRIKES = "non so più se ci sono scioperi"
 HEARD_AGAIN = "✅ <b>{service}</b> risponde di nuovo."
 
 # ---------- delays ----------
@@ -198,6 +201,25 @@ DELAYS_ROW = "{percent}% con almeno 5 min di ritardo, su {seen}"
 DELAYS_CANCELLED = ("1 cancellato", "{n} cancellati")
 NO_HISTORY = "Ho appena iniziato a segnare i ritardi. Riprova tra qualche giorno."
 TRAIN = "Treno"
+
+# ---------- strikes ----------
+STRIKE = "🪧 <b>Sciopero {what}</b>{who}: {hours}."
+STRIKE_OF = {"local": "di metro, tram e bus", "rail": "dei treni", "both": "dei mezzi"}
+STRIKE_WHAT = {"local": "metro, tram e bus", "rail": "treni", "both": "mezzi pubblici"}
+STRIKE_ALL_DAY = "tutto il giorno"
+STRIKE_HOURS = "{n} ore, gli orari li decide l'azienda"
+STRIKE_NO_HOURS = "gli orari li decide l'azienda"
+STRIKE_FROM = "dalle {start} alle {end}"
+STRIKE_FROM_DAY = "dalle {start} di {day} alle {end} di {last}"
+STRIKE_TO_CLOSE = "dalle {start} a fine servizio"
+STRIKE_AND = " e "
+STRIKE_BUT = "Non sciopera: {who}."
+STRIKE_SAFE = {"rail": "Garantiti i treni dei pendolari: 6–9 e 18–21, nei giorni feriali.",
+               "atm": "ATM garantisce il servizio fino alle 8:45 e dalle 15 alle 18."}
+STRIKES = "🪧 <b>Scioperi in arrivo</b> vicino a {city}"
+NO_STRIKES = "👍 Nessuno sciopero dei mezzi in arrivo vicino a {city}."
+STRIKES_SOURCE = "Dal Ministero dei Trasporti, letto alle {time}. Uno sciopero può ancora essere revocato."
+STRIKES_ITALY = "Gli scioperi li conosco solo in Italia."
 
 # ---------- places ----------
 PLACES = "⭐ <b>I tuoi posti</b>\nTocca dove vuoi andare: ti dico come arrivarci adesso."
@@ -284,6 +306,7 @@ DAY_REMIND = "🔔 Ti scrivo {n} min prima di uscire."
 DAY_OFF = "🚫 {day}: va bene, non ti scrivo."
 DAY_ON = "Va bene, ti scrivo."
 WEEK = "📅 <b>I prossimi giorni</b>"
+WEEK_STRIKE = "🪧 sciopero: {who}"
 BACK_HOME = "Ritorno"
 LEAVE_MOVED = "🔄 <b>Cambio di programma: esci alle {new}</b>, non alle {old}."
 

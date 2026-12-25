@@ -29,7 +29,7 @@ class Watcher:
         self.looked = set()                       # (day, number) already checked for a cancellation
 
     def tick(self):
-        for job in (self.record, self.days, self.follow, self.silence, self.show):
+        for job in (self.record, self.days, self.follow, self.silence, self.show, self.strikes):
             try:
                 job()
             except Unavailable as e:
@@ -44,6 +44,12 @@ class Watcher:
     def show(self):
         if self.panel:
             self.panel.tick()
+
+    def strikes(self):
+        """The last job: if the Ministry is slow, nothing else waits."""
+        source = self.app.strikes
+        if source and source.due():
+            self.hear(source, source.read)
 
     # ---------- delays of every train at the home station ----------
     def record(self):
@@ -117,7 +123,7 @@ class Watcher:
                 self.say(Reply(w.HEARD_AGAIN.format(service=name)))
                 del silent[name]
             elif not x["told"] and now - datetime.fromisoformat(x["since"]) >= SILENT:
-                so = w.SILENT_TRAINS if name == self.trains.name else w.SILENT_ROUTES
+                so = {self.trains.name: w.SILENT_TRAINS, self.routes.name: w.SILENT_ROUTES}.get(name, w.SILENT_STRIKES)
                 self.say(Reply(w.SILENT.format(service=name, so=so)))
                 x["told"] = True
             self.store.set("silent", silent)      # after the message: if Telegram is out of reach, the next minute tries again
@@ -141,7 +147,7 @@ class Watcher:
         if remind:
             f["reminded"] = True
             if now <= t.leave:
-                self.say(Reply(self.titled(f, self.app.say.reminder(t, now)), self.stop()))
+                self.say(Reply(self.titled(f, self.app.say.reminder(t, now, self.app.strikes_on(t))), self.stop()))
                 f["told"] = self.known(t, f["told"])
                 self.save(f, f)            # said: if the next message fails, this one isn't repeated
                 self.changed(f, t, [], now)

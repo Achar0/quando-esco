@@ -414,6 +414,19 @@ class Routes:
             return City(name=town, lat=round(lat, 2), lon=round(lon, 2), tz=tz, area=area)
         return None
 
+    def area_at(self, lat: float, lon: float) -> tuple[str, str] | None:
+        """(region, province) of a point in Italy, in Italian. ("", "") abroad, None if there's nothing around to tell from."""
+        raw = self._call("/v1/reverse-geocode", {"place": f"{lat},{lon}", "language": "it"})
+        if not isinstance(raw, list):
+            raise Unavailable(self.name)
+        items = [item for item in raw if isinstance(item, dict) and item.get("country")]
+        for item in items:
+            named = _named_areas(item.get("areas"))
+            region, province = (next((x["name"].strip() for x in named if x.get("adminLevel") == level), "") for level in (4, 6))
+            if item["country"] == "IT" and region:
+                return region, province
+        return ("", "") if items else None
+
     def plan(
         self,
         a: Place,
