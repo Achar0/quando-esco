@@ -1,9 +1,16 @@
-FROM python:3.13-slim
+FROM python:3.14-slim AS base
 WORKDIR /app
-# Only the library that reads calendars. The hashes make sure that it's the same code that was tried
-COPY requirements.txt .
-RUN pip install --no-cache-dir --no-deps --require-hashes -r requirements.txt
+
+# The libraries, exactly the ones in uv.lock: uv checks their hashes
+FROM ghcr.io/astral-sh/uv:0.14 AS uv
+FROM base AS libraries
+COPY --from=uv /uv /bin/
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --no-cache --no-python-downloads
+
+FROM base
+COPY --from=libraries /app/.venv ./.venv
 COPY quando_esco ./quando_esco
-ENV DATA_DIR=/data PYTHONDONTWRITEBYTECODE=1
+ENV PATH=/app/.venv/bin:$PATH DATA_DIR=/data PYTHONDONTWRITEBYTECODE=1
 USER 1000:10
 CMD ["python", "-u", "-m", "quando_esco"]
