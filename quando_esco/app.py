@@ -8,7 +8,7 @@ import threading
 import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, replace
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from . import agenda, asking, strikes
@@ -20,6 +20,7 @@ from .model import City, Leg, Place, Reading, Reply, Trip, Unavailable
 from .routes import station_code
 from .texts import HERE, HOME, ROAD, Say, clock, esc
 from .tools import distance, in_rows, is_home, numbers, plain
+from .weather import outdoors
 
 LIVE_AHEAD = timedelta(hours=2)        # further ahead today's delays say nothing
 POSITION_LASTS = timedelta(minutes=30)
@@ -98,12 +99,13 @@ class Wanted:
 class App:
     """home: the one of the set-up, with the minutes on foot. None if there isn't one.
     others: more sources of delays. city: where the set-up home is, used until another one is chosen.
-    strikes: the list of the strikes, None to do without."""
+    strikes, weather: the list of the strikes and the forecast, None to do without."""
 
-    def __init__(self, store, routes, trains, home, radius, stations, now, others=(), city=MILAN, read_calendar=agenda.read, strikes=None):
+    def __init__(self, store, routes, trains, home, radius, stations, now, others=(), city=MILAN, read_calendar=agenda.read, strikes=None,
+                 weather=None):
         self.store, self.routes, self.trains, self.clock = store, routes, trains, now
         self.given, self.radius, self.stations, self.first_city = home, radius, stations, city
-        self.others, self.strikes = others, strikes
+        self.others, self.strikes, self.weather = others, strikes, weather
         self.sources = [trains, *others]               # a new trip comes with Transitous's delays inside
         self.sources_again = [trains, routes, *others]
         self.lock = threading.RLock()          # the watcher asks for alternatives from its own thread
@@ -699,7 +701,7 @@ class App:
         usual = {leg.train: self.store.usual(leg.train, station_code(leg.origin_id)) for leg in t.rides if leg.train}
         followed = self.is_followed(t)
         text = self.say.trip(t, q.a, q.b, self.now(), q.when if q.arrive else None, self.is_soon(t), usual, q.title,
-                             self.remind if followed else 0, q.checked, self.strikes_on(t))
+                             self.remind if followed else 0, q.checked, self.strikes_on(t), self.rain_on(t, q.b))
         hour, refresh = (w.B_HOUR, f"hours:{n}"), (w.B_REFRESH, f"refresh:{n}")
         if more:
             keep = [(w.B_SAVE, f"save:{n}")] if not any(p == q.b for _, p in self.saved()) else []
@@ -808,7 +810,7 @@ class App:
         now, t = self.now(), self.live(unpack(f["trip"]), again=True)
         wanted = datetime.fromisoformat(f["when"]) if f["when"] else None
         text = self.say.trip(t, Place(**f["a"]), Place(**f["b"]), now, wanted, self.is_soon(t), title=f.get("title", ""),
-                             followed=self.remind, checked=now, strikes=self.strikes_on(t))
+                             followed=self.remind, checked=now, strikes=self.strikes_on(t), rain=self.rain_for(f, t))
         return Reply(text, [[(w.B_REFRESH, "trip:"), (w.B_STOP, "stop:0")]], edit, toast=w.DONE if edit else "")
 
     def tap_trip(self, *_):
@@ -883,6 +885,21 @@ class App:
 
     def tap_strikes(self, *_):
         return [self.strikes_card(edit=True)]
+
+    # ---------- rain and snow ----------
+    def rain(self, moments):
+        return self.weather.worst(moments) if self.weather else None
+
+    def rain_on(self, t, b):
+        """What `Say.rain` wants, for one trip."""
+        return {"": self.rain(outdoors(t, b))}
+
+    def rain_for(self, f, t):
+        """For the followed trip. Going to a lesson, the whole day counts: later the umbrella would be at home."""
+        b = Place(**f["b"])
+        if not f.get("lesson") or is_home(b):
+            return self.rain_on(t, b)
+        return self.lessons.rain_around(date.fromisoformat(f["lesson"].split()[0]), t)
 
     # ---------- places ----------
     def saved(self):

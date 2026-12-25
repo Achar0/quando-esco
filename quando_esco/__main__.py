@@ -16,6 +16,7 @@ from .telegram import Chat
 from .texts import HOME
 from .trains import Trains
 from .watcher import Watcher
+from .weather import Weather
 
 
 def now():
@@ -50,7 +51,7 @@ def main():
     store = Store(os.path.join(data, "quando-esco.db"))
     routes, trains = Routes(contact, now=now), Trains(now=now)
     app = App(store, routes, trains, home, int(os.environ.get("HOME_RADIUS", "250")), stations, now, [HelloBus(now=now)], city,
-              strikes=Strikes(now))
+              strikes=Strikes(now), weather=Weather(now))
     chat = Chat(token, store, app, log=log)
     watcher = Watcher(store, routes, trains, app, chat.say, now, log, Panel(app, os.path.join(data, "share")))
 

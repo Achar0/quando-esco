@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from quando_esco.model import City, Leg, Place, Trip
 from quando_esco.strikes import Strikes
 from quando_esco.trains import Trains
+from quando_esco.weather import Weather
 
 ROME = ZoneInfo("Europe/Rome")
 HOME = Place("@home", 45.4642, 9.19, "", "it-Lombardia-ATM_DUOMO M1")
@@ -148,6 +149,16 @@ def strikes(now, *rows):
     found = Strikes(now, lambda url, service: listed(*rows))
     found.read()
     return found
+
+
+def weather(now, *wet, chance=70, mm=1.5, snow=False):
+    """The real thing with a made-up forecast, the same everywhere: dry, but for the hours that end at these times."""
+    first = now().replace(minute=0) - timedelta(hours=1)
+    hours = [first + timedelta(hours=n) for n in range(80)]
+    water = [mm if t in wet else 0.0 for t in hours]
+    answer = {"hourly": {"time": [int(t.timestamp()) for t in hours], "precipitation_probability": [chance if t in wet else 5 for t in hours],
+                         "precipitation": water, "snowfall": [x * 0.7 if snow else 0.0 for x in water]}}
+    return Weather(now, lambda url, service, timeout: answer)
 
 
 def _give(value):

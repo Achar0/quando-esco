@@ -193,6 +193,7 @@ SILENT = "😕 <b>{service}</b> hasn't answered for two days: {so}. If it's stil
 SILENT_TRAINS = "I can't see how late the trains are, and I'm not writing it down"
 SILENT_ROUTES = "I may not find routes, not even for your lessons"
 SILENT_STRIKES = "I no longer know about strikes"
+SILENT_WEATHER = "I no longer know when you need an umbrella"
 HEARD_AGAIN = "✅ <b>{service}</b> answers again."
 
 # ---------- delays ----------
@@ -220,6 +221,11 @@ STRIKES = "🪧 <b>Strikes ahead</b> near {city}"
 NO_STRIKES = "👍 No public transport strikes ahead near {city}."
 STRIKES_SOURCE = "From the Italian Ministry of Transport, read at {time}. A strike can still be called off."
 STRIKES_ITALY = "I only know about strikes in Italy."
+
+# ---------- rain and snow ----------
+RAIN = "☔ <b>Take an umbrella</b>: rain is likely{way} ({n}%)."
+SNOW = "❄️ <b>Snow is likely</b>{way} ({n}%)."
+RAIN_WAY = {"go": " on the way there", "back": " on the way back", "both": " both ways"}
 
 # ---------- places ----------
 PLACES = "⭐ <b>Your places</b>\nTap where you want to go: I'll tell you how to get there now."

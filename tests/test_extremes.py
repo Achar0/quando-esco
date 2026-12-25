@@ -24,7 +24,8 @@ from quando_esco.telegram import TEXT_LIMIT
 from quando_esco.texts import cut
 from quando_esco.trains import Board, Trains
 from quando_esco.watcher import Watcher
-from tests.helpers import BOVISA, FLORENCE, HOME, HONG_KONG, ISOLA, ROME, Clock, FakeRoutes, FakeTrains, at, train, usual_trip
+from quando_esco.weather import Weather
+from tests.helpers import BOVISA, FLORENCE, HOME, HONG_KONG, ISOLA, ROME, Clock, FakeRoutes, FakeTrains, at, train, usual_trip, weather
 from tests.test_app import Base, live
 
 FIXTURES = {p.stem: json.loads(p.read_text()) for p in (Path(__file__).parent / "fixtures").glob("*.json")}
@@ -302,7 +303,8 @@ class SpoiledAnswersTest(unittest.TestCase):
                         lambda: routes("geocode", "geocode_roma").find("Roma"), lambda: routes("cities_paris").cities("Paris"),
                         lambda: routes("reverse_roma").city_at(41.9, 12.5), lambda: routes("reverse_roma").area_at(41.9, 12.5),
                         lambda: rail.check(suburban),
-                        lambda: Trains(get=give("board"), now=clock).board("S01066")):
+                        lambda: Trains(get=give("board"), now=clock).board("S01066"),
+                        lambda: Weather(clock, give("forecast_london", "forecast_livigno")).read(51.5, -0.1)):
                 try:
                     answered += bool(ask())
                 except Unavailable:
@@ -313,7 +315,7 @@ class SpoiledAnswersTest(unittest.TestCase):
         dice = random.Random(24)
         kinds = {"/v5/plan": ["plan", "plan_roma_bus", "plan_bologna_roma"], "/v5/stoptimes": ["stoptimes"], "/v5/trip": ["trip_live"],
                  "/v1/reverse-geocode": ["reverse_roma"], "/v1/geocode": ["geocode", "geocode_roma", "cities_paris"],
-                 "andamentoTreno": ["train", "train_av"], "partenze": ["board"]}
+                 "andamentoTreno": ["train", "train_av"], "partenze": ["board"], "open-meteo": ["forecast"]}
         answers = {path: [FIXTURES[name] for stem in names for name in FIXTURES if name == stem or name.startswith(stem + "_")]
                    for path, names in kinds.items()}
         for path, found in answers.items():
@@ -339,7 +341,7 @@ class SpoiledAnswersTest(unittest.TestCase):
             for turn in range(250):
                 clock.t += timedelta(minutes=2)
                 routes, trains = Routes("test", get=get, now=clock, daily_limit=10**6), Trains(get=get, get_text=get_text, now=clock)
-                app = App(store, routes, trains, HOME, 250, ["S01066"], clock, [HelloBus(get_text=get_text, now=clock)])
+                app = App(store, routes, trains, HOME, 250, ["S01066"], clock, [HelloBus(get_text=get_text, now=clock)], weather=Weather(clock, get))
                 asked = ("Isola", "da Roma a Bologna alle 21", "partenze", "partenze Cadorna", "/citta Paris", "/citta Roma", "/viaggio")
                 replies = app.text(dice.choice(asked))
                 for reply in replies + app.position(41.9, 12.5):
@@ -391,6 +393,8 @@ class MonkeyTest(unittest.TestCase):
         for step in range(700):
             if app is None or dice.random() < 0.02:
                 app = App(store, routes, trains, given, 250, ["S01066"] if given else [], clock)
+                sky = weather(clock, *[clock.t.replace(minute=0) + timedelta(hours=n) for n in range(-1, 60) if dice.random() < 0.5], snow=dice.random() < 0.3)
+                app.weather = dice.choice((None, sky))
                 watcher = Watcher(store, routes, trains, app, said.append, clock,
                                   lambda *a: self.assertNotIn("failed", " ".join(map(str, a))))
             clock.t += timedelta(minutes=dice.choice((0, 0, 0, 1, 3, 12, 45)))

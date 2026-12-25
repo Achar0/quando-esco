@@ -7,6 +7,7 @@ from .live import arrival, problem
 from .model import Place, Reply, Unavailable
 from .routes import TRENORD
 from .texts import known
+from .weather import Weather
 
 RECORD_EVERY = timedelta(minutes=5)
 CHECK_EVERY = timedelta(minutes=3)
@@ -15,6 +16,7 @@ WORTH = 3                              # minutes a delay has to move to be worth
 NEVER_LEFT = timedelta(minutes=20)     # after this a train nobody has seen may be cancelled
 SILENT = timedelta(days=2)             # a source without an answer for this long: not a bad day, something has changed
 AWAKE = range(9, 21)                   # hours for a message that can wait
+FORECAST_EVERY = timedelta(hours=3)    # when nobody asks
 
 
 class Watcher:
@@ -24,12 +26,12 @@ class Watcher:
         self.store, self.routes, self.trains, self.app, self.panel = store, routes, trains, app, panel
         self.say, self.now, self.log = say, now, log
         self.daily = Daily(app, say, now)
-        self.recorded = self.checked = None
+        self.recorded = self.checked = self.forecast = None
         self.lines, self.lines_day = {}, None     # train number: "S9". The station board only says "REG"
         self.looked = set()                       # (day, number) already checked for a cancellation
 
     def tick(self):
-        for job in (self.record, self.days, self.follow, self.silence, self.show, self.strikes):
+        for job in (self.record, self.days, self.follow, self.silence, self.show, self.weather, self.strikes):
             try:
                 job()
             except Unavailable as e:
@@ -44,6 +46,13 @@ class Watcher:
     def show(self):
         if self.panel:
             self.panel.tick()
+
+    def weather(self):
+        """Read also when nobody asks: a forecast that has stopped answering looks like a dry week."""
+        now, source, city = self.now(), self.app.weather, self.app.city
+        if source and not (self.forecast and now - self.forecast < FORECAST_EVERY):
+            self.forecast = now
+            self.hear(source, lambda: source.read(city.lat, city.lon))
 
     def strikes(self):
         """The last job: if the Ministry is slow, nothing else waits."""
@@ -123,7 +132,7 @@ class Watcher:
                 self.say(Reply(w.HEARD_AGAIN.format(service=name)))
                 del silent[name]
             elif not x["told"] and now - datetime.fromisoformat(x["since"]) >= SILENT:
-                so = {self.trains.name: w.SILENT_TRAINS, self.routes.name: w.SILENT_ROUTES}.get(name, w.SILENT_STRIKES)
+                so = {self.trains.name: w.SILENT_TRAINS, self.routes.name: w.SILENT_ROUTES, Weather.name: w.SILENT_WEATHER}.get(name, w.SILENT_STRIKES)
                 self.say(Reply(w.SILENT.format(service=name, so=so)))
                 x["told"] = True
             self.store.set("silent", silent)      # after the message: if Telegram is out of reach, the next minute tries again
@@ -147,7 +156,7 @@ class Watcher:
         if remind:
             f["reminded"] = True
             if now <= t.leave:
-                self.say(Reply(self.titled(f, self.app.say.reminder(t, now, self.app.strikes_on(t))), self.stop()))
+                self.say(Reply(self.titled(f, self.app.say.reminder(t, now, self.app.strikes_on(t), self.app.rain_for(f, t))), self.stop()))
                 f["told"] = self.known(t, f["told"])
                 self.save(f, f)            # said: if the next message fails, this one isn't repeated
                 self.changed(f, t, [], now)
