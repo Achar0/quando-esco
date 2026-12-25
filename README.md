@@ -28,6 +28,8 @@ At 20:30 the evening before, it writes to you on its own:
 
 Then:
 
+- **Is the lesson really there?** At the Politecnico di Milano, the bot looks at the [public page of the booked rooms](https://onlineservices.polimi.it/spazi/spazi/controller/OccupazioniGiornoEsatto.do). It tells you if your room is empty at that hour, if the course is in another one, or if nothing at all is booked that day. It looks again before the reminder: a lesson cancelled in the morning is the first line you read.
+- **Between two lessons**, with at least 45 minutes to spare, it says which rooms of that building are free the whole time.
 - **An hour before you leave** it looks again, and tells you only if the time to leave has moved by 3 minutes or more.
 - **10 minutes before you leave** you get a reminder, with the delays known by then.
 - **Before the end of the last lesson** it watches your train home, and writes only if it's late or cancelled.
@@ -107,6 +109,7 @@ All sources are free and need no account. Tried on 24 and 25 December 2026:
 | Trains in Italy: delays, cancellations and platforms | ViaggiaTreno (unofficial) and Transitous | Work, matched by train number |
 | Buses in Bologna | [HelloBus](https://solweb.tper.it/) by TPER | Works: the hour at which the satellite expects the bus at your stop |
 | Rain and snow, for the next two days | [Open-Meteo](https://open-meteo.com/) | Works everywhere. The line appears from 50%, and only if some water is expected in that hour |
+| Rooms at the Politecnico di Milano | Its public page | Works. It doesn't know holidays, when every room looks free: the bot says so. A free room may still be locked |
 | Strikes in Italy | [Ministry of Transport](https://scioperi.mit.gov.it/scioperi) | Works. Written by hand: when the hours aren't simple, the bot shows them as they were written |
 
 When two sources know the same ride, the bot compares them:
@@ -140,6 +143,7 @@ The bot first asks which language you prefer. From then on its answers, buttons 
 | `/pausa` | `/pause` | No messages about lessons for a while |
 | `/viaggio` | `/trip` | The trip it's following |
 | `/ritardi` | `/delays` | How the trains at your station did in the last 30 days |
+| `/aule` | `/rooms` | Rooms free now at the Politecnico di Milano (Città Studi and Bovisa), and until when |
 | `/scioperi` | `/strikes` | The public transport strikes ahead near your city, in Italy |
 | `/citta` | `/city` | Change city |
 | `/impostazioni` | `/settings` | City, home, language, when to be reminded |
@@ -180,7 +184,7 @@ Where a new version comes from:
 
 To go back, put the first seven characters of an older commit after the colon in `compose.yaml`, as in `ghcr.io/achar0/quando-esco:0123abc`, then `docker compose up -d`. The [list of images](https://github.com/Achar0/quando-esco/pkgs/container/quando-esco) has them all.
 
-If a service changes its answers, nothing here turns red, because the tests use saved ones. The bot says in the chat which source has stopped answering, and `docker compose logs` has the details. The code of each source is in its own file: [`routes.py`](quando_esco/routes.py) for Transitous, [`trains.py`](quando_esco/trains.py) for ViaggiaTreno, [`hellobus.py`](quando_esco/hellobus.py) for Bologna, [`strikes.py`](quando_esco/strikes.py) for the Ministry, [`weather.py`](quando_esco/weather.py) for Open-Meteo.
+If a service changes its answers, nothing here turns red, because the tests use saved ones. The bot says in the chat which source has stopped answering, and `docker compose logs` has the details. The code of each source is in its own file: [`routes.py`](quando_esco/routes.py) for Transitous, [`trains.py`](quando_esco/trains.py) for ViaggiaTreno, [`hellobus.py`](quando_esco/hellobus.py) for Bologna, [`strikes.py`](quando_esco/strikes.py) for the Ministry, [`weather.py`](quando_esco/weather.py) for Open-Meteo, [`rooms.py`](quando_esco/rooms.py) for the Politecnico.
 
 ## Privacy
 
@@ -190,6 +194,7 @@ If a service changes its answers, nothing here turns red, because the tests use 
 - The route service receives stops and points on the map, never your calendar. An address written in it is searched only if you tap the button for it. A position you share is rounded to about 100 metres first, also when you use it to say where home is.
 - The list of strikes is downloaded whole, so the Ministry doesn't learn where you go. To know the province of a stop, the bot asks the route service for a point rounded to about a kilometre, once.
 - The weather service gets points rounded to about ten kilometres, never an address.
+- The Politecnico only gets the campus and the day, not which rooms or courses are yours. Its page has the names of the teachers: nothing of it is saved.
 
 ## Read more
 
@@ -201,6 +206,6 @@ If a service changes its answers, nothing here turns red, because the tests use 
 
 ## Licence
 
-[MIT](LICENSE). Not affiliated with ATM, Trenord, Trenitalia or TPER.
+[MIT](LICENSE). Not affiliated with ATM, Trenord, Trenitalia, TPER or the Politecnico di Milano.
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

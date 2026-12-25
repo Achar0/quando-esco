@@ -7,7 +7,7 @@ import random
 import re
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
@@ -18,6 +18,7 @@ from quando_esco.app import App, pack, unpack
 from quando_esco.hellobus import HelloBus
 from quando_esco.live import arrival, problem
 from quando_esco.model import City, Departure, Leg, Lesson, Place, Reading, Trip, Unavailable, believable, local
+from quando_esco.rooms import Rooms
 from quando_esco.routes import Routes
 from quando_esco.store import Store
 from quando_esco.telegram import TEXT_LIMIT
@@ -25,7 +26,7 @@ from quando_esco.texts import cut
 from quando_esco.trains import Board, Trains
 from quando_esco.watcher import Watcher
 from quando_esco.weather import Weather
-from tests.helpers import BOVISA, FLORENCE, HOME, HONG_KONG, ISOLA, ROME, Clock, FakeRoutes, FakeTrains, at, train, usual_trip, weather
+from tests.helpers import BOVISA, FLORENCE, HOME, HONG_KONG, ISOLA, ROME, Clock, FakeRoutes, FakeTrains, at, bookings, train, usual_trip, weather
 from tests.test_app import Base, live
 
 FIXTURES = {p.stem: json.loads(p.read_text()) for p in (Path(__file__).parent / "fixtures").glob("*.json")}
@@ -366,13 +367,24 @@ def made_up(dice, now):
     return sorted(found, key=lambda x: x.start)
 
 
+def campus(dice):
+    """The university's page of the day that is asked for, with other bookings every time. Sometimes it doesn't answer."""
+    def get_text(url, service, timeout):
+        if dice.random() < 0.2:
+            raise Unavailable(service)
+        d, m, y = map(int, re.search(r"giorno_day=(\d+)&giorno_month=(\d+)&giorno_year=(\d+)", url).groups())
+        some = lambda: dice.choice(([], ["08:15-19:15 ANALISI"], ["10:15-12:15 FISICA <1>", "14:15-15:15 X"]))
+        return bookings(date(y, m, d), {name: some() for name in ("3.1.4", "3.1.5", "21.S.2")})
+    return get_text
+
+
 class MonkeyTest(unittest.TestCase):
     """Any message, any button, new or old, in any order, with the services going up and down and the bot restarting."""
 
     SAID = ("Isola", "Isola alle 20:40", "Bovisa domani alle 9", "casa", "da Isola a Bovisa", "alle 21", "domani", "21", "da Bovisa", "partenze",
             "partenze Isola", "partenze casa", "/citta", "/citta Firenze", "/citta Hong Kong", "Hong Kong", "Firenze", "Paris", "/casa", "/casa 7", "/posti",
             "/viaggio", "/ritardi", "/impostazioni", "/aiuto", "/start", "/basta", "/lingua", "uni", "uni alle 9", "ciao", "grazie", "Atlantide",
-            "🏠 Casa", "🚉 Partenze", "⭐ Posti", "/domani", "/oggi", "/settimana", "/lezioni", "/pausa", "/pausa 27/12", "esame", "esame di Fisica",
+            "🏠 Casa", "🚉 Partenze", "⭐ Posti", "/domani", "/oggi", "/settimana", "/lezioni", "/pausa", "/pausa 27/12", "/aule", "aule libere", "esame", "esame di Fisica",
             "esame domani 9:00 Bovisa", "esame oggi alle 22 aula 3.1.4", "exam 14 January at 9 Isola", "14 gennaio", "il 31 alle 9", "asdf qwer", "alle 25", "tra 10 minuti", "stasera", "cambia città", "🤷", "Via Roma 5")
 
     def test_nothing_breaks(self):
@@ -387,14 +399,14 @@ class MonkeyTest(unittest.TestCase):
         trains = FakeTrains(clock)
         routes.places = {"isola": [ISOLA], "bovisa": [BOVISA, ISOLA], "via roma 5": [Place("Via Roma", 43.77, 11.25)]}
         routes.towns = {"firenze": [FLORENCE], "hong kong": [HONG_KONG], "paris": [City("Paris", 48.85, 2.35, "Europe/Paris"), FLORENCE]}
-        said, seen = [], ["old:1", "follow:x", "", ":", "pick:1:99", "hour::", "go:9:9", "near:home:road", "lang:zz", "set:zz", "home:", "city:0:0"]
+        said, seen = [], ["old:1", "follow:x", "", ":", "pick:1:99", "hour::", "go:9:9", "near:home:road", "lang:zz", "set:zz", "home:", "city:0:0", "rooms:MIA:3", "rooms:x"]
         app = watcher = None
         given = dice.choice((HOME, None))
         for step in range(700):
             if app is None or dice.random() < 0.02:
                 app = App(store, routes, trains, given, 250, ["S01066"] if given else [], clock)
                 sky = weather(clock, *[clock.t.replace(minute=0) + timedelta(hours=n) for n in range(-1, 60) if dice.random() < 0.5], snow=dice.random() < 0.3)
-                app.weather = dice.choice((None, sky))
+                app.weather, app.rooms = dice.choice((None, sky)), dice.choice((None, Rooms(clock, campus(dice))))
                 watcher = Watcher(store, routes, trains, app, said.append, clock,
                                   lambda *a: self.assertNotIn("failed", " ".join(map(str, a))))
             clock.t += timedelta(minutes=dice.choice((0, 0, 0, 1, 3, 12, 45)))

@@ -48,6 +48,7 @@ COMMANDS = {name: what for w in LANGS.values() for what, name in ({k: v[0] for k
 WORDS = {name: what for name, what in COMMANDS.items() if what not in ("home", "today", "tomorrow")}
 WORDS |= {plain(label): what for w in LANGS.values() for label, what in ((w.MENU_DEPARTURES, "departures"), (w.MENU_PLACES, "places"))}
 WORDS |= {plain(text): "city" for w in LANGS.values() for text in w.CHANGE_CITY}
+WORDS |= {plain(text): "rooms" for w in LANGS.values() for text in w.ROOM_WORDS}
 HELLO = {plain(word) for w in LANGS.values() for word in w.HELLO}
 THANKS = {plain(word) for w in LANGS.values() for word in w.THANKS}
 STRIKES = {plain(word) for w in LANGS.values() for word in w.STRIKE_WORDS}
@@ -99,13 +100,13 @@ class Wanted:
 class App:
     """home: the one of the set-up, with the minutes on foot. None if there isn't one.
     others: more sources of delays. city: where the set-up home is, used until another one is chosen.
-    strikes, weather: the list of the strikes and the forecast, None to do without."""
+    strikes, weather, rooms: the list of the strikes, the forecast, the rooms of the university. None to do without."""
 
     def __init__(self, store, routes, trains, home, radius, stations, now, others=(), city=MILAN, read_calendar=agenda.read, strikes=None,
-                 weather=None):
+                 weather=None, rooms=None):
         self.store, self.routes, self.trains, self.clock = store, routes, trains, now
         self.given, self.radius, self.stations, self.first_city = home, radius, stations, city
-        self.others, self.strikes, self.weather = others, strikes, weather
+        self.others, self.strikes, self.weather, self.rooms = others, strikes, weather, rooms
         self.sources = [trains, *others]               # a new trip comes with Transitous's delays inside
         self.sources_again = [trains, routes, *others]
         self.lock = threading.RLock()          # the watcher asks for alternatives from its own thread
@@ -251,7 +252,7 @@ class App:
 
     def run(self, what, rest):
         w = self.say.w
-        if what in ("today", "tomorrow", "week", "lessons", "pause"):
+        if what in ("today", "tomorrow", "week", "lessons", "pause", "rooms"):
             return self.lessons.run(what, rest)
         if what == "departures":
             return self.departures_at(rest)
@@ -896,10 +897,13 @@ class App:
 
     def rain_for(self, f, t):
         """For the followed trip. Going to a lesson, the whole day counts: later the umbrella would be at home."""
-        b = Place(**f["b"])
-        if not f.get("lesson") or is_home(b):
-            return self.rain_on(t, b)
-        return self.lessons.rain_around(date.fromisoformat(f["lesson"].split()[0]), t)
+        day = self.lesson_day(f)
+        return self.lessons.rain_around(day, t) if day else self.rain_on(t, Place(**f["b"]))
+
+    @staticmethod
+    def lesson_day(f):
+        """The day of the lesson this followed trip goes to. None for any other trip, also the one home."""
+        return date.fromisoformat(f["lesson"].split()[0]) if f.get("lesson") and not is_home(Place(**f["b"])) else None
 
     # ---------- places ----------
     def saved(self):

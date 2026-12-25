@@ -16,6 +16,8 @@ ROAD = ("TRAM", "BUS", "COACH")
 WALKED_A_MINUTE = 75 / 1.3         # metres in a straight line: streets are about a third longer
 FAR = 30                           # minutes: longer than this, between two lessons nobody walks
 LISTED = 8                         # strikes in one message
+ROOMS_LISTED = 12                  # free rooms in one message
+ROOMS_IN_LINE = 5                  # and in the plan of a day
 ICONS = {"SUBWAY": "🚇", "TRAM": "🚋", "BUS": "🚌", "COACH": "🚌", "FERRY": "⛴️", "FUNICULAR": "🚞", "AERIAL_LIFT": "🚡",
          "AIRPLANE": "✈️"}         # anything else is a train
 ROME_METRO = re.compile(r"ME([ABC]1?)")                 # what Rome calls MEB1 is line B1
@@ -253,10 +255,12 @@ class Say:
         return self.w.OTHERS.format(a=self.name(a.name), b=self.name(b.name))
 
     # ---------- a followed trip ----------
-    def reminder(self, t, now, strikes=(), rain=None):
+    def reminder(self, t, now, strikes=(), rain=None, rooms=None):
         """The whole way again: at that moment the first answer is far up in the chat."""
         head = self.w.REMINDER.format(n=max(minutes(t.leave - now), 1), time=clock(t.leave))
-        out = [head, self.w.NEW_ARRIVAL.format(time=clock(arrival(t))), "", *self.legs(t, True, {})]
+        first = self.wrong_rooms(rooms)            # maybe there's no need to go: it has to be in the notification
+        out = [*first, ""] if first else []
+        out += [head, self.w.NEW_ARRIVAL.format(time=clock(arrival(t))), "", *self.legs(t, True, {})]
         notes = [self.strike(s) for s in strikes] + self.rain(rain)
         return "\n".join(out + ([""] + notes if notes else []))
 
@@ -356,8 +360,8 @@ class Say:
     def go(self, t):
         return f"{self.w.DAY_GO.format(leave=clock(t.leave), there=clock(arrival(t)))}\n{self.way(t)}"
 
-    def day_plan(self, p, now, remind, strikes=(), rain=None):
-        """p: a Day of lessons.py. remind: 0 if nothing will be written that day."""
+    def day_plan(self, p, now, remind, strikes=(), rain=None, rooms=None):
+        """p: a Day of lessons.py. remind: 0 if nothing will be written that day. rooms: a Checked of lessons.py."""
         w = self.w
         out = [w.DAY.format(day=self.date(p.date, now)), "", *(self.lesson_row(x) for x in p.lessons)]
         for before, after, metres in p.moves:
@@ -369,6 +373,7 @@ class Say:
                 out.append(w.CHANGE_NOW.format(n=walk, start=hours["start"]))
             elif walk > gap:
                 out.append(w.CHANGE_BUILDING.format(n=walk, gap=gap, **hours))
+        out += self.wrong_rooms(rooms) + self.breaks(rooms)
         out.append("")
         if p.guess:
             out.append(w.DAY_GUESS.format(spot=esc(p.guess), other=esc(p.instead)))
@@ -382,9 +387,31 @@ class Say:
             out += [""] * bool(p.go) + [w.DAY_BACK.format(leave=clock(p.back.leave), there=clock(arrival(p.back))), self.way(p.back)]
         notes = [self.strike(s) for s in strikes] + self.rain(rain)
         out += ["", *notes] if notes else []
-        if p.go and remind:
-            out += ["", f"<i>{w.DAY_REMIND.format(n=remind)}</i>"]
+        small = [w.DAY_REMIND.format(n=remind)] * bool(p.go and remind) + [w.ROOMS_CHECKED] * bool(rooms and rooms.sure)
+        out += ["", *(f"<i>{x}</i>" for x in small)] if small else []
         return "\n".join(out)
+
+    # ---------- the rooms of the university ----------
+    def wrong_rooms(self, c):
+        """c: a Checked of lessons.py, or None."""
+        w = self.w
+        if not c:
+            return []
+        if c.empty:
+            return [w.ROOMS_EMPTY_DAY]
+        return [(w.ROOM_MOVED if held else w.ROOM_FREE).format(title=esc(x.title), time=clock(x.start), room=self.room(x), other=esc(held or ""))
+                for x, held in c.wrong]
+
+    def breaks(self, c):
+        return [self.w.ROOMS_BREAK.format(start=clock(start), end=clock(end), building=esc(building), rooms=esc(", ".join(names[:ROOMS_IN_LINE])))
+                for start, end, building, names in (c.breaks if c else [])]
+
+    def free_rooms(self, campus, building, rooms, read_at):
+        """rooms: [(name, until when)], None for the rest of the day."""
+        w = self.w
+        rows = [f"<b>{esc(name)}</b>  {w.ROOM_UNTIL.format(time=clock(until)) if until else w.ROOM_ALL_DAY}" for name, until in rooms[:ROOMS_LISTED]]
+        out = [w.ROOMS.format(campus=campus, building=esc(building)), "", *(rows or [w.ROOMS_NONE])]
+        return "\n".join([*out, "", f"<i>{w.ROOMS_SOURCE.format(time=clock(read_at))}</i>"])
 
     # ---------- lists ----------
     def departures(self, place, groups, now, partial, more=False):
