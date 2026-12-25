@@ -258,7 +258,8 @@ class Lessons:
         off = day in (self.store.get("off") or [])
         rows = [ways, tell, [(w.B_GOING, f"dayon:{day}") if off else (w.B_NOT_GOING, f"dayoff:{day}")]]
         strikes = self.app.strikes_on(p.go, p.back) if p.go or p.back else self.app.strikes_near([p.home, p.first, p.last], p.date) or []
-        text = self.say.day_plan(p, self.app.now(), 0 if quiet else self.app.remind, strikes, self.rain(p), self.check(p.date))
+        gap = self.app.gap(p.lessons[0].start, p.home) if p.go or p.back else ()      # without a trip it already says so
+        text = self.say.day_plan(p, self.app.now(), 0 if quiet else self.app.remind, strikes, self.rain(p), self.check(p.date), gap)
         return Reply(text, [row for row in rows if row])
 
     def tap_way(self, side, value, *_):

@@ -110,7 +110,7 @@ All sources are free and need no account. Tried on 24 and 25 December 2026:
 
 | What | Source | Result |
 |---|---|---|
-| Routes, stops and timetables, in every city it covers | [Transitous](https://transitous.org/) | Works. When a timetable ends before the next one is out, the bot says which is the first ride it knows |
+| Routes, stops and timetables, in every city it covers | [Transitous](https://transitous.org/) | Works. A timetable can end before the next one is out: if nothing leaves from your home stop on that day, the bot tells you, because the trips it finds are then without metro, trams and buses |
 | Live metro, tram and bus | Transitous, where the operator publishes them | Seen in Rome, Turin, Naples, Bari, Florence and Paris. **Timetable only** in Milan, Genoa, Venice, Palermo, London and Hong Kong, and the bot says so |
 | Trains in Italy: delays, cancellations and platforms | ViaggiaTreno (unofficial) and Transitous | Work, matched by train number |
 | Buses in Bologna | [HelloBus](https://solweb.tper.it/) by TPER | Works: the hour at which the satellite expects the bus at your stop |

@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 import copy
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import http.client
 import io
 import json
@@ -176,6 +176,26 @@ class TestRoutes(unittest.TestCase):
         left, asked = self.ask(night, self.rides(), last=True, now=noon.replace(hour=21))
         self.assertEqual((left, len(asked)), ([], 2))                     # the metro is over: no need to ask for it
         self.assertEqual(self.ask(self.rides(), last=True, now=noon - timedelta(days=1))[0], [])      # an ordinary night: asked once
+
+    def test_whether_a_timetable_goes_that_far(self) -> None:
+        def ride(feed, start):
+            at = datetime.fromisoformat(start).replace(tzinfo=ROME).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            return {"tripId": f"20270101_{feed}x", "place": {"name": "A", "tz": "Europe/Rome", "departure": at, "scheduledDeparture": at}}
+        asked = []
+
+        def runs(*rides):
+            def get(url, service, headers=None, timeout=15):
+                asked.append(parse_qs(urlsplit(url).query))
+                return {"stopTimes": list(rides)}
+            return Routes("x", get=get, now=lambda: self.now).runs(f"{self.ATM}DUOMO M1", date(2027, 1, 1))
+        self.assertTrue(runs(ride(self.TRENORD, "2027-01-01T09:05"), ride(self.ATM, "2027-01-01T09:10")))
+        self.assertEqual((asked[0]["time"], asked[0]["stopId"]), (["2027-01-01T08:00:00Z"], [f"{self.ATM}DUOMO M1"]))
+        self.assertFalse(runs())
+        self.assertFalse(runs(ride(self.TRENORD, "2027-01-01T09:05")))         # the trains of the station next to it have their own
+        self.assertFalse(runs(ride(self.ATM, "2027-01-03T23:17")))             # the first one it knows is days later
+        self.assertTrue(runs({"tripId": None, "place": None}, ride(self.ATM, "2027-01-01T18:00")))
+        with self.assertRaises(Unavailable):
+            Routes("x", get=lambda *a, **k: [], now=lambda: self.now).runs("s", date(2027, 1, 1))
 
     def test_departures_at_christmas(self) -> None:
         def stop(line, mode, feed, start):

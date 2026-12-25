@@ -615,6 +615,22 @@ class Routes:
                 return max(after_now, key=lambda t: t.leave)
         return None
 
+    def runs(self, stop_id: str, day: date) -> bool:
+        """Whether that stop has rides on that day. A timetable can end before the next one is out."""
+        morning = datetime.combine(day, time(9, 0), tzinfo=ROME)
+        params = {"stopId": stop_id, "n": 30, "radius": 100, "time": morning.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        data = self._call("/v5/stoptimes", params)
+        if not isinstance(data, dict) or not isinstance(data.get("stopTimes"), list):
+            raise Unavailable(self.name)
+        feed = stop_id.partition("_")[0] + "_"         # the station next to it may have a timetable of its own
+        for item in data["stopTimes"]:
+            try:
+                if feed in item["tripId"] and _parse_utc(item["place"]["departure"]) - morning < timedelta(hours=12):
+                    return True
+            except (KeyError, TypeError, ValueError):
+                continue
+        return False
+
     def departures(
         self,
         stop_id: str,

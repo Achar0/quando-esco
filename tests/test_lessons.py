@@ -200,6 +200,17 @@ class DayTest(LessonsBase):
         self.assertIn("🔔 Avvisami", self.labels(card))
         self.assertFalse(card.edit)
 
+    def test_a_plan_made_without_the_timetable_of_that_day(self):
+        self.take(lesson())
+        self.assertNotIn("non vedo corse", self.ask("/domani").text)
+        self.routes.unknown = {at(8, 0, 28).date()}
+        self.app.days.clear()
+        self.assertIn("⚠️ Alla fermata di casa non vedo corse domani:", self.ask("/domani").text)
+        self.routes.trips = []
+        text = self.ask("/domani").text
+        self.assertIn("Non trovo mezzi per quell'ora", text)            # this one already says why
+        self.assertNotIn("non vedo corse", text)
+
     def test_the_word_alone_still_means_the_same_trip_tomorrow(self):
         self.take(lesson())
         self.clock.t, self.routes.trips = at(19, 30), [usual_trip(20, 0)]

@@ -147,6 +147,44 @@ class TripTest(Base):
         self.clock.t = at(23, 1, 26)
         self.assertIn("Esci domani alle 23:00", self.ask("Isola").text)
 
+    def test_a_timetable_that_is_not_out_yet(self):
+        """Without metro and buses there may still be trains: a trip is found, but not the right one."""
+        line = "Alla fermata di casa non vedo corse"
+        self.assertNotIn(line, self.ask("Isola alle 20:40").text)
+        self.routes.unknown = {at(8, 0, 26).date()}
+        self.assertIn(f"⚠️ {line} sab 26/12: forse gli orari non sono ancora usciti", self.ask("Isola sabato alle 20:40").text)
+        self.assertNotIn(line, self.ask("Isola domani alle 20:40").text)
+        card = self.ask("da Isola a casa sabato alle 20:40")
+        runs = [x for x in self.routes.asked if x[0] == "runs"]
+        self.assertEqual([x[2].day for x in runs], [24, 26, 25])                    # one question for each day
+        self.assertEqual(runs[0][1], HOME.stop_id)
+        self.routes.trips = []
+        gone = self.ask("Isola sabato alle 20:40").text
+        self.assertRegex(gone, f"^Non trovo mezzi da Casa a Isola a quell'ora.\n⚠️ {line} sab 26/12")
+        self.assertIn(line, self.press(card, it.B_REFRESH).toast)
+        self.routes.unknown, self.routes.trips = set(), [usual_trip(20, 0)]
+        self.assertIn(line, self.ask("Isola sabato alle 20:40").text)
+        self.clock.t += timedelta(hours=2)                                          # it has come out in the meantime
+        self.assertNotIn(line, self.ask("Isola sabato alle 20:40").text)
+        self.ask("Isola domani alle 20:40")
+        self.assertEqual([x[2].day for x in self.routes.asked if x[0] == "runs"], [24, 26, 25, 26])      # one that is out stays out
+
+    def test_a_timetable_is_looked_at_only_when_it_matters(self):
+        self.routes.unknown = {at(8).date(), at(8, 0, 25).date()}
+        self.routes.places["empoli"], self.routes.places["pisa"] = [Place("Empoli", 43.72, 10.95, "Toscana")], [Place("Pisa", 43.72, 10.4, "Toscana")]
+        self.assertNotIn("non vedo corse", self.ask("da Empoli a Pisa alle 20:40").text)      # not where home is
+        self.assertIn("non vedo corse:", self.ask("partenze casa").text)
+        self.assertIn("non vedo corse:", self.ask("Isola alle 20:40").text)
+        self.assertEqual(len([x for x in self.routes.asked if x[0] == "runs"]), 1)
+        self.routes.runs = lambda *a: self.fail("asked without a stop")
+        self.app.given = Place("@home", 45.4642, 9.19)
+        self.ask("Isola domani alle 20:40")
+
+        def down(*a):
+            raise Unavailable("Transitous")
+        self.app.given, self.routes.runs = HOME, down
+        self.assertNotIn("non vedo corse", self.ask("Isola domani alle 20:40").text)          # nobody knows: nothing to say
+
     def test_an_hour_gone_by_means_now(self):
         self.app.look(HOME, ISOLA, at(19, 0), False)
         self.assertEqual(self.planned()[2:], (at(19, 30), False))
@@ -563,7 +601,7 @@ class ListTest(Base):
 
     def test_departures_somewhere_else(self):
         self.assertIn("vicino a Isola", self.ask("partenze Isola").text)
-        self.assertEqual(self.routes.asked[-1], ("departures", ISOLA.stop_id))
+        self.assertIn(("departures", ISOLA.stop_id), self.routes.asked)
         self.ask("departures from Bovisa")
         self.assertEqual(self.routes.asked[-1], ("departures", (BOVISA.lat, BOVISA.lon)))      # no stop: around the point
         self.assertIn("Non trovo", self.ask("partenze Atlantide").text)
