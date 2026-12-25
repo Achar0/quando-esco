@@ -5,6 +5,7 @@ import html
 import re
 from datetime import timedelta
 
+from . import early
 from .asking import BadDay
 from .lang import LANGS
 from .live import arrival, problem
@@ -157,9 +158,23 @@ class Say:
     def which(self, word):
         return self.w.WHICH.format(word=esc(word[:80]))
 
-    def no_trip(self, a, b, when=None, now=None):
+    def no_trip(self, a, b, when, now, known=""):
+        """known: what is there instead, from `App.look`."""
         text = self.w.NO_TRIP.format(a=self.name(a.name), b=self.name(b.name))
-        return f"{text} {self.w.NOT_OUT_YET}" if when and when - now > timedelta(days=2) else text
+        if known or when and when - now > timedelta(days=2):
+            text += " " + (known or self.w.NOT_OUT_YET)
+        return "\n".join([text, *self.early(when or now, a, b)])
+
+    def no_last(self, a, b, when):
+        return "\n".join([self.w.NO_LAST, *self.early(when, a, b)])
+
+    def first_ride(self, t, now):
+        return self.w.FIRST_RIDE.format(day=self.day(t, now), time=clock(t))
+
+    def early(self, when, *places):
+        """A line on the days ATM stops early, if one of these places is around Milan."""
+        day = early.day(when)
+        return [self.w.EARLY[day]] if day and any(early.near(p.lat, p.lon) for p in places) else []
 
     def what_time(self, place, day, now):
         return self.w.WHAT_TIME.format(place=self.name(place.name), day=self.day(day, now) if day else "")
@@ -185,7 +200,7 @@ class Say:
             about.append(w.CHANGES[min(changes, 2)].format(n=changes))
         out += [f"<i>{' · '.join(about)}</i>", ""]
         out += self.legs(t, live, usual or {})
-        notes = [self.strike(s) for s in strikes] + self.rain(rain)
+        notes = [self.strike(s) for s in strikes] + self.early(t.leave, a, b) + self.rain(rain)
         if problem(t):
             notes.append({"missed": w.MISSED, "cancelled": w.RIDE_CANCELLED, "doubt": w.DOUBT}[problem(t)])
         elif any(leg.low is not None for leg in t.rides):
@@ -418,8 +433,9 @@ class Say:
         """groups: [(mode, line, headsign, [Departure])]. partial: some train delays couldn't be read.
         more: there are other lines, that leave later."""
         w = self.w
+        note = self.early(now, place)
         if not groups:
-            return w.NO_DEPARTURES
+            return "\n\n".join([w.NO_DEPARTURES, *note])
         title = {HOME: w.NEAR_HOME, HERE: w.NEAR_YOU}.get(place.name, w.NEAR)
         out = [title.format(place=self.name(place.name), time=clock(now)), ""]
         for mode, name, headsign, items in groups:
@@ -431,7 +447,7 @@ class Say:
             small.append(w.NO_DELAYS_NOW)
         if more:
             small.append(w.ONLY_FIRST.format(n=len(groups)))
-        return "\n".join([*out, "", f"<i>{' '.join(small)}</i>"])
+        return "\n".join([*out, "", *note, f"<i>{' '.join(small)}</i>"])
 
     def now_in(self, city, departures, covered=lambda d: False):
         """Which vehicles have live data there, seen just now and not promised. covered: another source knows that stop."""

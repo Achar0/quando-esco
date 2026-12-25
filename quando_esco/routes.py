@@ -7,7 +7,7 @@ import unicodedata
 import urllib.parse
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from quando_esco import web
+from quando_esco import early, web
 from quando_esco.model import ROME, City, Departure, Leg, Place, Reading, Trip, Unavailable, believable, combine, local
 
 MILAN = (45.4642, 9.19)
@@ -16,6 +16,8 @@ _NEAR_M = 80_000.0
 _SAME_CITY_M = 30_000.0
 _BASE = "https://api.transitous.org/api"
 _RAIL_MODES = "SUBWAY,TRAM,REGIONAL_RAIL,SUBURBAN"
+# Without the metro the way goes through a railway station, often further than the quarter of an hour on foot allowed otherwise
+_TRAINS_ONLY = {"transitModes": "HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL,REGIONAL_RAIL,SUBURBAN", "maxPreTransitTime": 1800, "maxPostTransitTime": 1800}
 _TRAIN_NUM_RE = re.compile(r"(?:^|[-\s])(\d+)$")
 _BLOCK_TAG_RE = re.compile(r"</?(?:br|p|div|li|tr|h\d)\b[^>]*>", re.IGNORECASE)
 _TAG_RE = re.compile(r"<[^>]*>")
@@ -435,21 +437,27 @@ class Routes:
         arrive: bool,
         rail_only: bool = False,
     ) -> list[Trip]:
+        trips, gone = self._plan(a, b, when, arrive, {"transitModes": _RAIL_MODES} if rail_only else {})
+        if gone and not trips:
+            trips, _ = self._plan(a, b, when, arrive, _TRAINS_ONLY)
+        return trips
+
+    def _plan(self, a: Place, b: Place, when: datetime, arrive: bool, limits: dict[str, str | int]) -> tuple[list[Trip], list[Trip]]:
+        """(the trips, the ones with a ride that isn't there: see `early`)."""
         params: dict[str, str | int] = {
             "fromPlace": f"{a.lat},{a.lon}",
             "toPlace": f"{b.lat},{b.lon}",
             "time": when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "arriveBy": "true" if arrive else "false",
             "numItineraries": 5,
-        }
-        if rail_only:
-            params["transitModes"] = _RAIL_MODES
+        } | limits
 
         data = self._call("/v5/plan", params)
         if not isinstance(data, dict) or not isinstance(data.get("itineraries"), list):
             raise Unavailable(self.name)
 
         trips: list[Trip] = []
+        gone: list[Trip] = []
         for itin in data["itineraries"]:
             if not isinstance(itin, dict) or not isinstance(itin.get("legs"), list):
                 continue
@@ -523,8 +531,9 @@ class Routes:
                     broken = True
                     break
             if not broken and legs:
-                trips.append(Trip(legs=tuple(legs)))
-        return trips
+                missing = any(early.gone(leg.trip_id, leg.line, leg.start) for leg in legs)
+                (gone if missing else trips).append(Trip(legs=tuple(legs)))
+        return trips, gone
 
     def check(self, leg: Leg) -> dict | None:
         if not leg.trip_id:
@@ -599,12 +608,12 @@ class Routes:
     def last(self, a: Place, b: Place, now: datetime) -> Trip | None:
         tz = now.tzinfo or ROME
         target_day = now.date() if now.hour < 3 else now.date() + timedelta(days=1)
-        cutoff = datetime.combine(target_day, time(3, 0), tzinfo=tz)
-        trips = self.plan(a, b, cutoff, arrive=True, rail_only=True)
-        after_now = [t for t in trips if t.leave > now]
-        if not after_now:
-            return None
-        return max(after_now, key=lambda t: t.leave)
+        for cutoff in (datetime.combine(target_day, time(3, 0), tzinfo=tz), early.over(now)):
+            trips = self.plan(a, b, cutoff, arrive=True, rail_only=True) if cutoff else []
+            after_now = [t for t in trips if t.leave > now]
+            if after_now:
+                return max(after_now, key=lambda t: t.leave)
+        return None
 
     def departures(
         self,
@@ -645,6 +654,8 @@ class Routes:
                 sched_utc = _parse_utc(when_str)
                 when = local(sched_utc, place.get("tz") or "Europe/Rome")
                 sid = place.get("stopId") if isinstance(place.get("stopId"), str) else ""
+                if early.gone(ride, _line(item, sid), when):
+                    continue
 
                 is_cancelled = bool(item.get("cancelled") or item.get("tripCancelled") or place.get("cancelled"))
                 live = _is_live(place, item)
