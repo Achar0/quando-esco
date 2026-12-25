@@ -33,6 +33,7 @@ HOME_NEAR = 40_000                     # metres from the city: a home this close
 ANOTHER_CITY = 60_000                  # a position further than this is somewhere else
 AROUND = 80_000                        # places worth suggesting
 A_DAY = timedelta(days=1)
+LOOK_AGAIN = timedelta(hours=1)        # for a timetable that wasn't out
 TOO_EARLY = timedelta(hours=4)         # there this long before: it's a trip of another day, or of the evening before
 LINES = 14                             # a longer list doesn't fit a phone
 LONGEST = 200                          # characters: a longer message isn't a question about a trip
@@ -108,6 +109,7 @@ class App:
         self.store, self.routes, self.trains, self.clock = store, routes, trains, now
         self.given, self.radius, self.stations, self.first_city = home, radius, stations, city
         self.others, self.strikes, self.weather, self.rooms = others, strikes, weather, rooms
+        self.days = {}                                 # {day: (does the home stop have rides?, when it was asked)}
         self.sources = [trains, *others]               # a new trip comes with Transitous's delays inside
         self.sources_again = [trains, routes, *others]
         self.lock = threading.RLock()          # the watcher asks for alternatives from its own thread
@@ -646,7 +648,7 @@ class App:
         trips, late = self.look(d.a, d.b, when, ask.arrive and ask.when is not None)
         if not trips:
             d.ask = replace(ask, when=None, day=(when or now).date(), part="")
-            return [self.hours(d, edit, self.say.no_trip(d.a, d.b, when, now, late))]
+            return [self.hours(d, edit, self.say.no_trip(d.a, d.b, when, now, late, self.gap(when or now, d.a, d.b)))]
         self.draft = None
         if not is_home(d.b):
             self.store.set("stay", {"place": dataclasses.asdict(d.b), "at": arrival(trips[0]).isoformat()})
@@ -710,7 +712,8 @@ class App:
         usual = {leg.train: self.store.usual(leg.train, station_code(leg.origin_id)) for leg in t.rides if leg.train}
         followed = self.is_followed(t)
         text = self.say.trip(t, q.a, q.b, self.now(), q.when if q.arrive else None, self.is_soon(t), usual, q.title,
-                             self.remind if followed else 0, q.checked, self.strikes_on(t), self.rain_on(t, q.b))
+                             self.remind if followed else 0, q.checked, self.strikes_on(t), self.rain_on(t, q.b),
+                             self.gap(t.leave, q.a, q.b))
         hour, refresh = (w.B_HOUR, f"hours:{n}"), (w.B_REFRESH, f"refresh:{n}")
         if more:
             keep = [(w.B_SAVE, f"save:{n}")] if not any(p == q.b for _, p in self.saved()) else []
@@ -761,7 +764,7 @@ class App:
         except Unavailable as e:
             return [Reply(toast=html.unescape(self.say.down(e)))]
         if not trips:
-            return [Reply(toast=html.unescape(self.say.no_trip(q.a, q.b, q.when, self.now(), late)))]
+            return [Reply(toast=html.unescape(self.say.no_trip(q.a, q.b, q.when, self.now(), late, self.gap(q.when or self.now(), q.a, q.b))))]
         q.trips, q.checked, q.title = trips, self.now(), late or q.title
         q.chosen = next((i for i, t in enumerate(trips) if rides(t) == rides(shown)), 0)
         return [self.card(q, edit=True, toast=w.DONE)]
@@ -839,6 +842,20 @@ class App:
                 return [Reply(self.say.w.NO_INSTEAD)]
             self.question = self.ask("", a, b, when, when is not None, good, self.say.w.INSTEAD)
             return [self.card(self.question)]
+
+    def gap(self, when, *places):
+        """A line for the days without a timetable around home: what is found then, with trains only, isn't the way one would go."""
+        home, now = self.given, self.now()
+        if not home or not home.stop_id or not any(distance(home, p) < HOME_NEAR for p in places if p):
+            return []
+        runs, asked = self.days.get(when.date(), (False, None))
+        if not runs and (not asked or now - asked > LOOK_AGAIN):
+            try:
+                runs = self.routes.runs(home.stop_id, when.date())
+            except Unavailable:
+                return []
+            self.days[when.date()] = runs, now
+        return [] if runs else [self.say.no_timetable(when, now)]
 
     # ---------- strikes ----------
     def area(self, lat, lon):
@@ -1105,7 +1122,7 @@ class App:
         shown = [key for key in groups if not both or (key[0] in ROAD) == road]      # the ones that leave first are first
         rows = [(*key, groups[key][:3]) for key in sorted(shown[:LINES], key=line_order)]
         other = [(w.B_RAIL, f"{here}:rail") if road else (w.B_ROAD, f"{here}:road")] if both else []
-        return Reply(self.say.departures(place, rows, now, partial, len(shown) > LINES), [[*other, (w.B_REFRESH, again)]], edit, toast=w.DONE if edit else "")
+        return Reply(self.say.departures(place, rows, now, partial, len(shown) > LINES, self.gap(now, place)), [[*other, (w.B_REFRESH, again)]], edit, toast=w.DONE if edit else "")
 
 
 # ---------- small tools ----------

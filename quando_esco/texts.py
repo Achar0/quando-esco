@@ -158,18 +158,21 @@ class Say:
     def which(self, word):
         return self.w.WHICH.format(word=esc(word[:80]))
 
-    def no_trip(self, a, b, when, now, known=""):
-        """known: what is there instead, from `App.look`."""
+    def no_trip(self, a, b, when, now, known="", more=()):
+        """known: what is there instead, from `App.look`. more: lines that already say why."""
         text = self.w.NO_TRIP.format(a=self.name(a.name), b=self.name(b.name))
-        if known or when and when - now > timedelta(days=2):
+        if not more and (known or when and when - now > timedelta(days=2)):
             text += " " + (known or self.w.NOT_OUT_YET)
-        return "\n".join([text, *self.early(when or now, a, b)])
+        return "\n".join([text, *self.early(when or now, a, b), *more])
 
     def no_last(self, a, b, when):
         return "\n".join([self.w.NO_LAST, *self.early(when, a, b)])
 
     def first_ride(self, t, now):
         return self.w.FIRST_RIDE.format(day=self.day(t, now), time=clock(t))
+
+    def no_timetable(self, when, now):
+        return self.w.NO_TIMETABLE.format(day=self.day(when, now))
 
     def early(self, when, *places):
         """A line on the days ATM stops early, if one of these places is around Milan."""
@@ -184,7 +187,7 @@ class Say:
         return text.format(place=self.name(place.name), time=clock(there))
 
     # ---------- a trip ----------
-    def trip(self, t, a, b, now, wanted=None, live=False, usual=None, title="", followed=0, checked=None, strikes=(), rain=None):
+    def trip(self, t, a, b, now, wanted=None, live=False, usual=None, title="", followed=0, checked=None, strikes=(), rain=None, more=()):
         """wanted: the time to be there by. live: delays were asked for. usual: {train number: (low, high)}.
         followed: minutes before leaving at which the owner gets a message. checked: when the delays were read again. rain: see `rain`."""
         w, there = self.w, arrival(t)
@@ -200,7 +203,7 @@ class Say:
             about.append(w.CHANGES[min(changes, 2)].format(n=changes))
         out += [f"<i>{' · '.join(about)}</i>", ""]
         out += self.legs(t, live, usual or {})
-        notes = [self.strike(s) for s in strikes] + self.early(t.leave, a, b) + self.rain(rain)
+        notes = [self.strike(s) for s in strikes] + self.early(t.leave, a, b) + list(more) + self.rain(rain)
         if problem(t):
             notes.append({"missed": w.MISSED, "cancelled": w.RIDE_CANCELLED, "doubt": w.DOUBT}[problem(t)])
         elif any(leg.low is not None for leg in t.rides):
@@ -375,7 +378,7 @@ class Say:
     def go(self, t):
         return f"{self.w.DAY_GO.format(leave=clock(t.leave), there=clock(arrival(t)))}\n{self.way(t)}"
 
-    def day_plan(self, p, now, remind, strikes=(), rain=None, rooms=None):
+    def day_plan(self, p, now, remind, strikes=(), rain=None, rooms=None, more=()):
         """p: a Day of lessons.py. remind: 0 if nothing will be written that day. rooms: a Checked of lessons.py."""
         w = self.w
         out = [w.DAY.format(day=self.date(p.date, now)), "", *(self.lesson_row(x) for x in p.lessons)]
@@ -400,7 +403,7 @@ class Say:
             out.append({"spot": w.DAY_NO_SPOT.format(spot=esc(p.lost)), "home": w.DAY_NO_HOME, "down": w.DAY_DOWN, "trip": w.DAY_NO_TRIP}[p.why])
         if p.back:
             out += [""] * bool(p.go) + [w.DAY_BACK.format(leave=clock(p.back.leave), there=clock(arrival(p.back))), self.way(p.back)]
-        notes = [self.strike(s) for s in strikes] + self.rain(rain)
+        notes = [self.strike(s) for s in strikes] + list(more) + self.rain(rain)
         out += ["", *notes] if notes else []
         small = [w.DAY_REMIND.format(n=remind)] * bool(p.go and remind) + [w.ROOMS_CHECKED] * bool(rooms and rooms.sure)
         out += ["", *(f"<i>{x}</i>" for x in small)] if small else []
@@ -429,11 +432,11 @@ class Say:
         return "\n".join([*out, "", f"<i>{w.ROOMS_SOURCE.format(time=clock(read_at))}</i>"])
 
     # ---------- lists ----------
-    def departures(self, place, groups, now, partial, more=False):
+    def departures(self, place, groups, now, partial, more=False, notes=()):
         """groups: [(mode, line, headsign, [Departure])]. partial: some train delays couldn't be read.
         more: there are other lines, that leave later."""
         w = self.w
-        note = self.early(now, place)
+        note = [*self.early(now, place), *notes]
         if not groups:
             return "\n\n".join([w.NO_DEPARTURES, *note])
         title = {HOME: w.NEAR_HOME, HERE: w.NEAR_YOU}.get(place.name, w.NEAR)

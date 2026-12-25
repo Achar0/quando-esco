@@ -121,6 +121,7 @@ ONLY_PLACE = "I can't find other places with this name. Try adding the street or
 NO_TRIP = "I can't find a way from {a} to {b} at that time."
 NOT_OUT_YET = "For days far ahead the timetable may not be out yet: try again later."
 FIRST_RIDE = "The first ride I can see leaves{day} at {time}: the timetable of the day you asked for may be missing."
+NO_TIMETABLE = "⚠️ I can't see any ride at your home stop{day}: the timetable may not be out yet. Check somewhere else too."
 EARLY = {(12, 25): "⚠️ On Christmas Day ATM runs only from about 7:00 to 19:30, and there are no night buses.",
          (5, 1): "⚠️ On 1 May ATM runs only from about 7:00 to 19:30, and there are no night buses."}
 NO_LAST = "I can't find a last ride for that night."

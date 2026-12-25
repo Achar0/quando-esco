@@ -62,6 +62,7 @@ class FakeRoutes:
         self.every_day = True
         self.towns, self.town, self.live = {}, None, {}      # live: {trip_id: what `check` answers}
         self.area = ("Lombardia", "Milano")
+        self.unknown = set()                                 # days whose timetable isn't out
         self.trips, self.places, self.clear, self.asked, self.last_trip, self.soon, self.down = [], {}, True, [], None, [], None
 
     def _check(self):
@@ -100,6 +101,11 @@ class FakeRoutes:
 
     def check(self, leg):
         return _give(self.live.get(leg.trip_id))
+
+    def runs(self, stop_id, day):
+        self._check()
+        self.asked.append(("runs", stop_id, day))
+        return day not in self.unknown
 
     def last(self, a, b, now):
         self._check()
