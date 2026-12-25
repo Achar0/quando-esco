@@ -18,6 +18,7 @@ Tried on 24 December 2026.
 | ATM's app | Waiting times | Milan | No: behind an anti-bot filter |
 | [Ministry of Transport](https://scioperi.mit.gov.it/scioperi) | Strikes | Italy | Yes, since 25 December: the old feed had only moved. The new one holds the twenty oldest announcements, so the bot reads the page, where every row has its fields as attributes |
 | [Open-Meteo](https://open-meteo.com/) | Rain and snow, hour by hour | Everywhere | Yes, since 25 December: free for personal use, without an account. It gets a tenth of a degree, about ten kilometres |
+| [Politecnico di Milano](https://onlineservices.polimi.it/spazi/spazi/controller/OccupazioniGiornoEsatto.do) | Which rooms are booked, hour by hour | Città Studi, Bovisa | Yes, since 25 December: a lesson moved or cancelled, rooms free between two lessons |
 | [BusOne](https://proxy.busone.app/) | Live data of about 40 Italian operators | Italy | Not directly: it hands out whole networks at once. Its data belongs in Transitous, where it can be used by everybody |
 
 ## Comparing them

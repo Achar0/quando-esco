@@ -156,7 +156,9 @@ class Watcher:
         if remind:
             f["reminded"] = True
             if now <= t.leave:
-                self.say(Reply(self.titled(f, self.app.say.reminder(t, now, self.app.strikes_on(t), self.app.rain_for(f, t))), self.stop()))
+                day = self.app.lesson_day(f)
+                rooms = self.app.lessons.check(day) if day else None      # a lesson cancelled this morning
+                self.say(Reply(self.titled(f, self.app.say.reminder(t, now, self.app.strikes_on(t), self.app.rain_for(f, t), rooms)), self.stop()))
                 f["told"] = self.known(t, f["told"])
                 self.save(f, f)            # said: if the next message fails, this one isn't repeated
                 self.changed(f, t, [], now)

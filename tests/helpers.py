@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from quando_esco.model import City, Leg, Place, Trip
+from quando_esco.rooms import Rooms
 from quando_esco.strikes import Strikes
 from quando_esco.trains import Trains
 from quando_esco.weather import Weather
@@ -159,6 +160,27 @@ def weather(now, *wet, chance=70, mm=1.5, snow=False):
     answer = {"hourly": {"time": [int(t.timestamp()) for t in hours], "precipitation_probability": [chance if t in wet else 5 for t in hours],
                          "precipitation": water, "snowfall": [x * 0.7 if snow else 0.0 for x in water]}}
     return Weather(now, lambda url, service, timeout: answer)
+
+
+def bookings(day, rooms, hours=13):
+    """The Politecnico's page. rooms: {"3.1.4": ["11:15-13:15 ANALISI 1", ...]}, from 8:00 on. The building is the first number."""
+    out = ['<td class="innerOrario" colspan="2"></td><td class="innerOrario" colspan="4">09:00</td><td class="innerOrario" colspan="4">10:00</td>']
+    quarter = lambda t: (int(t[:2]) - 8) * 4 + int(t[3:]) // 15
+    for name, slots in rooms.items():
+        cells, at_cell = "", 0
+        for slot in sorted(slots):
+            times, what = slot.split(" ", 1)
+            start, end = map(quarter, times.split("-"))
+            cells += '<td class="empty"></td>' * (start - at_cell) + f'<td class="slot" colspan="{end - start}" ><a title="Vedi dettagli: {what}" href="x">{what} </a></td>'
+            at_cell = end
+        out.append(f'<tr class="normalRow"><td rowspan="1" class="data"> Lun {day:%d/%m/%Y} </td><td rowspan="1" class="dove"> <a title ="Milano Città Studi - '
+                   f'Via Inventata 1 - Edificio {name.split(".")[0]} - Piano Terra" href="x"> {name} </a> </td>{cells}{"<td class='empty'></td>".replace("'", chr(34)) * (hours * 4 - at_cell)}</tr>')
+    return "\n".join(out)
+
+
+def rooms(now, day, taken):
+    """The real thing with a made-up page."""
+    return Rooms(now, lambda url, service, timeout: bookings(day, taken))
 
 
 def _give(value):

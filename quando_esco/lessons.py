@@ -14,6 +14,7 @@ from .asking import Ask
 from .grammar import GRAMMARS
 from .lang import LANGS
 from .model import Lesson, Place, Reply, Trip, Unavailable
+from .rooms import CAMPUSES, campus_near
 from .texts import HERE, clock, esc, nice
 from .tools import distance, in_rows, is_home, numbers, plain
 from .weather import outdoors
@@ -28,6 +29,9 @@ SHOWN = 6                              # courses on the first list, besides the 
 MOST = 90                              # Telegram takes 100 buttons
 LISTED = 8                             # lessons listed in a message
 SAME_SPOT = 100                        # metres
+BREAK = timedelta(minutes=45)          # between two lessons: long enough to look for a room
+AT_LEAST = timedelta(hours=1)          # nobody knows when an exam ends, or if it starts at 9:00 or at 9:15
+SOON_TAKEN = timedelta(minutes=30)     # a room free for less isn't worth the stairs
 
 EXAMS = re.compile(r"\W*(?P<kind>" + "|".join(word for w in LANGS.values() for word in w.EXAM_WORDS) + r")\b[\s:,]*", re.I)
 ABOUT = re.compile(r"(?:di|del|della|dell['’]|of)\b\s*", re.I)
@@ -67,6 +71,15 @@ class Day:
     @property
     def back(self) -> Trip | None:
         return next(iter(self.backs), None)
+
+
+@dataclass
+class Checked:
+    """What the university's page says about the lessons of a day."""
+    wrong: list = field(default_factory=list)      # (lesson, the room it seems to be in, None if nobody knows): its own is free
+    breaks: list = field(default_factory=list)     # (from, to, building, [names of the free rooms])
+    empty: bool = False                # nothing at all is booked that day
+    sure: bool = False                 # every lesson that isn't over is in its room
 
 
 class Lessons:
@@ -161,6 +174,71 @@ class Lessons:
         p.goes = [t]
         return self.rain(p)
 
+    # ---------- the rooms of the university ----------
+    def check(self, day):
+        """Is every lesson in its room, and where to sit between two of them. None: nobody knows."""
+        items = [x for x in self.on(day) if x.room and x.end >= self.app.now()]
+        campus = next((c for c in (campus_near(self.where(x)) for x in items) if c), None)
+        if not campus or not self.app.rooms:
+            return None
+        try:
+            page = self.app.rooms.page(campus, day)
+        except Unavailable:
+            return None
+        if page.empty:
+            return Checked(empty=True)
+        out, rooms = Checked(), [page.find_all(x.room) for x in items]
+        for x, its in zip(items, rooms):
+            end = max(x.end, x.start + AT_LEAST)
+            if its and not any(room.taken(x.start, end) for room in its):
+                held = page.held(x.title, x.start, end)
+                out.wrong.append((x, held and held.name))
+        for x, y, its in zip(items, items[1:], rooms[1:]):
+            if its and y.start - x.end >= BREAK:
+                free = [r.name for r, _ in page.free(x.end, y.start) if r.building == its[0].building]
+                out.breaks += [(x.end, y.start, its[0].building, free)] if free else []
+        out.sure = all(rooms) and not out.wrong
+        return out
+
+    def free_rooms(self, campus="", building="", edit=False):
+        """Rooms nobody has booked for the next half hour. Without a building: the one of today's lessons, or the one with more of them."""
+        app, w, now = self.app, self.say.w, self.app.now()
+        if not campus:
+            campus, building = self.campus_now()
+        if not campus:
+            return Reply(w.ROOMS_WHERE, [[(place.name, f"rooms:{code}:") for code, place in CAMPUSES.items()]], edit)
+        place, again = CAMPUSES[campus].name, (w.B_REFRESH, f"rooms:{campus}:{building}"[:60])
+        try:
+            page = app.rooms.page(campus, now.date())
+        except Unavailable as e:
+            return Reply(self.say.down(e), [[(w.B_RETRY, again[1])]], edit)
+        if page.empty:
+            return Reply(w.ROOMS_HOLIDAY.format(campus=place), (), edit)
+        if not page.opens <= now < page.closes - SOON_TAKEN:
+            return Reply(w.ROOMS_NIGHT, (), edit)
+        free = defaultdict(list)
+        for room, until in sorted(page.free(now, now + SOON_TAKEN), key=lambda x: x[1], reverse=True):      # to study: the longest first
+            free[room.building].append((room.name, until if until < page.closes else None))
+        most = sorted(free, key=lambda b: -len(free[b]))
+        building = building or next(iter(most), "")
+        others = [(w.B_BUILDING.format(building=b, n=len(free[b])), f"rooms:{campus}:{b}") for b in most if b != building][:SHOWN]
+        elsewhere = [(x.name, f"rooms:{code}:") for code, x in CAMPUSES.items() if code != campus]
+        return Reply(self.say.free_rooms(place, building, free.get(building, []), page.read_at), [*in_rows(others, 3), [again, *elsewhere]], edit)
+
+    def campus_now(self):
+        """(campus, building): where the owner is, or has lessons today."""
+        spot, now = self.app.spot, self.app.now()
+        here = campus_near(spot[0]) if spot and now < spot[1] else None
+        today = self.on(now.date())
+        for x in sorted(today, key=lambda x: x.end <= now):              # the ones that are over come last
+            campus = campus_near(self.where(x))
+            if campus and here in (None, campus):
+                return campus, x.spot
+        return here, ""
+
+    def tap_rooms(self, campus, building, *_):
+        return [self.free_rooms(campus, building[:10], edit=True)] if campus in CAMPUSES and self.app.rooms else self.app.old()
+
     def day(self, day):
         """The answer to /oggi and /domani."""
         now, w = self.app.now(), self.say.w
@@ -180,7 +258,7 @@ class Lessons:
         off = day in (self.store.get("off") or [])
         rows = [ways, tell, [(w.B_GOING, f"dayon:{day}") if off else (w.B_NOT_GOING, f"dayoff:{day}")]]
         strikes = self.app.strikes_on(p.go, p.back) if p.go or p.back else self.app.strikes_near([p.home, p.first, p.last], p.date) or []
-        text = self.say.day_plan(p, self.app.now(), 0 if quiet else self.app.remind, strikes, self.rain(p))
+        text = self.say.day_plan(p, self.app.now(), 0 if quiet else self.app.remind, strikes, self.rain(p), self.check(p.date))
         return Reply(text, [row for row in rows if row])
 
     def tap_way(self, side, value, *_):
@@ -220,6 +298,8 @@ class Lessons:
             return [self.day(today + timedelta(days=what == "tomorrow"))]
         if what == "week":
             return [self.week()]
+        if what == "rooms":
+            return [self.free_rooms()] if self.app.rooms else self.app.old()
         return self.pause(rest) if what == "pause" else [self.card()]
 
     def week_button(self):

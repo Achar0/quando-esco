@@ -12,6 +12,7 @@ COMMANDS = {
     "trip": ("trip", "The trip I'm following"),
     "delays": ("delays", "How your trains are doing"),
     "strikes": ("strikes", "Public transport strikes ahead, in Italy"),
+    "rooms": ("rooms", "Free rooms now, at Politecnico di Milano"),
     "city": ("city", "Change city"),
     "settings": ("settings", "City, home, language, reminders"),
     "help": ("help", "What you can ask me"),
@@ -21,6 +22,7 @@ CHANGE_CITY = ("change city", "another city", "switch city")
 HELLO = ("hi", "hello", "hey", "good morning", "good afternoon", "good evening")
 THANKS = ("thanks", "thank you", "thanks a lot", "ok thanks", "perfect", "great", "cool", "ok")
 STRIKE_WORDS = ("strike", "strikes")
+ROOM_WORDS = ("free rooms", "free room", "empty rooms", "where to study")
 
 # ---------- the four buttons under the text field ----------
 MENU_HOME = "🏠 Home"
@@ -221,6 +223,22 @@ STRIKES = "🪧 <b>Strikes ahead</b> near {city}"
 NO_STRIKES = "👍 No public transport strikes ahead near {city}."
 STRIKES_SOURCE = "From the Italian Ministry of Transport, read at {time}. A strike can still be called off."
 STRIKES_ITALY = "I only know about strikes in Italy."
+
+# ---------- the rooms of the university ----------
+ROOM_FREE = "⚠️ <b>{title}</b>: at {time} room {room} looks free. The lesson may be cancelled or somewhere else."
+ROOM_MOVED = "⚠️ <b>{title}</b>: at {time} it seems to be in room {other}, not in {room}."
+ROOMS_EMPTY_DAY = "⚠️ The Politecnico looks completely empty that day: maybe there are no lessons."
+ROOMS_BREAK = "📚 From {start} to {end}, free in building {building}: {rooms}."
+ROOMS_CHECKED = "Rooms checked on the Politecnico's website."
+ROOMS = "📚 <b>Free rooms now</b> · {campus}, building {building}"
+ROOM_UNTIL = "until {time}"
+ROOM_ALL_DAY = "until the evening"
+ROOMS_NONE = "None here, for the next half hour."
+ROOMS_SOURCE = "From the Politecnico's website, read at {time}. Free means not booked: it may be locked."
+ROOMS_WHERE = "Which campus of the Politecnico?"
+ROOMS_HOLIDAY = "Everything looks empty in {campus} today: the Politecnico is probably closed."
+ROOMS_NIGHT = "The rooms are closed at this hour."
+B_BUILDING = "Bldg {building} · {n}"
 
 # ---------- rain and snow ----------
 RAIN = "☔ <b>Take an umbrella</b>: rain is likely{way} ({n}%)."

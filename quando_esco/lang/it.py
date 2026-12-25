@@ -12,6 +12,7 @@ COMMANDS = {
     "trip": ("viaggio", "Il viaggio che sto seguendo"),
     "delays": ("ritardi", "Come vanno i tuoi treni"),
     "strikes": ("scioperi", "Gli scioperi dei mezzi in arrivo"),
+    "rooms": ("aule", "Aule libere adesso, al Politecnico di Milano"),
     "city": ("citta", "Cambia città"),
     "settings": ("impostazioni", "Città, casa, lingua, avvisi"),
     "help": ("aiuto", "Cosa puoi chiedermi"),
@@ -21,6 +22,7 @@ CHANGE_CITY = ("cambia città", "cambio città", "altra città")
 HELLO = ("ciao", "salve", "ehi", "hey", "buongiorno", "buonasera", "buon pomeriggio")
 THANKS = ("grazie", "grazie mille", "ok grazie", "perfetto", "perfetto grazie", "ottimo", "ok", "va bene")
 STRIKE_WORDS = ("sciopero", "scioperi")
+ROOM_WORDS = ("aule libere", "aula libera", "dove studio", "dove studiare")
 
 # ---------- the four buttons under the text field ----------
 MENU_HOME = "🏠 Casa"
@@ -221,6 +223,22 @@ STRIKES = "🪧 <b>Scioperi in arrivo</b> vicino a {city}"
 NO_STRIKES = "👍 Nessuno sciopero dei mezzi in arrivo vicino a {city}."
 STRIKES_SOURCE = "Dal Ministero dei Trasporti, letto alle {time}. Uno sciopero può ancora essere revocato."
 STRIKES_ITALY = "Gli scioperi li conosco solo in Italia."
+
+# ---------- the rooms of the university ----------
+ROOM_FREE = "⚠️ <b>{title}</b>: alle {time} l'aula {room} risulta libera. La lezione potrebbe essere saltata o spostata."
+ROOM_MOVED = "⚠️ <b>{title}</b>: alle {time} risulta in aula {other}, non in {room}."
+ROOMS_EMPTY_DAY = "⚠️ Quel giorno al Politecnico risulta tutto vuoto: forse non c'è lezione."
+ROOMS_BREAK = "📚 Dalle {start} alle {end} libere nell'edificio {building}: {rooms}."
+ROOMS_CHECKED = "Aule controllate sul sito del Politecnico."
+ROOMS = "📚 <b>Aule libere adesso</b> · {campus}, edificio {building}"
+ROOM_UNTIL = "fino alle {time}"
+ROOM_ALL_DAY = "fino a sera"
+ROOMS_NONE = "Qui nessuna, per la prossima mezz'ora."
+ROOMS_SOURCE = "Dal sito del Politecnico, letto alle {time}. Libera vuol dire non prenotata: può essere chiusa a chiave."
+ROOMS_WHERE = "In quale sede del Politecnico?"
+ROOMS_HOLIDAY = "Oggi in {campus} risulta tutto vuoto: probabilmente il Politecnico è chiuso."
+ROOMS_NIGHT = "A quest'ora le aule sono chiuse."
+B_BUILDING = "Ed. {building} · {n}"
 
 # ---------- rain and snow ----------
 RAIN = "☔ <b>Prendi l'ombrello</b>: pioggia probabile{way} ({n}%)."
