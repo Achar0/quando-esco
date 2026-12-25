@@ -120,6 +120,9 @@ WHICH = "Quale «{word}»? Me lo ricordo per la prossima volta."
 ONLY_PLACE = "Non trovo altri posti con questo nome. Prova ad aggiungere la via o il comune."
 NO_TRIP = "Non trovo mezzi da {a} a {b} a quell'ora."
 NOT_OUT_YET = "Per i giorni lontani gli orari possono non essere ancora usciti: riprova più avanti."
+FIRST_RIDE = "La prima corsa che vedo parte{day} alle {time}: per il giorno che chiedi forse mancano gli orari."
+EARLY = {(12, 25): "⚠️ A Natale i mezzi ATM girano solo dalle 7 alle 19:30 circa, e di notte non ci sono bus.",
+         (5, 1): "⚠️ Il 1° maggio i mezzi ATM girano solo dalle 7 alle 19:30 circa, e di notte non ci sono bus."}
 NO_LAST = "Non trovo un ultimo mezzo per quella notte."
 GOT_POSITION = "📍 Ricevuta: per mezz'ora parto da lì. Dove vuoi andare?"
 

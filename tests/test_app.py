@@ -8,7 +8,7 @@ from quando_esco.lang import en, it
 from quando_esco.model import Departure, Place, Unavailable
 from quando_esco.store import Store
 from quando_esco.trains import Board, Stop, Train
-from tests.helpers import BOVISA, CADORNA, HOME, ISOLA, Clock, FakeRoutes, FakeTrains, at, usual_trip
+from tests.helpers import BOVISA, CADORNA, HOME, ISOLA, Clock, FakeRoutes, FakeTrains, at, shifted, usual_trip
 
 
 def live(delay, cancelled=False, number=883, planned=None):
@@ -126,9 +126,54 @@ class TripTest(Base):
     def test_no_trip_offers_another_hour(self):
         self.routes.trips = []
         reply = self.ask("Isola alle 20:40")
-        self.assertIn("Non trovo mezzi da Casa a Isola", reply.text)
+        self.assertIn("Non trovo mezzi da Casa a Isola a quell'ora.\n", reply.text)
         self.routes.trips = [usual_trip(22, 0)]
         self.assertIn("Esci alle 22:00", self.press(reply, "23:00").text)
+
+    def test_a_ride_days_later_is_not_an_answer(self):
+        """The timetable of a day can be missing: the source then answers with the first day it knows."""
+        rides = [usual_trip(23, 0), shifted(usual_trip(23, 0), timedelta(days=3))]
+        self.routes.plan = lambda a, b, when, arrive: [t for t in rides if (t.arrive <= when if arrive else t.leave >= when)]
+        card = self.ask("Isola")
+        self.assertIn("Esci alle 23:00", card.text)
+        self.assertRegex(self.ask("Isola alle 23:10").text, "(?s)Per le 23:10 non ci arrivi.*Esci alle 23:00")
+        self.clock.t = at(23, 30)
+        for question in ("Isola", "Isola alle 23:50"):
+            reply = self.ask(question)
+            self.assertIn("Non trovo mezzi da Casa a Isola", reply.text)
+            self.assertIn("La prima corsa che vedo parte dom 27/12 alle 23:00", reply.text)
+        self.assertEqual(self.app.trips(HOME, ISOLA, at(23, 30), False), [])        # nor for the way back from a lesson
+        self.assertIn("La prima corsa che vedo", self.press(self.press(card, it.B_MORE), it.B_REFRESH).toast)
+        self.clock.t = at(23, 1, 26)
+        self.assertIn("Esci domani alle 23:00", self.ask("Isola").text)
+
+    def test_an_hour_gone_by_means_now(self):
+        self.app.look(HOME, ISOLA, at(19, 0), False)
+        self.assertEqual(self.planned()[2:], (at(19, 30), False))
+
+    def test_the_days_atm_stops_early(self):
+        self.assertNotIn("ATM", self.ask("Isola alle 20:40").text)
+        self.assertNotIn("ATM", self.ask("/partenze").text)
+        self.clock.t = at(17, 0, 25)
+        card = self.ask("Isola alle 20:40")
+        self.assertIn(it.EARLY[12, 25], card.text)
+        self.routes.last_trip = shifted(usual_trip(19, 10), timedelta(days=1))
+        self.assertIn(it.EARLY[12, 25], self.press(card, it.B_LAST).text)
+        self.routes.trips, self.routes.last_trip = [], None
+        self.assertIn(it.EARLY[12, 25], self.press(card, it.B_LAST).text)
+        self.assertIn(it.EARLY[12, 25], self.press(card.__class__(buttons=[[("x", f"refresh:{self.app.count - 1}")]]), "x").toast)
+        self.assertIn(it.EARLY[12, 25], self.ask("Isola alle 20:40").text)
+        self.assertEqual(self.ask("/partenze").text, f"{it.NO_DEPARTURES}\n\n{it.EARLY[12, 25]}")
+        self.routes.soon = [Departure("S3", "SUBURBAN", "Saronno", at(19, 25, 25), CADORNA, 883)]
+        self.assertIn(it.EARLY[12, 25], self.ask("/partenze").text)
+        self.routes.places["empoli"] = [Place("Empoli", 43.72, 10.95, "Toscana")]
+        self.assertNotIn("ATM", self.ask("partenze Empoli").text)                    # not its business
+        self.clock.t = at(1, 0, 26)
+        self.assertIn(it.EARLY[12, 25], self.ask("Isola").text)                      # the night after belongs to that day
+        self.clock.t = at(7, 0, 26)
+        self.assertNotIn("ATM", self.ask("Isola").text)
+        self.clock.t = at(12).replace(year=2027, month=5, day=1)
+        self.assertIn(it.EARLY[5, 1], self.ask("Isola").text)
 
     def test_the_usual_delay_is_shown(self):
         for day in range(1, 13):

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import unittest
 import urllib.error
+from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
 from quando_esco.model import City, Leg, Place, Reading, Unavailable, local
@@ -106,6 +107,85 @@ class TestRoutes(unittest.TestCase):
         self.assertEqual(station_code("it-trenitalia_08409:station"), "S08409")
         self.assertEqual(station_code("it-trenitalia_05043"), "S05043")
         self.assertEqual(station_code("it-Lombardia-ATM_DUOMO M1"), "")
+
+    # ---------- the days on which ATM stops early
+    def rides(self, *trips):
+        """trips: lists of (mode, line, feed, start in Rome). An answer of the route planner with one ride after the other."""
+        def leg(mode, line, feed, start):
+            at = datetime.fromisoformat(start).replace(tzinfo=ROME).astimezone(timezone.utc)
+            iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
+            stop = lambda name: {"name": name, "lat": 45.46, "lon": 9.19, "stopId": f"{feed}{name}", "tz": "Europe/Rome"}
+            return {"mode": mode, "routeShortName": line, "tripId": f"20261225_{feed}{line}{start}", "from": stop("A"), "to": stop("B"),
+                    "startTime": iso(at), "scheduledStartTime": iso(at), "endTime": iso(at + timedelta(minutes=9)),
+                    "scheduledEndTime": iso(at + timedelta(minutes=9))}
+        return {"itineraries": [{"legs": [leg(*ride) for ride in trip]} for trip in trips]}
+
+    def ask(self, *answers, last=False, now=None, when=datetime(2026, 12, 25, 21, 0, tzinfo=ROME)):
+        """What is left of these answers, as (line, hour) of the first ride, and the questions that were asked."""
+        answers, asked = list(answers), []
+
+        def get(url, service, headers=None, timeout=15):
+            asked.append(parse_qs(urlsplit(url).query))
+            return answers.pop(0)
+        routes, a, b = Routes("x", get=get, now=lambda: self.now), Place("A", 45.46, 9.19), Place("B", 45.45, 9.17)
+        trips = [t for t in [routes.last(a, b, now)] if t] if last else routes.plan(a, b, when, False)
+        return [(t.rides[0].line, f"{t.rides[0].start:%d %H:%M}") for t in trips], asked
+
+    ATM, TRENORD = "it-Lombardia-ATM_", TRENORD
+
+    def test_on_christmas_evening_only_the_trains_are_left(self) -> None:
+        metro = [("SUBWAY", "4", self.ATM, "2026-12-25T21:16"), ("REGIONAL_RAIL", "S5", self.TRENORD, "2026-12-25T21:25")]
+        train = [("REGIONAL_RAIL", "S9", self.TRENORD, "2026-12-25T21:40")]
+        left, asked = self.ask(self.rides(metro, metro), self.rides(train))
+        self.assertEqual(left, [("S9", "25 21:40")])
+        self.assertNotIn("transitModes", asked[0])
+        self.assertNotIn("SUBWAY", asked[1]["transitModes"][0])
+        self.assertIn("REGIONAL_RAIL", asked[1]["transitModes"][0])
+        self.assertEqual(asked[1]["maxPreTransitTime"], ["1800"])        # the stations are further than the metro was
+
+    def test_asked_once_when_something_is_left(self) -> None:
+        left, asked = self.ask(self.rides([("SUBWAY", "1", self.ATM, "2026-12-25T18:00")], [("SUBWAY", "4", self.ATM, "2026-12-25T20:05")]))
+        self.assertEqual((left, len(asked)), ([("1", "25 18:00")], 1))
+        left, asked = self.ask(self.rides([("SUBWAY", "4", self.ATM, "2026-12-25T20:05")]), self.rides())
+        self.assertEqual((left, len(asked)), ([], 2))                     # and never a third time
+
+    def test_which_rides_are_not_there(self) -> None:
+        for there, mode, line, start in [
+            (True, "SUBWAY", "4", "2026-12-25T19:34"), (False, "SUBWAY", "4", "2026-12-25T20:00"), (False, "SUBWAY", "5", "2026-12-26T00:23"),
+            (True, "SUBWAY", "1", "2026-12-25T00:20"), (False, "BUS", "NM1", "2026-12-25T00:49"), (False, "BUS", "N25", "2026-12-26T01:10"),
+            (False, "BUS", "90", "2026-12-25T03:00"), (False, "SUBWAY", "2", "2026-12-25T06:10"), (True, "SUBWAY", "2", "2026-12-25T07:01"),
+            (True, "SUBWAY", "3", "2026-12-26T05:40"), (True, "SUBWAY", "4", "2026-12-24T23:50"), (True, "SUBWAY", "4", "2026-12-26T21:00"),
+            (False, "TRAM", "9", "2027-05-01T20:10"), (True, "TRAM", "9", "2027-05-01T19:20"), (False, "BUS", "NM4", "2027-05-02T02:00"),
+            (True, "TRAM", "9", "2027-05-02T20:10"),
+        ]:
+            with self.subTest(line=line, start=start):
+                left, _ = self.ask(self.rides([(mode, line, self.ATM, start)]), self.rides())
+                self.assertEqual(bool(left), there)
+        left, asked = self.ask(self.rides([("BUS", "Z301", "it-Lombardia-Movibus_", "2026-12-25T21:00")]))      # somebody else's bus
+        self.assertEqual((len(left), len(asked)), (1, 1))
+
+    def test_last_ride_home_at_christmas(self) -> None:
+        night = self.rides([("SUBWAY", "4", self.ATM, "2026-12-26T00:26")])
+        train = self.rides([("REGIONAL_RAIL", "S9", self.TRENORD, "2026-12-25T22:10")])
+        early = self.rides([("SUBWAY", "4", self.ATM, "2026-12-25T19:12")], [("SUBWAY", "4", self.ATM, "2026-12-25T19:27")])
+        noon = datetime(2026, 12, 25, 12, 0, tzinfo=ROME)
+        self.assertEqual(self.ask(night, train, last=True, now=noon)[0], [("S9", "25 22:10")])
+        left, asked = self.ask(night, self.rides(), early, last=True, now=noon)
+        self.assertEqual(left, [("4", "25 19:27")])
+        self.assertEqual(asked[2]["time"], ["2026-12-25T19:00:00Z"])      # there by 20:00 in Rome
+        left, asked = self.ask(night, self.rides(), last=True, now=noon.replace(hour=21))
+        self.assertEqual((left, len(asked)), ([], 2))                     # the metro is over: no need to ask for it
+        self.assertEqual(self.ask(self.rides(), last=True, now=noon - timedelta(days=1))[0], [])      # an ordinary night: asked once
+
+    def test_departures_at_christmas(self) -> None:
+        def stop(line, mode, feed, start):
+            at = datetime.fromisoformat(start).replace(tzinfo=ROME).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            return {"mode": mode, "routeShortName": line, "tripId": f"{feed}{line}{start}", "headsign": "X",
+                    "place": {"name": "A", "stopId": f"{feed}A", "tz": "Europe/Rome", "departure": at, "scheduledDeparture": at}}
+        data = {"stopTimes": [stop("4", "SUBWAY", self.ATM, "2026-12-25T19:30"), stop("4", "SUBWAY", self.ATM, "2026-12-25T21:16"),
+                              stop("S9", "REGIONAL_RAIL", self.TRENORD, "2026-12-25T21:40")]}
+        found = Routes("x", get=lambda *a, **k: data, now=lambda: self.now).departures("s", 250, 10)
+        self.assertEqual([(d.line, f"{d.when:%H:%M}") for d in found], [("4", "19:30"), ("S9", "21:40")])
 
     def test_find_isola_fixture(self) -> None:
         data = load_fixture("geocode.json")

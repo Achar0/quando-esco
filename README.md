@@ -84,6 +84,12 @@ It never sends a message only for this. `/scioperi`, or `c'è sciopero domani?`,
 
 One more line in the same places, when rain or snow is likely *while you're outdoors*: as you leave, at every stop, and as you arrive. Rain during the lesson doesn't count. The reminder before a lesson also looks at the way back, because by then the umbrella would be at home.
 
+### When the metro closes early
+
+On 25 December and 1 May ATM, in Milan, runs only from about 7:00 to 19:30, with no night buses. The published timetables forget it for some lines and show rides until after midnight. The bot leaves those out, looks for a train instead, even half an hour away on foot, and tells you:
+
+> ⚠️ A Natale i mezzi ATM girano solo dalle 7 alle 19:30 circa, e di notte non ci sono bus.
+
 ### In another city
 
 `/citta Bologna` moves everything there: the names it looks for, the clock (*alle 20* in Hong Kong is 20:00 in Hong Kong) and your home, one for each city. If you send your position from far away, it offers to change city by itself.
@@ -104,7 +110,7 @@ All sources are free and need no account. Tried on 24 and 25 December 2026:
 
 | What | Source | Result |
 |---|---|---|
-| Routes, stops and timetables, in every city it covers | [Transitous](https://transitous.org/) | Works |
+| Routes, stops and timetables, in every city it covers | [Transitous](https://transitous.org/) | Works. When a timetable ends before the next one is out, the bot says which is the first ride it knows |
 | Live metro, tram and bus | Transitous, where the operator publishes them | Seen in Rome, Turin, Naples, Bari, Florence and Paris. **Timetable only** in Milan, Genoa, Venice, Palermo, London and Hong Kong, and the bot says so |
 | Trains in Italy: delays, cancellations and platforms | ViaggiaTreno (unofficial) and Transitous | Work, matched by train number |
 | Buses in Bologna | [HelloBus](https://solweb.tper.it/) by TPER | Works: the hour at which the satellite expects the bus at your stop |
@@ -184,7 +190,7 @@ Where a new version comes from:
 
 To go back, put the first seven characters of an older commit after the colon in `compose.yaml`, as in `ghcr.io/achar0/quando-esco:0123abc`, then `docker compose up -d`. The [list of images](https://github.com/Achar0/quando-esco/pkgs/container/quando-esco) has them all.
 
-If a service changes its answers, nothing here turns red, because the tests use saved ones. The bot says in the chat which source has stopped answering, and `docker compose logs` has the details. The code of each source is in its own file: [`routes.py`](quando_esco/routes.py) for Transitous, [`trains.py`](quando_esco/trains.py) for ViaggiaTreno, [`hellobus.py`](quando_esco/hellobus.py) for Bologna, [`strikes.py`](quando_esco/strikes.py) for the Ministry, [`weather.py`](quando_esco/weather.py) for Open-Meteo, [`rooms.py`](quando_esco/rooms.py) for the Politecnico.
+If a service changes its answers, nothing here turns red, because the tests use saved ones. The bot says in the chat which source has stopped answering, and `docker compose logs` has the details. The code of each source is in its own file: [`routes.py`](quando_esco/routes.py) for Transitous, [`trains.py`](quando_esco/trains.py) for ViaggiaTreno, [`hellobus.py`](quando_esco/hellobus.py) for Bologna, [`strikes.py`](quando_esco/strikes.py) for the Ministry, [`weather.py`](quando_esco/weather.py) for Open-Meteo, [`rooms.py`](quando_esco/rooms.py) for the Politecnico. The days on which ATM stops early are in [`early.py`](quando_esco/early.py).
 
 ## Privacy
 

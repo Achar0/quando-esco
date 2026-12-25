@@ -32,6 +32,7 @@ MILAN = City("Milano", 45.4642, 9.19)
 HOME_NEAR = 40_000                     # metres from the city: a home this close counts there
 ANOTHER_CITY = 60_000                  # a position further than this is somewhere else
 AROUND = 80_000                        # places worth suggesting
+A_DAY = timedelta(days=1)
 TOO_EARLY = timedelta(hours=4)         # there this long before: it's a trip of another day, or of the evening before
 LINES = 14                             # a longer list doesn't fit a phone
 LONGEST = 200                          # characters: a longer message isn't a question about a trip
@@ -645,7 +646,7 @@ class App:
         trips, late = self.look(d.a, d.b, when, ask.arrive and ask.when is not None)
         if not trips:
             d.ask = replace(ask, when=None, day=(when or now).date(), part="")
-            return [self.hours(d, edit, self.say.no_trip(d.a, d.b, when, now))]
+            return [self.hours(d, edit, self.say.no_trip(d.a, d.b, when, now, late))]
         self.draft = None
         if not is_home(d.b):
             self.store.set("stay", {"place": dataclasses.asdict(d.b), "at": arrival(trips[0]).isoformat()})
@@ -654,23 +655,30 @@ class App:
         return [self.card(self.question, edit)]
 
     def look(self, a, b, when, arrive):
-        """(trips, a line to put first when they aren't what was asked for)."""
+        """(trips, a line to put first when they aren't what was asked for, or in their place when there are none)."""
         now = self.now()
-        trips = self.trips(a, b, max(when, now) if when and not arrive else when or now, arrive)
-        if trips or not arrive:
+        trips = self.trips(a, b, when, True) if arrive else []
+        if trips:
             return trips, ""
-        trips = self.trips(a, b, now, False)
-        if any(arrival(t) <= when for t in trips):      # it isn't late: at that hour, or on that day, nothing is known to run
+        start = now if arrive else max(when or now, now)
+        found = self.trips(a, b, start, False, later=True)
+        if arrive and any(arrival(t) <= when for t in found):      # it isn't late: at that hour, or on that day, nothing is known to run
             return [], ""
-        return trips, self.say.w.TOO_LATE.format(time=clock(when))
+        trips = [t for t in found if t.leave - start < A_DAY]
+        if found and not trips:
+            return [], self.say.first_ride(min(t.leave for t in found), now)
+        return trips, self.say.w.TOO_LATE.format(time=clock(when)) if arrive and trips else ""
 
-    def trips(self, a, b, when, arrive):
-        """Best first, with the walk between the front door and the home stop, and with delays if it's soon."""
+    def trips(self, a, b, when, arrive, later=False):
+        """Best first, with the walk between the front door and the home stop, and with delays if it's soon.
+        later: also the ones more than a day after that. They aren't an answer: the timetable of that day may be missing."""
         now, walk = self.now(), timedelta(minutes=self.walk)
         from_home, to_home = walk * (a == self.given), walk * (b == self.given)
         found = self.routes.plan(a, b, when - to_home if arrive else when + from_home, arrive)
         found = [with_walk(t, from_home, to_home) for t in found]
         found = [t for t in found if t.leave >= now - timedelta(minutes=1) and not (arrive and when - t.arrive > TOO_EARLY)]
+        if not later:
+            found = [t for t in found if t.leave - when < A_DAY]
         return rank([self.live(t) for t in found], when if arrive else None, arrive)
 
     def live(self, t, again=False):
@@ -753,19 +761,19 @@ class App:
         except Unavailable as e:
             return [Reply(toast=html.unescape(self.say.down(e)))]
         if not trips:
-            return [Reply(toast=html.unescape(self.say.no_trip(q.a, q.b, q.when, self.now())))]
+            return [Reply(toast=html.unescape(self.say.no_trip(q.a, q.b, q.when, self.now(), late)))]
         q.trips, q.checked, q.title = trips, self.now(), late or q.title
         q.chosen = next((i for i, t in enumerate(trips) if rides(t) == rides(shown)), 0)
         return [self.card(q, edit=True, toast=w.DONE)]
 
     def on_last(self, q, _):
-        w = self.say.w
+        w, when = self.say.w, max(q.when or self.now(), self.now())
         try:
-            t = self.routes.last(q.b, q.a, max(q.when or self.now(), self.now()))
+            t = self.routes.last(q.b, q.a, when)
         except Unavailable as e:
             return [Reply(self.say.down(e), [[(w.B_RETRY, f"last:{q.number}")]])]
         if not t:
-            return [Reply(w.NO_LAST)]
+            return [Reply(self.say.no_last(q.b, q.a, when))]
         t = self.live(with_walk(t, timedelta(), timedelta(minutes=self.walk) * (q.a == self.given)))
         return [self.card(self.ask("", q.b, q.a, None, False, [t], w.LAST, fixed=True))]     # it can be followed too
 
