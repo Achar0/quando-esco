@@ -87,7 +87,7 @@ class Store:
         with self._lock, self._conn:
             self._conn.execute(
                 "INSERT INTO kv(key, value) VALUES (?, ?) "
-                "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                "ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE value != excluded.value",      # the same: no write
                 (key, encoded),
             )
 

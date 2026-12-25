@@ -78,6 +78,8 @@ When you choose a city, it tells you which vehicles have live delays there and w
 
 Every day the bot writes down how late your trains really were. After a few weeks it can tell you the usual delay of *your* train, not just today's.
 
+If a source stops answering for two days, it tells you, once: otherwise the history would stop and nobody would notice.
+
 *The messages above are examples: the times are made up.*
 
 ## Where the data comes from
@@ -126,6 +128,20 @@ The bot first asks which language you prefer. From then on its answers, buttons 
 | `/impostazioni` | `/settings` | City, home, language, when to be reminded |
 | `/aiuto` | `/help` | What you can ask |
 
+### Show it on a display
+
+The next time to leave home is also in a small file, `data/share/next.json`, for other programs on the same server. My [home page](https://github.com/Achar0/nas-homelab) reads it and passes it to the [display on my desk](https://github.com/Achar0/nas-homelab-desk).
+
+```json
+{"leave": 1771836060, "arrive": 1771838520, "title": "Analisi 1", "way": "🚇 M3 09:47 → 🚆 S5 09:58",
+ "live": "🚇 M3 09:47 → 🚆 S5 09:58 (+6)", "checked": 1771835400, "trouble": ""}
+```
+
+- It holds the trip you are following, or the one written the evening before, until five minutes after the time to leave. Then it's `{}`.
+- Times are in seconds since 1970. `way` is the timetable; `live` is the same with the delays read at `checked`, or empty. After ten minutes `live` is old: show `way`.
+- `trouble` is `cancelled`, `missed` (a change that no longer works), `doubt` (the sources disagree) or empty.
+- The folder is only for the user the bot runs as. Give another container just that folder, read-only: `./data` also holds your calendar.
+
 ### Add a language
 
 1. Copy [`quando_esco/lang/en.py`](quando_esco/lang/en.py), translate it and add it to [`lang/__init__.py`](quando_esco/lang/__init__.py).
@@ -146,7 +162,7 @@ Where a new version comes from:
 
 To go back, put the first seven characters of an older commit after the colon in `compose.yaml`, as in `ghcr.io/achar0/quando-esco:0123abc`, then `docker compose up -d`. The [list of images](https://github.com/Achar0/quando-esco/pkgs/container/quando-esco) has them all.
 
-If a service changes its answers, nothing here turns red, because the tests use saved ones. The bot says in the chat that the source doesn't answer, and `docker compose logs` says which. The code of each source is in its own file: [`routes.py`](quando_esco/routes.py) for Transitous, [`trains.py`](quando_esco/trains.py) for ViaggiaTreno, [`hellobus.py`](quando_esco/hellobus.py) for Bologna.
+If a service changes its answers, nothing here turns red, because the tests use saved ones. The bot says in the chat which source has stopped answering, and `docker compose logs` has the details. The code of each source is in its own file: [`routes.py`](quando_esco/routes.py) for Transitous, [`trains.py`](quando_esco/trains.py) for ViaggiaTreno, [`hellobus.py`](quando_esco/hellobus.py) for Bologna.
 
 ## Privacy
 

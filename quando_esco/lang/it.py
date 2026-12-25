@@ -187,6 +187,10 @@ NO_DEPARTURES = "Nessuna partenza nelle prossime ore."
 MARKS = "✓ in orario. Senza segno è solo l'orario previsto."
 ONLY_FIRST = "Vedi le {n} linee che partono prima."
 NO_DELAYS_NOW = "Una delle fonti dei ritardi ora non risponde."
+SILENT = "😕 <b>{service}</b> non risponde da due giorni: {so}. Se tra qualche giorno è ancora così, il bot va aggiornato."
+SILENT_TRAINS = "non vedo i ritardi dei treni e non li segno"
+SILENT_ROUTES = "potrei non trovare i percorsi, nemmeno per le lezioni"
+HEARD_AGAIN = "✅ <b>{service}</b> risponde di nuovo."
 
 # ---------- delays ----------
 DELAYS = "<b>I tuoi treni</b>, ultimi {days} giorni"

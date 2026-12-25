@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from .app import MILAN, App
 from .hellobus import HelloBus
 from .model import ROME, City, Place, local
+from .panel import Panel
 from .routes import Routes
 from .store import Store
 from .telegram import Chat
@@ -44,11 +45,12 @@ def main():
     token, contact = need("BOT_TOKEN"), need("CONTACT")
     home, city = setup_home()
     stations = [s.strip() for s in os.environ.get("HOME_STATIONS", "").split(",") if s.strip()]
-    store = Store(os.path.join(os.environ.get("DATA_DIR", "data"), "quando-esco.db"))
+    data = os.environ.get("DATA_DIR", "data")
+    store = Store(os.path.join(data, "quando-esco.db"))
     routes, trains = Routes(contact, now=now), Trains(now=now)
     app = App(store, routes, trains, home, int(os.environ.get("HOME_RADIUS", "250")), stations, now, [HelloBus(now=now)], city)
     chat = Chat(token, store, app, log=log)
-    watcher = Watcher(store, routes, trains, app, chat.say, now, log)
+    watcher = Watcher(store, routes, trains, app, chat.say, now, log, Panel(app, os.path.join(data, "share")))
 
     def every_minute():
         while True:
