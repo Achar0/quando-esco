@@ -15,6 +15,7 @@ SOON = 100                         # minutes: closer than this it also says "in 
 ROAD = ("TRAM", "BUS", "COACH")
 WALKED_A_MINUTE = 75 / 1.3         # metres in a straight line: streets are about a third longer
 FAR = 30                           # minutes: longer than this, between two lessons nobody walks
+LISTED = 8                         # strikes in one message
 ICONS = {"SUBWAY": "🚇", "TRAM": "🚋", "BUS": "🚌", "COACH": "🚌", "FERRY": "⛴️", "FUNICULAR": "🚞", "AERIAL_LIFT": "🚡",
          "AIRPLANE": "✈️"}         # anything else is a train
 ROME_METRO = re.compile(r"ME([ABC]1?)")                 # what Rome calls MEB1 is line B1
@@ -61,6 +62,10 @@ def mark(d):
 def known(leg):
     """Somebody has seen it, or knows it won't come."""
     return leg.delay is not None or leg.cancelled or leg.maybe_cancelled or bool(leg.seen)
+
+
+def strike_kind(s):
+    return s.kinds[0] if len(s.kinds) == 1 else "both"
 
 
 def watchable(t):
@@ -162,7 +167,7 @@ class Say:
         return text.format(place=self.name(place.name), time=clock(there))
 
     # ---------- a trip ----------
-    def trip(self, t, a, b, now, wanted=None, live=False, usual=None, title="", followed=0, checked=None):
+    def trip(self, t, a, b, now, wanted=None, live=False, usual=None, title="", followed=0, checked=None, strikes=()):
         """wanted: the time to be there by. live: delays were asked for. usual: {train number: (low, high)}.
         followed: minutes before leaving at which the owner gets a message. checked: when the delays were read again."""
         w, there = self.w, arrival(t)
@@ -178,7 +183,7 @@ class Say:
             about.append(w.CHANGES[min(changes, 2)].format(n=changes))
         out += [f"<i>{' · '.join(about)}</i>", ""]
         out += self.legs(t, live, usual or {})
-        notes = []
+        notes = [self.strike(s) for s in strikes]
         if problem(t):
             notes.append({"missed": w.MISSED, "cancelled": w.RIDE_CANCELLED, "doubt": w.DOUBT}[problem(t)])
         elif any(leg.low is not None for leg in t.rides):
@@ -248,10 +253,11 @@ class Say:
         return self.w.OTHERS.format(a=self.name(a.name), b=self.name(b.name))
 
     # ---------- a followed trip ----------
-    def reminder(self, t, now):
+    def reminder(self, t, now, strikes=()):
         """The whole way again: at that moment the first answer is far up in the chat."""
         head = self.w.REMINDER.format(n=max(minutes(t.leave - now), 1), time=clock(t.leave))
-        return "\n".join([head, self.w.NEW_ARRIVAL.format(time=clock(arrival(t))), ""] + self.legs(t, True, {}))
+        out = [head, self.w.NEW_ARRIVAL.format(time=clock(arrival(t))), "", *self.legs(t, True, {})]
+        return "\n".join(out + ([""] + [self.strike(s) for s in strikes] if strikes else []))
 
     def change(self, t, changed):
         out = [self.w.RIDE_OF.format(line=f"<b>{esc(self.line(leg.mode, leg.line))}</b>", time=clock(leg.start), late=self.late(leg))
@@ -261,6 +267,53 @@ class Say:
         elif problem(t) != "cancelled":
             out.append(self.w.NEW_ARRIVAL.format(time=clock(arrival(t))))
         return "\n".join(out)
+
+    # ---------- strikes ----------
+    def stopped(self, s):
+        """Who stops, or what if it's everybody. Plain text."""
+        return s.who or self.w.STRIKE_WHAT[strike_kind(s)]
+
+    def strike_hours(self, s):
+        """In the owner's words when they are simple, otherwise the ones of the announcement."""
+        w = self.w
+        if s.text:
+            return esc(s.text)
+        if not s.spans:
+            if s.total >= 24 and s.first == s.last:
+                return w.STRIKE_ALL_DAY
+            return w.STRIKE_HOURS.format(n=s.total) if s.total else w.STRIKE_NO_HOURS
+        out = []
+        for start, end in s.spans:
+            if not end:
+                out.append(w.STRIKE_TO_CLOSE.format(start=clock(start)))
+            elif start.date() == end.date():
+                out.append(w.STRIKE_FROM.format(start=clock(start), end=clock(end)))
+            else:
+                out.append(w.STRIKE_FROM_DAY.format(start=clock(start), day=self.date(start.date()), end=clock(end), last=self.date(end.date())))
+        return w.STRIKE_AND.join(out)
+
+    def strike(self, s):
+        """All on one line, to go with a trip."""
+        w = self.w
+        out = w.STRIKE.format(what=w.STRIKE_OF[strike_kind(s)], who=f" ({esc(s.who)})" if s.who else "", hours=self.strike_hours(s))
+        return " ".join([out] + ([w.STRIKE_BUT.format(who=esc(s.but))] if s.but else []) + ([w.STRIKE_SAFE[s.safe]] if s.safe else []))
+
+    def strikes(self, found, city, now, read_at):
+        w = self.w
+        if not found:
+            out = [w.NO_STRIKES.format(city=esc(city.name))]
+        else:
+            out = [w.STRIKES.format(city=esc(city.name))]
+            for s in found[:LISTED]:
+                last = f" – {self.date(s.last)}" if s.last > s.first else ""
+                what = w.STRIKE_WHAT[strike_kind(s)] + (f", {s.who}" if s.who else "")
+                out += ["", f"<b>{self.date(s.first, now)}{last}</b> · {esc(what)}", self.strike_hours(s)]
+                out += [w.STRIKE_BUT.format(who=esc(s.but))] if s.but else []
+            if len(found) > LISTED:
+                out += ["", w.AND_MORE.format(n=len(found) - LISTED)]
+            safe = [w.STRIKE_SAFE[x] for x in dict.fromkeys(s.safe for s in found[:LISTED]) if x]
+            out += ["", *safe] if safe else []
+        return "\n".join([*out, "", f"<i>{w.STRIKES_SOURCE.format(time=clock(read_at.astimezone(now.tzinfo)))}</i>"])
 
     # ---------- lessons and exams ----------
     def date(self, day, now=None):
@@ -290,7 +343,7 @@ class Say:
     def go(self, t):
         return f"{self.w.DAY_GO.format(leave=clock(t.leave), there=clock(arrival(t)))}\n{self.way(t)}"
 
-    def day_plan(self, p, now, remind):
+    def day_plan(self, p, now, remind, strikes=()):
         """p: a Day of lessons.py. remind: 0 if nothing will be written that day."""
         w = self.w
         out = [w.DAY.format(day=self.date(p.date, now)), "", *(self.lesson_row(x) for x in p.lessons)]
@@ -314,6 +367,8 @@ class Say:
             out.append({"spot": w.DAY_NO_SPOT.format(spot=esc(p.lost)), "home": w.DAY_NO_HOME, "down": w.DAY_DOWN, "trip": w.DAY_NO_TRIP}[p.why])
         if p.back:
             out += [""] * bool(p.go) + [w.DAY_BACK.format(leave=clock(p.back.leave), there=clock(arrival(p.back))), self.way(p.back)]
+        if strikes:
+            out += ["", *(self.strike(s) for s in strikes)]
         if p.go and remind:
             out += ["", f"<i>{w.DAY_REMIND.format(n=remind)}</i>"]
         return "\n".join(out)

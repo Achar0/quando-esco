@@ -295,6 +295,20 @@ class TestRoutes(unittest.TestCase):
         city = routes.city_at(41.9008772, 12.5019675)
         self.assertEqual(city, City(name="Roma", lat=41.9, lon=12.5, tz="Europe/Rome", area="Lazio, Italia"))
 
+    def test_area_at(self) -> None:
+        """The province, for the strikes: always in Italian, whatever the owner's language."""
+        asked = []
+
+        def routes(answer):
+            return Routes("me@example.invalid", get=lambda url, *a, **k: asked.append(url) or answer, now=lambda: self.now)
+        data = load_fixture("reverse_roma.json")
+        self.assertEqual(routes(data).area_at(41.9, 12.5), ("Lazio", "Roma Capitale"))
+        self.assertIn("language=it", asked[0])
+        self.assertEqual(routes([data[0] | {"country": "FR"}]).area_at(48.85, 2.35), ("", ""))
+        self.assertIsNone(routes([]).area_at(40.0, 10.0))
+        with self.assertRaises(Unavailable):
+            routes({"error": "x"}).area_at(41.9, 12.5)
+
     def test_plan_fixture(self) -> None:
         data = load_fixture("plan.json")
         urls = []

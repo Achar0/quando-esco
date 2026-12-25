@@ -68,6 +68,14 @@ After that, a few words are enough. It remembers what you were talking about:
 
 You can also send your position with one tap, to start from where you are instead of from home.
 
+### When there's a strike
+
+In Italy, public transport strikes are announced weeks before, on a list that few people read. The bot reads it four times a day, and speaks only of the ones that touch *your* trip: that kind of transport, in that province, at that hour. You find a line in the plan of the evening before, in the reminder and under any trip you ask for:
+
+> 🪧 **Sciopero dei treni** (Trenord): dalle 03:00 di lun 12/1 alle 02:00 di mar 13/1. Garantiti i treni dei pendolari: 6–9 e 18–21, nei giorni feriali.
+
+It never sends a message only for this. `/scioperi`, or `c'è sciopero domani?`, lists the ones ahead near your city.
+
 ### In another city
 
 `/citta Bologna` moves everything there: the names it looks for, the clock (*alle 20* in Hong Kong is 20:00 in Hong Kong) and your home, one for each city. If you send your position from far away, it offers to change city by itself.
@@ -92,6 +100,7 @@ All sources are free and need no account. Tried on 24 December 2026:
 | Live metro, tram and bus | Transitous, where the operator publishes them | Seen in Rome, Turin, Naples, Bari, Florence and Paris. **Timetable only** in Milan, Genoa, Venice, Palermo, London and Hong Kong, and the bot says so |
 | Trains in Italy: delays, cancellations and platforms | ViaggiaTreno (unofficial) and Transitous | Work, matched by train number |
 | Buses in Bologna | [HelloBus](https://solweb.tper.it/) by TPER | Works: the hour at which the satellite expects the bus at your stop |
+| Strikes in Italy | [Ministry of Transport](https://scioperi.mit.gov.it/scioperi) | Works. Written by hand: when the hours aren't simple, the bot shows them as they were written |
 
 When two sources know the same ride, the bot compares them:
 
@@ -124,6 +133,7 @@ The bot first asks which language you prefer. From then on its answers, buttons 
 | `/pausa` | `/pause` | No messages about lessons for a while |
 | `/viaggio` | `/trip` | The trip it's following |
 | `/ritardi` | `/delays` | How the trains at your station did in the last 30 days |
+| `/scioperi` | `/strikes` | The public transport strikes ahead near your city, in Italy |
 | `/citta` | `/city` | Change city |
 | `/impostazioni` | `/settings` | City, home, language, when to be reminded |
 | `/aiuto` | `/help` | What you can ask |
@@ -134,12 +144,13 @@ The next time to leave home is also in a small file, `data/share/next.json`, for
 
 ```json
 {"leave": 1771836060, "arrive": 1771838520, "title": "Analisi 1", "way": "🚇 M3 09:47 → 🚆 S5 09:58",
- "live": "🚇 M3 09:47 → 🚆 S5 09:58 (+6)", "checked": 1771835400, "trouble": ""}
+ "live": "🚇 M3 09:47 → 🚆 S5 09:58 (+6)", "checked": 1771835400, "trouble": "", "strike": ""}
 ```
 
 - It holds the trip you are following, or the one written the evening before, until five minutes after the time to leave. Then it's `{}`.
 - Times are in seconds since 1970. `way` is the timetable; `live` is the same with the delays read at `checked`, or empty. After ten minutes `live` is old: show `way`.
 - `trouble` is `cancelled`, `missed` (a change that no longer works), `doubt` (the sources disagree) or empty.
+- `strike` says who is on strike at that hour, as in `Trenord` or `treni`, or is empty.
 - The folder is only for the user the bot runs as. Give another container just that folder, read-only: `./data` also holds your calendar.
 
 ### Add a language
@@ -162,7 +173,7 @@ Where a new version comes from:
 
 To go back, put the first seven characters of an older commit after the colon in `compose.yaml`, as in `ghcr.io/achar0/quando-esco:0123abc`, then `docker compose up -d`. The [list of images](https://github.com/Achar0/quando-esco/pkgs/container/quando-esco) has them all.
 
-If a service changes its answers, nothing here turns red, because the tests use saved ones. The bot says in the chat which source has stopped answering, and `docker compose logs` has the details. The code of each source is in its own file: [`routes.py`](quando_esco/routes.py) for Transitous, [`trains.py`](quando_esco/trains.py) for ViaggiaTreno, [`hellobus.py`](quando_esco/hellobus.py) for Bologna.
+If a service changes its answers, nothing here turns red, because the tests use saved ones. The bot says in the chat which source has stopped answering, and `docker compose logs` has the details. The code of each source is in its own file: [`routes.py`](quando_esco/routes.py) for Transitous, [`trains.py`](quando_esco/trains.py) for ViaggiaTreno, [`hellobus.py`](quando_esco/hellobus.py) for Bologna, [`strikes.py`](quando_esco/strikes.py) for the Ministry.
 
 ## Privacy
 
@@ -170,6 +181,7 @@ If a service changes its answers, nothing here turns red, because the tests use 
 - Your calendar, your home stop and your trip history stay there. They are never committed to this repo.
 - Of a calendar, only the lessons you tick are saved: name, hours and room. The file isn't kept, its links are never opened, and it's read by a separate process with limits on time and memory, that doesn't know the bot's token.
 - The route service receives stops and points on the map, never your calendar. An address written in it is searched only if you tap the button for it. A position you share is rounded to about 100 metres first, also when you use it to say where home is.
+- The list of strikes is downloaded whole, so the Ministry doesn't learn where you go. To know the province of a stop, the bot asks the route service for a point rounded to about a kilometre, once.
 
 ## Read more
 

@@ -1,9 +1,11 @@
 """Fake services and trips built by hand, shared by the app and watcher tests."""
+import html
 from dataclasses import replace
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from quando_esco.model import City, Leg, Place, Trip
+from quando_esco.strikes import Strikes
 from quando_esco.trains import Trains
 
 ROME = ZoneInfo("Europe/Rome")
@@ -57,6 +59,7 @@ class FakeRoutes:
     def __init__(self):
         self.every_day = True
         self.towns, self.town, self.live = {}, None, {}      # live: {trip_id: what `check` answers}
+        self.area = ("Lombardia", "Milano")
         self.trips, self.places, self.clear, self.asked, self.last_trip, self.soon, self.down = [], {}, True, [], None, [], None
 
     def _check(self):
@@ -88,6 +91,11 @@ class FakeRoutes:
         self.asked.append(("city_at", lat, lon))
         return self.town
 
+    def area_at(self, lat, lon):
+        self._check()
+        self.asked.append(("area_at", lat, lon))
+        return self.area
+
     def check(self, leg):
         return _give(self.live.get(leg.trip_id))
 
@@ -115,6 +123,31 @@ class FakeTrains(Trains):
 
     def board(self, station):
         return _give(self.boards.get(station, []))
+
+
+def announced(who, hours="24 ORE", first=28, last=None, sector="Trasporto pubblico locale", region="Lombardia", province="Milano", **more):
+    """A row of the Ministry's list. Days are of December 2026."""
+    row = {"inizio": f"{first}/12/2026", "fine": f"{last or first}/12/2026", "settore": sector, "categoria": who, "modalita": hours,
+           "rilevanza": "Locale", "note": "", "stato": "In Programma", "regione": region, "provincia": province}
+    return row | more
+
+
+def listed(*rows):
+    """The Ministry's page with these rows."""
+    return "\n".join("<tr " + " ".join(f'data-{k}="{html.escape(v)}"' for k, v in row.items()) + "><td></td></tr>" for row in rows)
+
+
+ATM = announced("PERSONALE SOCC. GRUPPO ATM DI MILANO", "24 ORE VARIE MODALITA'")
+TRAINS = announced("PERSONALE IMPRESE CHE SVOLGONO ATTIVITA' FERROVIARIA",
+                   "SETTORE FERROVIARIO, TRASPORTO MERCI SU ROTAIA 24 ORE: DALLE 21.00 DEL 27/12 ALLE 20.59 DEL 28/12; *TPL: INTERA PRESTAZIONE DEL 28/12",
+                   27, 28, "Plurisettoriale", " Italia", "Tutte", rilevanza="Nazionale")
+
+
+def strikes(now, *rows):
+    """The real thing with a made-up list, already read."""
+    found = Strikes(now, lambda url, service: listed(*rows))
+    found.read()
+    return found
 
 
 def _give(value):

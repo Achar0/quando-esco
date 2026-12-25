@@ -58,10 +58,11 @@ class Panel:
         return items[0].title if items else ""
 
     def entry(self, t, title, checked):
-        """Times in seconds since 1970. `way` is the timetable; `live` is the same with the delays, true at the time `checked`."""
+        """Times in seconds since 1970. `way` is the timetable; `live` is the same with the delays, true at the time `checked`.
+        `strike`: who is on strike at that hour, "" if nobody."""
         timetable = Trip(tuple(replace(leg, delay=None, low=None, cancelled=False, maybe_cancelled=False) for leg in t.legs))
         live = checked and any(known(leg) for leg in t.rides)
         way = lambda trip: html.unescape(self.app.say.way(trip))
         return {"leave": int(t.leave.timestamp()), "arrive": int(arrival(t).timestamp()), "title": title, "way": way(timetable),
                 "live": way(t) if live else "", "checked": int(datetime.fromisoformat(checked).timestamp()) if live else 0,
-                "trouble": problem(t) if live else ""}
+                "trouble": problem(t) if live else "", "strike": ", ".join(self.app.say.stopped(s) for s in self.app.strikes_on(t))}
