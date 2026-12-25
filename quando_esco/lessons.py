@@ -16,6 +16,7 @@ from .lang import LANGS
 from .model import Lesson, Place, Reply, Trip, Unavailable
 from .texts import HERE, clock, esc, nice
 from .tools import distance, in_rows, is_home, numbers, plain
+from .weather import outdoors
 
 EVENING = time(20, 30)                 # when tomorrow's plan is sent
 EARLY = 5                              # minutes before the start, until the owner chooses
@@ -135,6 +136,31 @@ class Lessons:
             p.why = "down"
         return p
 
+    def rain(self, p):
+        """What `Say.rain` wants. Where there isn't a trip, the hours of the lessons will do."""
+        if not p.first:
+            return {}
+        end = max(p.lessons, key=lambda x: x.end)
+        go, back = [(p.first.lat, p.first.lon, p.lessons[0].start)], []
+        if p.go:
+            go = outdoors(p.go, p.first)
+        if p.back:
+            back = outdoors(p.back, p.home)
+        elif end.end > end.start:              # nobody knows when an exam ends
+            back = [(p.last.lat, p.last.lon, end.end + AFTER)]
+            if p.go and p.home:                # going back takes about as long
+                back.append((p.home.lat, p.home.lon, end.end + AFTER + (p.go.arrive - p.go.leave)))
+        return {"go": self.app.rain(go), "back": self.app.rain(back)}
+
+    def rain_around(self, day, t):
+        """The same, knowing only the way there. Nothing is asked to the route service.
+        Lessons and home may have changed since that trip was chosen: its reminder has to come anyway."""
+        if not self.on(day):
+            return {}
+        p = self.plan(day, go=False, back=False)
+        p.goes = [t]
+        return self.rain(p)
+
     def day(self, day):
         """The answer to /oggi and /domani."""
         now, w = self.app.now(), self.say.w
@@ -154,7 +180,8 @@ class Lessons:
         off = day in (self.store.get("off") or [])
         rows = [ways, tell, [(w.B_GOING, f"dayon:{day}") if off else (w.B_NOT_GOING, f"dayoff:{day}")]]
         strikes = self.app.strikes_on(p.go, p.back) if p.go or p.back else self.app.strikes_near([p.home, p.first, p.last], p.date) or []
-        return Reply(self.say.day_plan(p, self.app.now(), 0 if quiet else self.app.remind, strikes), [row for row in rows if row])
+        text = self.say.day_plan(p, self.app.now(), 0 if quiet else self.app.remind, strikes, self.rain(p))
+        return Reply(text, [row for row in rows if row])
 
     def tap_way(self, side, value, *_):
         """The whole trip, looked up again: delays change, and after a restart the old one isn't in memory."""

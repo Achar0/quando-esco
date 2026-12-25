@@ -193,6 +193,7 @@ SILENT = "😕 <b>{service}</b> non risponde da due giorni: {so}. Se tra qualche
 SILENT_TRAINS = "non vedo i ritardi dei treni e non li segno"
 SILENT_ROUTES = "potrei non trovare i percorsi, nemmeno per le lezioni"
 SILENT_STRIKES = "non so più se ci sono scioperi"
+SILENT_WEATHER = "non so più quando serve l'ombrello"
 HEARD_AGAIN = "✅ <b>{service}</b> risponde di nuovo."
 
 # ---------- delays ----------
@@ -220,6 +221,11 @@ STRIKES = "🪧 <b>Scioperi in arrivo</b> vicino a {city}"
 NO_STRIKES = "👍 Nessuno sciopero dei mezzi in arrivo vicino a {city}."
 STRIKES_SOURCE = "Dal Ministero dei Trasporti, letto alle {time}. Uno sciopero può ancora essere revocato."
 STRIKES_ITALY = "Gli scioperi li conosco solo in Italia."
+
+# ---------- rain and snow ----------
+RAIN = "☔ <b>Prendi l'ombrello</b>: pioggia probabile{way} ({n}%)."
+SNOW = "❄️ <b>Neve probabile</b>{way} ({n}%)."
+RAIN_WAY = {"go": " all'andata", "back": " al ritorno", "both": " all'andata e al ritorno"}
 
 # ---------- places ----------
 PLACES = "⭐ <b>I tuoi posti</b>\nTocca dove vuoi andare: ti dico come arrivarci adesso."
