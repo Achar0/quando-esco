@@ -1,4 +1,4 @@
-FROM python:3.14-slim AS base
+FROM python:3.15-slim AS base
 WORKDIR /app
 
 # The libraries, exactly the ones in uv.lock: uv checks their hashes
